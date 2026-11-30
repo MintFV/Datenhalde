@@ -18,7 +18,7 @@ Self-hosted IoT platform ("MintFV") defined almost entirely by `docker-compose.y
 
 ## Git & CI
 
-- Active development branch is `refactorPED`. `ci.yml` runs on push/PR to it only, with two jobs: `lint` (ruff + mypy, Python 3.11) and `node-smoke` (Playwright smoke against the minimal nginx-only `docker-compose.ci.yml`, with a fallback isolated smoke test).
+- Active development branch is `refactorPED`. `ci.yml` runs on push/PR to it only, with three jobs: `lint` (ruff + mypy, Python 3.11), `unit-tests` (`python -m pytest` in `selfservice/`, Python 3.11) and `node-smoke` (Playwright smoke against the minimal nginx-only `docker-compose.ci.yml`, with a fallback isolated smoke test).
 - `check-no-pyc.yml` runs on **all** pushes and PRs and fails on tracked `__pycache__/`, `*.pyc`, `.pytest_cache/`. Never commit those.
 - Branch protection is a recommendation, not enforced: `.github/BRANCH_PROTECTION.md`. Commit messages: single line, abstract summary, no body (team convention).
 - GitHub operations always use the account `peddyhh`; if another account is active, switch before acting.
@@ -40,7 +40,7 @@ mypy --config-file selfservice/pyproject.toml selfservice
 
 Note: CI runs Python 3.11 while `selfservice/pyproject.toml` targets py312 — don't use 3.12-only syntax blindly.
 
-- Unit tests: run `pytest` from `selfservice/` (mostly in-memory SQLite; `test_migrate.py` uses a temporary file DB). CI does **not** run these — only lint + Playwright smoke.
+- Unit tests: run `pytest` from `selfservice/` (mostly in-memory SQLite; `test_migrate.py` uses a temporary file DB). CI runs them in its `unit-tests` job (Python 3.11); locally use `cd selfservice && python -m pytest`.
 - Playwright E2E: `./tests/run-tests.sh [suite]` — builds a test image and runs inside Docker attached to the compose network, so the stack must be up. Suites: `landing`, `selfservice`, `grafana`, `nodered`, `influxdb`, `mosquitto`, `nginx`; `smoke` works via the wildcard fallback (`tests/run-tests.sh:39`) and is what CI calls. Each suite gets a sensible default `PW_BASE_URL` (internal service URLs).
 - Working local Playwright run without nginx: the runner defaults to `PW_BASE_URL=https://nginx:8443`, which fails with `ENOTFOUND nginx` unless nginx is up. Sequence: create the gitignored `.env` from `env.example` plus `.env.smtp.password` with matching placeholder credentials; overlay throwaway valid `mosquitto.acl`/`mosquitto.passwd` through a second `-f` compose override (the checked-in files are invalid for Mosquitto 2 — never edit them for a test); `COMPOSE_PROJECT_NAME=mintfv docker compose -f docker-compose.yaml -f <override> up -d --build mosquitto smtp-relay selfservice`; `PW_BASE_URL=http://selfservice:5000 ./tests/run-tests.sh selfservice`; afterwards `docker compose ... down` without `-v` and remove the placeholders plus `tests/report` and `tests/test-results`.
 - Full-stack E2E is manual only: `.github/workflows/e2e.yml` (workflow_dispatch).
