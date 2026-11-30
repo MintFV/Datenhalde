@@ -157,13 +157,6 @@ def mqtt_user_exists(username: str) -> bool:
     return any(line.startswith(f"{username}:") for line in content.splitlines())
 
 
-def list_mqtt_users() -> list[str]:
-    """Gibt eine Liste aller MQTT-Benutzernamen zurück."""
-    _ensure_files_exist()
-    content = _read_file_locked(_get_passwd_path())
-    return [line.split(":")[0] for line in content.splitlines() if ":" in line]
-
-
 # ---------------------------------------------------------------------------
 # ACL-Datei Verwaltung (mosquitto.acl)
 # ---------------------------------------------------------------------------

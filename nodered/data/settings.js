@@ -9,6 +9,11 @@
  * 3. .env is in .gitignore (NOT committed to Git!)
  */
 
+const credentialSecret = process.env.NODE_RED_CREDENTIAL_SECRET;
+if (!credentialSecret || credentialSecret === "changeme_with_32byte_hex_string") {
+    throw new Error("NODE_RED_CREDENTIAL_SECRET muss gesetzt sein und darf nicht der Platzhalter aus env.example sein.");
+}
+
 module.exports = {
 
 /*******************************************************************************
@@ -21,7 +26,7 @@ module.exports = {
     /** Credential encryption secret - LOADED FROM ENVIRONMENT!
      * Generate new key: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
      */
-    credentialSecret: "16a974738cb1b7e8db0c58b241e028653a4938645ccfc59873b28f1dfc07838c",
+    credentialSecret: credentialSecret,
 
     /** By default, the flow JSON will be formatted over multiple lines making
      * it easier to compare changes when using version control.

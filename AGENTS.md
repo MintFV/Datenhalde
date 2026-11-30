@@ -24,6 +24,7 @@ Self-hosted IoT platform ("MintFV") defined almost entirely by `docker-compose.y
 - GitHub operations always use the account `peddyhh`; if another account is active, switch before acting.
 - For the Smoketest ingest, exactly two GitHub Secrets are allowed: `MQTT_SMOKE_USER` and `MQTT_SMOKE_PASS`, holding the scoped identity `mintfv-smoketest` (write only under `smoketest/mintfv-smoketest/#`). Any other GitHub Secret requires explicit approval.
 - Use `git mv`, not `mv`.
+- After creating or modifying shell scripts, run `shellcheck <script.sh>` (development-time only, not in containers). A pre-commit hook (`.githooks/pre-commit`, enable with `git config core.hooksPath .githooks`) checks staged shell scripts automatically.
 - Commit changes autonomously for the user, including OpenSpec artifacts and workflow results. Never run `git push`; pushing is done by the user only.
 - Dependabot runs weekly for `pip` (`/selfservice`) and `npm` (`/tests`). Secrets: `INFLUXDB_TOKEN`, `SELFSERVICE_SECRET_KEY`, `SMTP_USER_PROVIDER` and `SMTP_PASS_PROVIDER` in `.env`, plus `SMTP_PASSWORD` in `.env.smtp.password` (see `.github/README-CI.md`).
 - GitHub Actions must never access `mintfv` via SSH or other direct production access; only public system interfaces (nginx, backups behind it) are allowed. Ask the user before building such an interface.

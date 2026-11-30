@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import importlib
 import logging
-import secrets
-import string
 from collections.abc import Callable
 from typing import Any, ParamSpec, Protocol, TypeVar, cast
 
@@ -71,12 +69,6 @@ def _active_tenant() -> TenantProtocol | None:
         )
         return None
     return tenant
-
-
-def _generate_password(length: int = 16) -> str:
-    """Generiert ein sicheres zufälliges Passwort."""
-    alphabet = string.ascii_letters + string.digits + "!@#$%&*"
-    return "".join(secrets.choice(alphabet) for _ in range(length))
 
 
 def _tasmota_backlog(

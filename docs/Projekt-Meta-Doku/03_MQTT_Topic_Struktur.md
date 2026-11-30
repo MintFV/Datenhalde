@@ -1,5 +1,7 @@
 # Umweltbox - MQTT Topic-Struktur
 
+> **⚠️ Status: teils ZIELBILD.** Die Topic-Hierarchie `umweltbox/{tenant}/{device}/{category}/{measurement}` ist produktiv in Node-RED implementiert. Die Rollen-Abschnitte unten beschreiben das Zielbild; die tatsächlichen ACLs werden vom Selfservice in `selfservice/app/mqtt/service.py` erzeugt (`admin`, `sensor`, `nodered`; `cmnd/` statt `commands/`). Maßgeblich für den Ist-Stand: `openspec/specs/mqtt-access-control/spec.md` und `10_Doku_Code_Abgleich_2026-11.md`.
+
 ## 📡 Topic-Hierarchie
 
 Die Topic-Struktur ist so designed, dass sie:
@@ -232,12 +234,12 @@ Folgende Informationen gehören **in den Payload**, nicht ins Topic:
 
 ### Organisationen (Multi-User-Modell)
 
-#### Tenant-Admin (Lesezugriff auf alle Geräte des Tenants)
+#### Tenant-Admin (Lese-/Schreibzugriff auf alle Geräte des Tenants)
 
 ```
 user de-hh-gs-altona-admin
 topic readwrite umweltbox/de-hh-gs-altona/#
-topic read $SYS/#
+topic read $SYS/broker/version
 ```
 
 #### Sensor (Schreibzugriff nur für eigene Topics)
@@ -245,16 +247,19 @@ topic read $SYS/#
 ```
 user de-hh-gs-altona-esp01
 topic write umweltbox/de-hh-gs-altona/esp01/#
-topic read umweltbox/de-hh-gs-altona/commands/esp01/#
+topic read umweltbox/de-hh-gs-altona/esp01/cmnd/#
+topic read $SYS/broker/version
 ```
 
-#### Node-RED (Lesezugriff auf alles)
+#### Node-RED (Lesezugriff auf alle Tenant-Topics)
 
 ```
-user nodered-global
-topic read umweltbox/#
-topic read $SYS/#
+user de-hh-gs-altona-nodered
+topic read umweltbox/de-hh-gs-altona/#
+topic read $SYS/broker/version
 ```
+
+> **Ist-Stand (Selfservice):** Die ACLs werden von `selfservice/app/mqtt/service.py` erzeugt. Die Rollen sind `admin` (readwrite auf `umweltbox/{tenant}/#`), `sensor` (write auf `umweltbox/{tenant}/{device}/#`, read auf `.../cmnd/#`) und `nodered` (read-only auf `umweltbox/{tenant}/#`). `topic_for()` liefert das effektive Topic; unbekannte Rollen und Sensoren ohne Gerät werden abgewiesen (fail-closed). Node-RED-Nutzer sind pro Tenant, nicht global.
 
 ### Privatpersonen (Single-User-Modell)
 

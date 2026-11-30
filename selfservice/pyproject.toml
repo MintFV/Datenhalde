@@ -36,8 +36,6 @@ module = [
     "wtforms.validators",
     "itsdangerous",
     "itsdangerous.*",
-    "passlib",
-    "passlib.*",
 ]
 ignore_missing_imports = true
 

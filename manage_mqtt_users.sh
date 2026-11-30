@@ -65,7 +65,7 @@ add_acl_entry() {
 # Added via script: $(date "+%Y-%m-%d %H:%M:%S")
 user ${username}
 topic write umweltbox/${tenant_id}/${username}/#
-topic read umweltbox/${tenant_id}/${username}/commands/#
+topic read umweltbox/${tenant_id}/${username}/cmnd/#
 topic read \$SYS/broker/version
 EOF
 }
@@ -78,7 +78,8 @@ remove_acl_entry() {
     fi
 
     log_info "Removing ACL entries for user: $username"
-    local tmp_acl=$(mktemp)
+    local tmp_acl
+    tmp_acl=$(mktemp)
     
     awk -v user="user ${username}" '
         BEGIN { skip=0 }
@@ -108,7 +109,8 @@ remove_acl_entry() {
     mv "$tmp_acl" "$ACL_FILE"
     
     # Clean up excessive blank lines
-    local clean_acl=$(mktemp)
+    local clean_acl
+    clean_acl=$(mktemp)
     sed '/^$/N;/^\n$/D' "$ACL_FILE" > "$clean_acl"
     mv "$clean_acl" "$ACL_FILE"
     
@@ -172,8 +174,8 @@ cmd_change_password() {
     ensure_files_exist
     grep -q "^${username}:" "$PASSWD_FILE" 2>/dev/null || { log_error "User '$username' does not exist"; exit 1; }
 
-    read -sp "Enter new password for '$username': " password; echo ""
-    read -sp "Confirm password: " password_confirm; echo ""
+    read -rsp "Enter new password for '$username': " password; echo ""
+    read -rsp "Confirm password: " password_confirm; echo ""
     [ "$password" = "$password_confirm" ] || { log_error "Passwords do not match"; exit 1; }
 
     check_container

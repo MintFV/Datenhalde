@@ -148,7 +148,7 @@ def login():
             login_user(user)
             next_page = request.args.get("next")
             # Nur relative URLs zulassen (Open Redirect verhindern)
-            if next_page and not next_page.startswith("/"):
+            if next_page and (not next_page.startswith("/") or next_page.startswith("//")):
                 next_page = None
             return redirect(next_page or url_for("dashboard.overview"))
         flash("E-Mail oder Passwort ist falsch.", "danger")

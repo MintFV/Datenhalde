@@ -1,0 +1,23 @@
+#!/bin/bash
+# Pre-Commit-Hook:shellcheck für Shell-Skripte + terraform fmt für .tf-Dateien.
+# Aktivierung: git config core.hooksPath .githooks
+
+set -e
+
+staged_shell_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(sh|bash)$' || true)
+
+if [ -n "$staged_shell_files" ]; then
+    echo "Pre-Commit: shellcheck läuft auf geänderte Shell-Skripte ..."
+    if ! echo "$staged_shell_files" | xargs shellcheck; then
+        echo "FEHLER: shellcheck hat Probleme in den Shell-Skripten gefunden. Bitte beheben."
+        exit 1
+    fi
+fi
+
+staged_tf_files=$(git diff --cached --name-only --diff-filter=ACM | grep '\.tf$' || true)
+
+if [ -n "$staged_tf_files" ]; then
+    echo "Pre-Commit: terraform fmt läuft auf geänderte .tf-Dateien ..."
+    terraform fmt $staged_tf_files
+    echo "$staged_tf_files" | xargs git add
+fi

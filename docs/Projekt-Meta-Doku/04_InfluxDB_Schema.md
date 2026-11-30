@@ -9,25 +9,27 @@ InfluxDB 2.x/3.x nutzt ein **Schema-on-write** Design mit Measurements, Tags und
 
 ## 📊 Schema-Übersicht
 
-### Measurement: `umweltbox`
+### Measurement: `sensors` (produktiv)
 
 Alle Sensordaten werden in einem einzigen Measurement gespeichert. Die Unterscheidung erfolgt über **Tags**.
 
+> **Ist-Stand:** Produktiv schreibt Node-RED in die InfluxDB-3-Datenbank `mintfv`, Measurement `sensors`. Node-RED schreibt **nur** das Field `value`. Die Geo-/Einheiten-Felder unten sind Zielbild und aktuell nicht implementiert. `location_type` wird ebenfalls nicht gesetzt.
+
 ```
-measurement: umweltbox
+measurement: sensors
 ├── tags (indexed)
 │   ├── tenant_id       String  (e.g. "de-hh-gs-altona")
 │   ├── device_id       String  (e.g. "esp01")
 │   ├── category        String  (e.g. "environment", "airquality")
 │   ├── sensor_type     String  (e.g. "temperature", "pm25")
-│   └── location_type   String  (e.g. "classroom", "outdoor", "mobile")
+│   └── location_type   String  (ZIELBILD – nicht implementiert)
 │
 ├── fields (not indexed)
-│   ├── value           Float   (der eigentliche Messwert)
-│   ├── latitude        Float   (GPS-Koordinate, falls vorhanden)
-│   ├── longitude       Float   (GPS-Koordinate, falls vorhanden)
-│   ├── altitude        Float   (Höhe über NN, optional)
-│   └── unit            String  (Einheit, z.B. "°C", "µg/m³")
+│   ├── value           Float   (der eigentliche Messwert – einziges produktives Field)
+│   ├── latitude        Float   (ZIELBILD – nicht implementiert)
+│   ├── longitude       Float   (ZIELBILD – nicht implementiert)
+│   ├── altitude        Float   (ZIELBILD – nicht implementiert)
+│   └── unit            String  (ZIELBILD – nicht implementiert)
 │
 └── timestamp           Timestamp (Unix Nanoseconds)
 ```

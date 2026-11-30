@@ -9,7 +9,6 @@
 set -e
 
 WATCH_DIR="/watch"
-MOSQUITTO_PID_FILE="/mosquitto/data/mosquitto.pid"
 
 echo "=== Mosquitto Reload Sidecar ==="
 echo "Watching: ${WATCH_DIR}"
@@ -33,7 +32,7 @@ while true; do
                 # Finde Mosquitto PID im geteilten PID-Namespace
                 MOSQ_PID=$(pgrep -x mosquitto 2>/dev/null || echo "")
                 if [ -n "${MOSQ_PID}" ]; then
-                    kill -HUP ${MOSQ_PID}
+                    kill -HUP "${MOSQ_PID}"
                     echo "[$(date)] SIGHUP an Mosquitto (PID ${MOSQ_PID}) gesendet"
                 else
                     echo "[$(date)] WARNUNG: Mosquitto-Prozess nicht gefunden"
@@ -52,7 +51,7 @@ while true; do
         # Finde Mosquitto PID im geteilten PID-Namespace
         MOSQ_PID=$(pgrep -x mosquitto 2>/dev/null || echo "")
         if [ -n "${MOSQ_PID}" ]; then
-            kill -HUP ${MOSQ_PID}
+            kill -HUP "${MOSQ_PID}"
             echo "[$(date)] SIGHUP an Mosquitto (PID ${MOSQ_PID}) gesendet"
         else
             echo "[$(date)] WARNUNG: Mosquitto-Prozess nicht gefunden"

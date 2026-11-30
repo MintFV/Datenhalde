@@ -44,7 +44,7 @@ graph TB
     INFLUX --> API
     
     PORTAL -->|Credentials| MQTT
-    PORTAL -->|Buckets| INFLUX
+    PORTAL -.->|Tokens (Zielbild)| INFLUX
     ADMIN --> MQTT
     ADMIN --> INFLUX
     
@@ -100,7 +100,7 @@ topic readwrite umweltbox/{tenant-id}/#
 
 user {tenant-id}-{device-id}
 topic write umweltbox/{tenant-id}/#
-topic read umweltbox/{tenant-id}/commands/{device-id}/#
+topic read umweltbox/{tenant-id}/{device-id}/cmnd/#
 ```
 
 ### 2. Node-RED
@@ -139,15 +139,15 @@ return msg;
 
 ### 3. InfluxDB
 
-**Funktion**: Zeitreihen-Datenbank mit Downsampling
+**Funktion**: Zeitreihen-Datenbank (InfluxDB 3 Core)
 
-**Struktur**:
-- **Bucket "umweltbox"**: Rohdaten (5-Minuten-Intervall)
-- **Bucket "umweltbox_15m"**: 15-Minuten-Aggregate
-- **Bucket "umweltbox_hourly"**: Stündliche Aggregate
-- **Bucket "umweltbox_daily"**: Tägliche Aggregate
+**Struktur (Ist-Stand):**
+- **Datenbank `mintfv`**: alle Rohdaten im Measurement `sensors`
+- Tags: `tenant_id`, `device_id`, `category`, `sensor_type`
+- Field: `value`
+- **Keine** v2-Buckets, keine Retention Policies, kein Downsampling implementiert (Zielbild siehe `06_Speicherplanung_und_Downsampling.md`)
 
-**Retention Policies** (Szenario "MITTEL"):
+**Retention (Zielbild, nicht implementiert):**
 - Rohdaten: 30 Tage
 - 15-Minuten: 60 Tage
 - Stündlich: 275 Tage
