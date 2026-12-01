@@ -1,0 +1,173 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Temperatur – alle uw*",
+      "description": "Temperatur aller Tenants mit „uw“ im Namen, einschließlich uwboxsebo2.",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 9 },
+      "datasource": { "type": "influxdb", "uid": "PF1260F9C1BE25B8C" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 3,
+            "showPoints": "auto",
+            "fillOpacity": 10,
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "min", "max"]
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "min", "max"]
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "PF1260F9C1BE25B8C" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  time,\n  value,\n  tenant_id AS metric\nFROM sensors\nWHERE tenant_id ILIKE '%uw%'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Feuchtigkeit – alle uw*",
+      "description": "Relative Luftfeuchtigkeit aller Tenants mit „uw“ im Namen, einschließlich uwboxsebo2.",
+      "gridPos": { "x": 0, "y": 9, "w": 24, "h": 9 },
+      "datasource": { "type": "influxdb", "uid": "PF1260F9C1BE25B8C" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 3,
+            "showPoints": "auto",
+            "fillOpacity": 10,
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "min", "max"]
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "min", "max"]
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "PF1260F9C1BE25B8C" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  time,\n  value,\n  tenant_id AS metric\nFROM sensors\nWHERE tenant_id ILIKE '%uw%'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Aktuelle Werte (uw*)",
+      "description": "Letzter Temperatur- und Feuchtigkeitswert pro Tenant.",
+      "gridPos": { "x": 0, "y": 18, "w": 24, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PF1260F9C1BE25B8C" },
+      "fieldConfig": {
+        "defaults": { "custom": {} },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "value" },
+            "properties": [
+              { "id": "custom.width", "value": 120 }
+            ]
+          }
+        ]
+      },
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb", "uid": "PF1260F9C1BE25B8C" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (tenant_id, sensor_type)\n  time,\n  tenant_id,\n  device_id,\n  sensor_type,\n  value\nFROM sensors\nWHERE tenant_id ILIKE '%uw%'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND sensor_type IN ('temperature', 'humidity')\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY tenant_id, sensor_type, time DESC;"
+        }
+      ]
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 42,
+  "tags": ["mintfv", "uwbox", "temperatur", "feuchtigkeit"],
+  "templating": {
+    "list": [
+      {
+        "datasource": { "type": "influxdb", "uid": "PF1260F9C1BE25B8C" },
+        "definition": "SELECT DISTINCT tenant_id FROM sensors WHERE tenant_id ILIKE '%uw%' AND $__timeFilter(time) ORDER BY tenant_id ASC",
+        "hide": 0,
+        "includeAll": true,
+        "allValue": null,
+        "multi": true,
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "label": "Tenant",
+        "name": "tenant",
+        "options": [],
+        "query": {
+          "query": "SELECT DISTINCT tenant_id FROM sensors WHERE tenant_id ILIKE '%uw%' AND $__timeFilter(time) ORDER BY tenant_id ASC",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "uw* – Temperatur & Feuchtigkeit (alle)",
+  "uid": "uw-temp-humidity-all",
+  "version": 1
+}
