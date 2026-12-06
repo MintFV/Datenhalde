@@ -7,7 +7,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-CONFIG_FILE=".env"
+CONFIG_FILE="${MINTFV_ENV_FILE:-.env}"
 COMPOSE_FILE="docker-compose.yaml"
 
 # Colors for output
@@ -103,7 +103,7 @@ check_requirements() {
 
     if [ ! -f "$CONFIG_FILE" ]; then
         log_error "Configuration file $CONFIG_FILE not found."
-        log_info "Please copy env.example to .env and adjust the values."
+        log_info "Please copy env.example to $CONFIG_FILE and adjust the values."
         exit 1
     fi
 }
@@ -117,7 +117,7 @@ load_config() {
         source "$CONFIG_FILE"
         set +a
     else
-        log_error ".env file not found"
+        log_error "$CONFIG_FILE file not found"
         exit 1
     fi
 
@@ -616,7 +616,10 @@ Examples:
     $0 test-email user@example.com  # Send test email to specific address
 
 Configuration:
-    Edit config.yaml to change domain, email, and other settings
+    Edit .env to change domain, email, and other settings
+Environment:
+    MINTFV_ENV_FILE       Env-Datei statt .env verwenden (Default: .env)
+    HEALTH_WAIT_TIMEOUT   Maximale Wartezeit in Sekunden (Default: 180)
 
 EOF
 }

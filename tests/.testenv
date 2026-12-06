@@ -1,0 +1,6 @@
+# Nur Dummy-Werte für automatisierte Tests - keine Secrets
+DOMAIN=test.example.com
+EMAIL=test@example.com
+TZ=Europe/Berlin
+HEALTH_WAIT_TIMEOUT=5
+SMTP_USER_PROVIDER=test@example.com

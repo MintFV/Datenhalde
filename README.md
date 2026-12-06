@@ -57,6 +57,8 @@ docker compose up -d
 
 Für den laufenden Betrieb steht `./mintfv.sh` bereit: `stop`/`start` stoppen und starten die Container, ohne sie zu entfernen (`docker compose stop`/`start`), und `start` wartet auf `healthy`. `restart` nutzt denselben Pfad. `recreate` erstellt die Container mit `docker compose up -d` neu und lädt nginx per `HUP` — dieser Befehl ist nach Änderungen an `docker-compose.yaml` oder neuen Images nötig.
 
+Automatisierter Stack-Lifecycle-Test: `./tests/stack-lifecycle-test.sh` (isoliertes Wegwerf-Projekt, keine Downtime). Env-Override über `MINTFV_ENV_FILE` (Default `.env`); Tests nutzen `tests/.testenv` mit Dummy-Werten.
+
 Die Datei `.env.smtp.password` wird in `docker-compose.yaml` über `env_file:` in den Container `smtp-relay` geladen. Sie muss nach der Installation folgende Zeile enthalten:
 
 ```
