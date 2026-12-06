@@ -261,6 +261,8 @@ docker compose exec nginx nginx -s reload
 docker compose restart nginx
 ```
 
+nginx löst die Upstream-Hostnamen beim Start statisch auf. Deshalb ist nginx in `docker-compose.yaml` von `influxdb`, `selfservice`, `grafana`, `nodered` und `decap-cms` abhängig (`condition: service_started`). Wird nginx vor einem dieser Dienste gestartet, bricht es mit `host not found in upstream` ab. Nach einem `recreate` der Container zusätzlich `docker compose kill -s HUP nginx` ausführen, damit nginx die neuen Upstream-IPs übernimmt.
+
 ---
 
 ## ⚠️ Troubleshooting

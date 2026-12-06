@@ -89,12 +89,16 @@ services:
         condition: service_completed_successfully
       mosquitto:
         condition: service_healthy
-      # nodered:
-      #   condition: service_healthy
-      # grafana:
-      #   condition: service_healthy
-      # influxdb:
-      #   condition: service_healthy
+      influxdb:
+        condition: service_started
+      selfservice:
+        condition: service_started
+      grafana:
+        condition: service_started
+      nodered:
+        condition: service_started
+      decap-cms:
+        condition: service_started
 
     ports:
       - "0.0.0.0:80:8080"      # HTTP (redirect to HTTPS)

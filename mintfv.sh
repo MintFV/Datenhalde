@@ -30,6 +30,67 @@ log_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
+HEALTH_WAIT_TIMEOUT="${HEALTH_WAIT_TIMEOUT:-180}"
+
+service_is_ready() {
+    local service="$1"
+    local line status
+    line=$(docker compose ps -a --format '{{.Service}}\t{{.Status}}' "$service" 2>/dev/null | head -n 1)
+    status=${line#*$'\t'}
+
+    case "$status" in
+        "Exited (0)"*)
+            [ "$service" = "certbot-init" ] && return 0
+            return 1
+            ;;
+        "Up"*)
+            if [[ "$status" == *"(health: starting)"* ]] || [[ "$status" == *"(unhealthy)"* ]]; then
+                return 1
+            fi
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+wait_for_healthy() {
+    local services service deadline
+    local -a pending=()
+
+    services=$(docker compose config --services 2>/dev/null)
+    deadline=$((SECONDS + HEALTH_WAIT_TIMEOUT))
+
+    while :; do
+        pending=()
+        while IFS= read -r service; do
+            [ -z "$service" ] && continue
+            if ! service_is_ready "$service"; then
+                pending+=("$service")
+            fi
+        done <<< "$services"
+
+        if [ ${#pending[@]} -eq 0 ]; then
+            log_info "✓ Alle Dienste sind betriebsbereit"
+            return 0
+        fi
+
+        if [ "$SECONDS" -ge "$deadline" ]; then
+            log_error "Zeitüberschreitung: folgende Dienste sind nicht betriebsbereit: ${pending[*]}"
+            docker compose ps -a || true
+            for service in "${pending[@]}"; do
+                log_error "Letzte Logs: $service"
+                docker compose logs --tail 20 "$service" 2>/dev/null || true
+            done
+            return 1
+        fi
+
+        log_info "Warte auf: ${pending[*]}"
+        sleep 5
+    done
+}
+
 check_requirements() {
     if ! command -v docker &> /dev/null; then
         log_error "docker not found. Please install Docker first."
@@ -53,6 +114,7 @@ load_config() {
     if [ -f "$CONFIG_FILE" ]; then
         # Export all variables from .env
         set -a
+        # shellcheck source=/dev/null
         source "$CONFIG_FILE"
         set +a
     else
@@ -232,24 +294,38 @@ disable_ssl() {
 
 start_services() {
     log_info "Starting MintFV services..."
-    docker compose up -d
+    if [ -z "$(docker compose ps -a --format '{{.Name}}' 2>/dev/null)" ]; then
+        log_warn "Keine Container vorhanden – Initialisierung mit up -d"
+        docker compose up -d
+    else
+        docker compose start
+    fi
 
-    log_info "Waiting for services to become healthy..."
-    sleep 10
-
-    docker compose ps
+    wait_for_healthy
+    docker compose ps -a
 }
 
 stop_services() {
     log_info "Stopping MintFV services..."
-    docker compose down
+    docker compose stop
     log_info "✓ Services stopped"
 }
 
 restart_services() {
     log_info "Restarting MintFV services..."
-    docker compose restart
-    log_info "✓ Services restarted"
+    stop_services
+    start_services
+}
+
+recreate_services() {
+    log_info "Recreating MintFV services..."
+    docker compose up -d
+    wait_for_healthy
+
+    log_info "Reloading nginx..."
+    docker compose kill -s HUP nginx
+    log_info "✓ Services recreated"
+    docker compose ps -a
 }
 
 show_status() {
@@ -419,7 +495,7 @@ test_email() {
     if [ -z "$recipient" ]; then
         echo ""
         log_info "Enter recipient email address (default: $SMTP_USER_PROVIDER):"
-        read -p "Recipient: " recipient
+        read -r -p "Recipient: " recipient
         recipient="${recipient:-$SMTP_USER_PROVIDER}"
     fi
     
@@ -429,8 +505,10 @@ test_email() {
         exit 1
     fi
     
-    local timestamp=$(date "+%Y-%m-%d %H:%M:%S %Z")
-    local date_short=$(date "+%Y-%m-%d_%H:%M")
+    local timestamp
+    local date_short
+    timestamp=$(date "+%Y-%m-%d %H:%M:%S %Z")
+    date_short=$(date "+%Y-%m-%d_%H:%M")
     local from="${SMTP_USER_PROVIDER}"
     local subject="MintFV SMTP Test - ${date_short}"
     
@@ -517,6 +595,7 @@ Commands:
     start               Start all services
     stop                Stop all services
     restart             Restart all services
+    recreate            Recreate all services from docker-compose.yaml
     status              Show service status
     logs [service]      Show logs (optional: specific service)
     version             Show service versions from docker-compose.yaml
@@ -553,7 +632,7 @@ main() {
             load_config
             init_directories
             init_ssl
-            start_services
+            recreate_services
             log_info ""
             log_info "=== Initialization Complete ==="
             log_info "Services are running with dummy SSL certificates"
@@ -568,6 +647,12 @@ main() {
             check_requirements
             load_config
             start_services
+            ;;
+
+        recreate)
+            check_requirements
+            load_config
+            recreate_services
             ;;
 
         stop)
