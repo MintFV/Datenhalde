@@ -19,8 +19,8 @@
 ## 4. Verifikation
 
 - [x] 4.1 Lokalen Zyklus `recreate` → `stop` → `start` → `status` ausführen; Verifikation: `docker compose ps -a` zeigt keine Dienste in `Created` oder `health: starting`, nginx-Logs enthalten kein `host not found in upstream`.
-- [ ] 4.2 Produktiv-Deploy: geänderten Stand auf `mintfv` auschecken, `./mintfv.sh recreate` und einen `stop`/`start`-Zyklus ausführen; Verifikation: alle Dienste up/healthy, `/selfservice/health` liefert 200.
-- [ ] 4.3 `./tests/mqtt-acl-smoke.sh` auf `mintfv` ausführen; Verifikation: Ausgabe enthält `SMOKE_OK`, ACL und Passwortdatei bleiben unverändert.
+- [x] 4.2 Produktiv-Deploy: geänderten Stand auf `mintfv` auschecken, `./mintfv.sh recreate` und einen `stop`/`start`-Zyklus ausführen; Verifikation: alle Dienste up/healthy, `/selfservice/health` liefert 200.
+- [x] 4.3 `./tests/mqtt-acl-smoke.sh` auf `mintfv` ausführen; Verifikation: Ausgabe enthält `SMOKE_OK`, ACL und Passwortdatei bleiben unverändert.
 - [ ] 4.4 Abschließend `bash -n mintfv.sh`, `shellcheck mintfv.sh`, `docker compose config --quiet` und `git status --porcelain` prüfen; Verifikation: keine Fehler, keine unerwarteten Änderungen.
 
 ## Workflow follow-up
