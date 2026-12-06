@@ -9,7 +9,6 @@ cd "$SCRIPT_DIR"
 
 CONFIG_FILE=".env"
 COMPOSE_FILE="docker-compose.yaml"
-ENV_FILE=".env"
 
 # Colors for output
 RED='\033[0;31m'
