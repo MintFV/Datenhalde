@@ -20,7 +20,7 @@
 ## 4. Verifikation
 
 - [x] 4.1 Lokalen Gesamtlauf `./tests/stack-lifecycle-test.sh` ausführen; Verifikation: Exit 0, keine `Created`- oder `health: starting`-Dienste im Testprojekt, Output nennt alle geprüften Szenarien.
-- [ ] 4.2 Nach Push durch den User auf `mintfv` auschecken und denselben Test ausführen; Verifikation: Exit 0, `docker compose ps -a` des Produktivprojekts vor und nach dem Lauf unverändert.
+- [x] 4.2 Nach Push durch den User auf `mintfv` auschecken und denselben Test ausführen; Verifikation: Exit 0, `docker compose ps -a` des Produktivprojekts vor und nach dem Lauf unverändert.
 - [x] 4.3 Abschlussprüfung `bash -n mintfv.sh`, `shellcheck mintfv.sh tests/stack-lifecycle-test.sh`, `docker compose config --quiet` und `git status --porcelain`; Verifikation: keine Fehler, keine unerwarteten Änderungen.
 
 ## Workflow follow-up
