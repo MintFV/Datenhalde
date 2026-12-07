@@ -60,6 +60,7 @@ create_database() {
         --token "$TOKEN" \
         "$DB_NAME"
     
+    # shellcheck disable=SC2181 # exit code checked via $?
     if [ $? -eq 0 ]; then
         info "Datenbank '$DB_NAME' erfolgreich erstellt ✓"
     else
@@ -188,37 +189,37 @@ main() {
     
     while true; do
         show_menu
-        read -p "Wähle eine Option: " choice
+        read -rp "Wähle eine Option: " choice
         
         case $choice in
             1)
                 show_databases
                 ;;
             2)
-                read -p "Datenbankname: " db_name
+                read -rp "Datenbankname: " db_name
                 create_database "$db_name"
                 ;;
             3)
                 show_tokens
                 ;;
             4)
-                read -p "Token-Name: " token_name
-                read -p "Permissions (z.B. 'mintfv:read:*' oder '*:*:*'): " perms
+                read -rp "Token-Name: " token_name
+                read -rp "Permissions (z.B. 'mintfv:read:*' oder '*:*:*'): " perms
                 create_token "$token_name" "$perms"
                 ;;
             5)
-                read -p "Datenbankname: " db_name
+                read -rp "Datenbankname: " db_name
                 show_tables "$db_name"
                 ;;
             6)
-                read -p "Datenbankname: " db_name
-                read -p "Tabellenname: " table_name
-                read -p "Limit (default 10): " limit
+                read -rp "Datenbankname: " db_name
+                read -rp "Tabellenname: " table_name
+                read -rp "Limit (default 10): " limit
                 query_data "$db_name" "$table_name" "${limit:-10}"
                 ;;
             7)
-                read -p "Datenbankname: " db_name
-                read -p "Tabellenname: " table_name
+                read -rp "Datenbankname: " db_name
+                read -rp "Tabellenname: " table_name
                 show_schema "$db_name" "$table_name"
                 ;;
             8)
@@ -237,7 +238,7 @@ main() {
         esac
         
         echo ""
-        read -p "Drücke Enter um fortzufahren..."
+        read -rp "Drücke Enter um fortzufahren..."
     done
 }
 

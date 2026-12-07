@@ -31,9 +31,13 @@ echo ""
 log_step "Lade Konfiguration aus .env..."
 
 if [ -f .env ]; then
+    # shellcheck disable=SC1091
     source .env
     log_info ".env gefunden"
 elif [ -f ../.env ]; then
+    # shellcheck disable=SC1091
+    # shellcheck disable=SC1091
+    # shellcheck disable=SC1091
     source ../.env
     log_info "../.env gefunden"
 else
@@ -71,6 +75,7 @@ else
         mosquitto_passwd -b /mosquitto/config/mosquitto.passwd \
         "$NODE_RED_MQTT_USER" "$NODE_RED_MQTT_PASSWORD"
     
+    # shellcheck disable=SC2181 # exit code checked via $?
     if [ $? -eq 0 ]; then
         log_info "MQTT User erstellt"
         
@@ -112,7 +117,8 @@ echo "     Username: $NODE_RED_MQTT_USER"
 echo "     Password: $NODE_RED_MQTT_PASSWORD"
 echo "  5. 'Update' → 'Done' → 'Deploy' (roter Button)"
 echo ""
-read -p "Drücke ENTER wenn Node-RED konfiguriert ist..." dummy
+# shellcheck disable=SC2034
+read -rp "Drücke ENTER wenn Node-RED konfiguriert ist..." dummy
 
 echo ""
 

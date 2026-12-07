@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2034,SC2155,SC2329,SC2337
 # ACL Multi-Tenant Test-Skript für MintFV Mosquitto Broker
 #
 # KRITISCH: Dieses Skript validiert ACLs über Broker-Logs,

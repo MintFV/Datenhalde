@@ -22,32 +22,32 @@ NC='\033[0m' # No Color
 
 # Functions
 log_info() {
-    echo -e "${BLUE}[INFO]${NC} $1"
+	echo -e "${BLUE}[INFO]${NC} $1"
 }
 
 log_success() {
-    echo -e "${GREEN}[SUCCESS]${NC} $1"
+	echo -e "${GREEN}[SUCCESS]${NC} $1"
 }
 
 log_error() {
-    echo -e "${RED}[ERROR]${NC} $1"
+	echo -e "${RED}[ERROR]${NC} $1"
 }
 
 log_warning() {
-    echo -e "${YELLOW}[WARNING]${NC} $1"
+	echo -e "${YELLOW}[WARNING]${NC} $1"
 }
 
 # Check if dashboard file is provided
 if [ -z "$1" ]; then
-    log_error "Usage: $0 <dashboard.json>"
-    exit 1
+	log_error "Usage: $0 <dashboard.json>"
+	exit 1
 fi
 
 DASHBOARD_FILE="$1"
 
 if [ ! -f "$DASHBOARD_FILE" ]; then
-    log_error "Dashboard file not found: $DASHBOARD_FILE"
-    exit 1
+	log_error "Dashboard file not found: $DASHBOARD_FILE"
+	exit 1
 fi
 
 log_info "Starting Grafana Dashboard Auto-Share Process"
@@ -59,8 +59,8 @@ log_info "Extracting dashboard UID..."
 DASHBOARD_UID=$(jq -r '.uid // empty' "$DASHBOARD_FILE")
 
 if [ -z "$DASHBOARD_UID" ]; then
-    log_error "No UID found in dashboard JSON. Please add a 'uid' field."
-    exit 1
+	log_error "No UID found in dashboard JSON. Please add a 'uid' field."
+	exit 1
 fi
 
 log_success "Dashboard UID: $DASHBOARD_UID"
@@ -68,35 +68,35 @@ log_success "Dashboard UID: $DASHBOARD_UID"
 # Step 2: Create API key (if not exists)
 log_info "Creating Grafana API key..."
 
-API_KEY_RESPONSE=$(curl -s -X POST     -H "Content-Type: application/json"     -u "${GRAFANA_ADMIN_USER}:${GRAFANA_ADMIN_PASSWORD}"     -d '{"name":"auto-share-'$(date +%s)'", "role":"Admin"}'     "${GRAFANA_URL}/api/auth/keys" 2>/dev/null || echo '{"key":""}')
+API_KEY_RESPONSE=$(curl -s -X POST -H "Content-Type: application/json" -u "${GRAFANA_ADMIN_USER}:${GRAFANA_ADMIN_PASSWORD}" -d '{"name":"auto-share-'"$(date +%s)"'", "role":"Admin"}' "${GRAFANA_URL}/api/auth/keys" 2>/dev/null || echo '{"key":""}')
 
 API_KEY=$(echo "$API_KEY_RESPONSE" | jq -r '.key // empty')
 
 if [ -z "$API_KEY" ]; then
-    log_warning "Could not create new API key, trying with basic auth..."
-    AUTH_HEADER="Authorization: Basic $(echo -n ${GRAFANA_ADMIN_USER}:${GRAFANA_ADMIN_PASSWORD} | base64)"
+	log_warning "Could not create new API key, trying with basic auth..."
+	AUTH_HEADER="Authorization: Basic $(echo -n "${GRAFANA_ADMIN_USER}:${GRAFANA_ADMIN_PASSWORD}" | base64)"
 else
-    log_success "API key created"
-    AUTH_HEADER="Authorization: Bearer ${API_KEY}"
+	log_success "API key created"
+	AUTH_HEADER="Authorization: Bearer ${API_KEY}"
 fi
 
 # Step 3: Import/Update Dashboard
 log_info "Importing dashboard to Grafana..."
 
-DASHBOARD_PAYLOAD=$(jq -n     --argjson dashboard "$(cat $DASHBOARD_FILE)"     '{
+DASHBOARD_PAYLOAD=$(jq -n --argjson dashboard "$(cat "$DASHBOARD_FILE")" '{
         dashboard: $dashboard,
         overwrite: true,
         message: "Auto-provisioned with public share"
     }')
 
-IMPORT_RESPONSE=$(curl -s -X POST     -H "Content-Type: application/json"     -H "$AUTH_HEADER"     -d "$DASHBOARD_PAYLOAD"     "${GRAFANA_URL}/api/dashboards/db")
+IMPORT_RESPONSE=$(curl -s -X POST -H "Content-Type: application/json" -H "$AUTH_HEADER" -d "$DASHBOARD_PAYLOAD" "${GRAFANA_URL}/api/dashboards/db")
 
 IMPORT_STATUS=$(echo "$IMPORT_RESPONSE" | jq -r '.status // "error"')
 
 if [ "$IMPORT_STATUS" != "success" ]; then
-    log_error "Failed to import dashboard"
-    echo "$IMPORT_RESPONSE" | jq .
-    exit 1
+	log_error "Failed to import dashboard"
+	echo "$IMPORT_RESPONSE" | jq .
+	exit 1
 fi
 
 log_success "Dashboard imported successfully"
@@ -114,15 +114,15 @@ PUBLIC_SHARE_PAYLOAD='{
     "timeSelectionEnabled": true
 }'
 
-PUBLIC_RESPONSE=$(curl -s -X POST     -H "Content-Type: application/json"     -H "$AUTH_HEADER"     -d "$PUBLIC_SHARE_PAYLOAD"     "${GRAFANA_URL}/api/dashboards/uid/${DASHBOARD_UID}/public-dashboards")
+PUBLIC_RESPONSE=$(curl -s -X POST -H "Content-Type: application/json" -H "$AUTH_HEADER" -d "$PUBLIC_SHARE_PAYLOAD" "${GRAFANA_URL}/api/dashboards/uid/${DASHBOARD_UID}/public-dashboards")
 
 PUBLIC_UID=$(echo "$PUBLIC_RESPONSE" | jq -r '.uid // empty')
 ACCESS_TOKEN=$(echo "$PUBLIC_RESPONSE" | jq -r '.accessToken // empty')
 
 if [ -z "$ACCESS_TOKEN" ]; then
-    log_error "Failed to enable public sharing"
-    echo "$PUBLIC_RESPONSE" | jq .
-    exit 1
+	log_error "Failed to enable public sharing"
+	echo "$PUBLIC_RESPONSE" | jq .
+	exit 1
 fi
 
 log_success "Public sharing enabled"
@@ -147,5 +147,5 @@ echo ""
 
 # Optional: Save public URL to file
 PUBLIC_URL_FILE="${DASHBOARD_FILE%.json}.public-url.txt"
-echo "${GRAFANA_URL}/public-dashboards/${ACCESS_TOKEN}" > "$PUBLIC_URL_FILE"
+echo "${GRAFANA_URL}/public-dashboards/${ACCESS_TOKEN}" >"$PUBLIC_URL_FILE"
 log_info "Public URL saved to: $PUBLIC_URL_FILE"

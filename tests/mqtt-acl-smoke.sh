@@ -76,12 +76,14 @@ extract_rules() {
     ' "$TMP/acl"
 }
 
+    # shellcheck disable=SC2016
 EXPECTED_SMOKE=$(printf '%s\n' \
 	'topic write smoketest/mintfv-smoketest/#' \
 	'topic read smoketest/mintfv-smoketest/#' \
 	'topic read umweltbox/de-hh-mintfv-uwbox23/#' \
 	'topic read $SYS/broker/version')
 
+    # shellcheck disable=SC2016
 EXPECTED_REF=$(printf '%s\n' \
 	'topic write umweltbox/de-hh-mintfv-uwbox23/#' \
 	'topic read umweltbox/de-hh-mintfv-uwbox23/cmnd/#' \
