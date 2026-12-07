@@ -85,7 +85,7 @@ fi
 # 6. MQTT TLS (Port 8883)
 echo -e "\n${BLUE}6. Testing MQTT over TLS...${NC}"
 if command -v openssl &>/dev/null; then
-# shellcheck disable=SC2337 # grep -q exit code race accepted in pipe
+	# shellcheck disable=SC2337 # grep -q exit code race accepted in pipe
 	if openssl s_client -connect "$DOMAIN":8883 -servername "$DOMAIN" </dev/null 2>&1 | grep -q "Verify return code: 0"; then
 		echo -e "  ${GREEN}✓ MQTT TLS working${NC}"
 	else
@@ -105,7 +105,7 @@ echo ""
 echo "=========================================="
 echo -e "${BLUE}8. Recent Errors (last 50 lines):${NC}"
 echo "=========================================="
-ERROR_COUNT=$(docker compose logs --tail=50 2>/dev/null | grep -icE "error|failed|critical")
+ERROR_COUNT=$(docker compose logs --tail=50 2>/dev/null | grep -icE "error|failed|critical" || true)
 if [ "$ERROR_COUNT" -eq 0 ]; then
 	echo -e "${GREEN}No errors found ✓${NC}"
 else
