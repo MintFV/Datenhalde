@@ -49,6 +49,15 @@ Note: CI runs Python 3.11 while `selfservice/pyproject.toml` targets py312 — d
 - Stack lifecycle test: `./tests/stack-lifecycle-test.sh` (isoliertes Wegwerf-Projekt, keine produktiven Container). Env-Override über `MINTFV_ENV_FILE` (Default `.env`); Tests nutzen `tests/.testenv` mit Dummy-Werten.
 - Local stack needs `.env` (copy from `env.example`: `SMTP_USER_PROVIDER`, `SMTP_PASS_PROVIDER`, …) and a separate `.env.smtp.password`. `docker-compose.yaml` loads the latter into `smtp-relay` via `env_file:`; after installation it must contain exactly `SMTP_PASSWORD='…'` (single quotes around the smarthost password, matching `SMTP_USER_PROVIDER` in `.env`). This is documented in `README.md` and a placeholder is created by `ci.yml`. Keep those documented credential entries unchanged. Neither file is committed.
 
+## Deployment & Validierung auf mintfv
+
+Änderungen werden auf `mintfv.peddy.net` (Checkout: `/home/peddy/mintfv`) getestet, danach ins Repo übernommen und per `git pull` ausgerollt.
+
+1. Änderung anwenden: `docker compose up -d <service>`. Compose-/Konfig-Änderungen brauchen ein Recreate (`docker compose up -d --force-recreate <service>` oder `./mintfv.sh recreate`), da `./mintfv.sh start` nur bestehende Container startet.
+2. Volltest: `./mintfv.sh stop`, dann `./mintfv.sh start`, danach `./mintfv.sh status`.
+3. Funktionsprüfung: `curl -fsS https://mintfv.peddy.net/selfservice/health`, `curl -s -o /dev/null -w '%{http_code}' https://mintfv.peddy.net/`, Grafana- und Node-RED-Endpunkte; nach ACL-/Deploy-Änderungen `./tests/mqtt-acl-smoke.sh` (muss `SMOKE_OK` ausgeben).
+4. Erst wenn der Test die Funktionalität bestätigt: Änderung committen und pushen, auf mintfv `git checkout -- <getestete Dateien>` und `git pull`, danach betroffene Services neu erzeugen und erneut prüfen.
+
 ## Security & operations
 
 - Never use `chmod 777`, `chown` with world-writable permissions, or make host files world-writable. Use specific `user:group` (e.g. `2001:2100`), mode `750` for directories and `640` for files.

@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ refactorPED ]
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Python lint & type-check

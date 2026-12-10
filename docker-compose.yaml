@@ -267,7 +267,7 @@ services:
 
     volumes:
       - ./grafana/data:/var/lib/grafana:rw
-      - ./grafana/provisioning:/etc/grafana/provisioning:rw
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/etc/grafana/dashboards:ro
       # - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       # - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
@@ -324,6 +324,16 @@ services:
     depends_on:
       grafana:
         condition: service_healthy
+    <<: *default-security
+    read_only: true
+    tmpfs:
+      - /tmp:uid=1000,gid=999,mode=1700
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 64M
+          pids: 50
     logging: *default-logging
     ulimits:
       nofile:
@@ -564,7 +574,7 @@ services:
       LOCAL_DOMAINS: ""
       # TLS für Smarthost-Verbindung erzwingen
       USE_TLS: "yes"
-      TLS_VERIFY: "may"
+      TLS_VERIFY: "yes"
     healthcheck:
       # Exim-Prozess läuft als 'exim'; einfache Prüfung auf Port mit 2s Timeout
       test: ["CMD-SHELL", "nc -w 2 -z 127.0.0.1 8025 || exit 1"]

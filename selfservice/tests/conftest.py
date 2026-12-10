@@ -18,6 +18,7 @@ def test_app(tmp_path, monkeypatch):
     app.config.update(
         TESTING=True,
         WTF_CSRF_ENABLED=False,
+        SESSION_COOKIE_SECURE=False,
         SQLALCHEMY_DATABASE_URI="sqlite:///:memory:",
         SECRET_KEY="test-secret",
         DOMAIN="example.test",

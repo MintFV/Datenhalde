@@ -1,10 +1,20 @@
 import os
+from datetime import timedelta
 
 
 class Config:
     SECRET_KEY = os.environ.get("SELFSERVICE_SECRET_KEY") or "change-me-in-production"
     SQLALCHEMY_DATABASE_URI = "sqlite:////app/data/selfservice.db"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Session-/Cookie-Härtung (läuft ausschließlich hinter HTTPS)
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_SECURE = True
+    REMEMBER_COOKIE_HTTPONLY = True
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=12)
+    PREFERRED_URL_SCHEME = "https"
 
     # Domain
     DOMAIN = os.environ.get("DOMAIN", "localhost")

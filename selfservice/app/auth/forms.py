@@ -16,13 +16,9 @@ from ..models import User
 
 
 class TypedFlaskForm(FlaskForm):
-    def validate_on_submit(
-        self, extra_validators: object | None = None
-    ) -> bool:
+    def validate_on_submit(self, extra_validators: object | None = None) -> bool:
         base_form = cast(Any, super())
-        return bool(
-            base_form.validate_on_submit(extra_validators=extra_validators)
-        )
+        return bool(base_form.validate_on_submit(extra_validators=extra_validators))
 
 
 def _field_str(value: object | None) -> str:
@@ -45,9 +41,7 @@ class RegistrationForm(TypedFlaskForm):
             Length(
                 min=2,
                 max=100,
-                message=(
-                    "Anzeigename muss zwischen 2 und 100 Zeichen lang sein."
-                ),
+                message=("Anzeigename muss zwischen 2 und 100 Zeichen lang sein."),
             ),
         ],
     )
@@ -73,9 +67,7 @@ class RegistrationForm(TypedFlaskForm):
     def validate_email(self, field: StringField) -> None:
         email = _field_str(field.data).lower()
         if User.query.filter_by(email=email).first():
-            raise ValidationError(
-                "Diese E-Mail-Adresse ist bereits registriert."
-            )
+            raise ValidationError("Diese E-Mail-Adresse ist bereits registriert.")
 
 
 class LoginForm(TypedFlaskForm):

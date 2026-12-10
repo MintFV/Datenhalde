@@ -3,6 +3,9 @@ name: E2E (manual)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   e2e:
     name: Manual E2E (docker-compose)

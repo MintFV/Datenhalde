@@ -1,3 +1,5 @@
+import pytest
+
 from app.extensions import db
 from app.models import User
 
@@ -16,6 +18,21 @@ def test_login_rejects_external_next(test_app, client):
     response = client.post(
         "/selfservice/anmelden?next=//evil.com",
         data={"email": "redirect@example.com", "password": "password123"},
+    )
+    assert response.status_code == 302
+    assert "evil.com" not in response.headers["Location"]
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["//evil.com", "/\\evil.com", "https://evil.com", "\\\\evil.com", "evil.com"],
+)
+def test_login_rejects_unsafe_next(test_app, client, target):
+    _verified_user(test_app, "unsafe@example.com")
+    response = client.post(
+        "/selfservice/anmelden",
+        query_string={"next": target},
+        data={"email": "unsafe@example.com", "password": "password123"},
     )
     assert response.status_code == 302
     assert "evil.com" not in response.headers["Location"]

@@ -3,6 +3,7 @@ import logging
 import smtplib
 from collections.abc import Callable
 from typing import Any, ParamSpec, Protocol, TypeVar, cast
+from urllib.parse import urlsplit
 
 from flask import flash, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, SignatureExpired
@@ -34,18 +35,14 @@ R = TypeVar("R")
 class CurrentUserProtocol(Protocol):
     is_authenticated: bool
 
-    def check_password(self, password: str) -> bool:
-        ...
+    def check_password(self, password: str) -> bool: ...
 
-    def set_password(self, password: str) -> None:
-        ...
+    def set_password(self, password: str) -> None: ...
 
 
 flask_login_module: Any = importlib.import_module("flask_login")
 _flask_login: Any = flask_login_module
-current_user: CurrentUserProtocol = cast(
-    CurrentUserProtocol, _flask_login.current_user
-)
+current_user: CurrentUserProtocol = cast(CurrentUserProtocol, _flask_login.current_user)
 
 
 def login_required(  # noqa: UP047
@@ -72,6 +69,23 @@ def _normalized_email(value: object | None) -> str:
 
 def _find_user_by_email(email: str) -> User | None:
     return cast(User | None, User.query.filter_by(email=email).first())
+
+
+def _safe_next_url(target: str | None) -> str | None:
+    """Erlaubt nur pfadrelative Weiterleitungen (kein Open Redirect).
+
+    Lehnt absolute URLs, protokollrelative Ziele (``//host``) und
+    Backslash-Varianten (``/\\host``) ab, die Browser zu ``//host``
+    normalisieren.
+    """
+    if not target or not target.startswith("/"):
+        return None
+    if target.startswith(("//", "/\\")):
+        return None
+    parts = urlsplit(target)
+    if parts.scheme or parts.netloc:
+        return None
+    return target
 
 
 @bp.route("/")
@@ -109,9 +123,7 @@ def register():
                 "success",
             )
         except (smtplib.SMTPException, OSError):
-            logger.exception(
-                "Verifikations-E-Mail konnte nicht gesendet werden"
-            )
+            logger.exception("Verifikations-E-Mail konnte nicht gesendet werden")
             flash(
                 (
                     "Registrierung erfolgreich, aber die Verifikations-E-Mail "
@@ -146,10 +158,7 @@ def login():
                 )
                 return render_template("auth/login.html", form=form)
             login_user(user)
-            next_page = request.args.get("next")
-            # Nur relative URLs zulassen (Open Redirect verhindern)
-            if next_page and (not next_page.startswith("/") or next_page.startswith("//")):
-                next_page = None
+            next_page = _safe_next_url(request.args.get("next"))
             return redirect(next_page or url_for("dashboard.overview"))
         flash("E-Mail oder Passwort ist falsch.", "danger")
 
@@ -170,8 +179,7 @@ def verify_email(token: str):
         email = confirm_verification_token(token)
     except SignatureExpired:
         flash(
-            "Der Bestätigungslink ist abgelaufen. "
-            "Bitte registriere dich erneut.",
+            "Der Bestätigungslink ist abgelaufen. Bitte registriere dich erneut.",
             "danger",
         )
         return redirect(url_for("auth.login"))
@@ -190,8 +198,7 @@ def verify_email(token: str):
         user.email_verified = True
         db.session.commit()
         flash(
-            "E-Mail-Adresse erfolgreich bestätigt! "
-            "Du kannst dich jetzt anmelden.",
+            "E-Mail-Adresse erfolgreich bestätigt! Du kannst dich jetzt anmelden.",
             "success",
         )
 
@@ -232,8 +239,7 @@ def reset_password(token: str):
         email = confirm_reset_token(token)
     except SignatureExpired:
         flash(
-            "Der Reset-Link ist abgelaufen. "
-            "Bitte fordere einen neuen an.",
+            "Der Reset-Link ist abgelaufen. Bitte fordere einen neuen an.",
             "danger",
         )
         return redirect(url_for("auth.forgot_password"))
@@ -251,8 +257,7 @@ def reset_password(token: str):
         user.set_password(_as_str(form.password.data))
         db.session.commit()
         flash(
-            "Passwort erfolgreich geändert! "
-            "Du kannst dich jetzt anmelden.",
+            "Passwort erfolgreich geändert! Du kannst dich jetzt anmelden.",
             "success",
         )
         return redirect(url_for("auth.login"))
@@ -274,9 +279,7 @@ def resend_verification():
             try:
                 send_verification_email(user)
             except (smtplib.SMTPException, OSError):
-                logger.exception(
-                    "Verifikations-E-Mail konnte nicht erneut gesendet werden"
-                )
+                logger.exception("Verifikations-E-Mail konnte nicht erneut gesendet werden")
         flash(
             "Falls ein Konto mit dieser E-Mail existiert "
             "und noch nicht bestätigt wurde, "

@@ -1,4 +1,5 @@
 from flask import Flask
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import Config
 from .extensions import csrf, db, limiter, login_manager, mail, migrate
@@ -7,6 +8,9 @@ from .extensions import csrf, db, limiter, login_manager, mail, migrate
 def create_app() -> Flask:
     app = Flask(__name__, static_url_path="/selfservice/static")
     app.config.from_object(Config)
+    # nginx läuft als einziger Reverse Proxy davor und setzt X-Forwarded-For
+    # (rechteste Adresse = Client). Nur ein Hop wird vertraut.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)  # type: ignore[method-assign]
 
     # Initialisiere Extensions
     db.init_app(app)
