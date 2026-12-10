@@ -2,8 +2,9 @@
 
 This repository includes a minimal CI and Dependabot setup.
 
-- `CI` (`.github/workflows/ci.yml`): runs Python lint/type checks, selfservice unit tests and a Playwright smoke test on pushes and PRs to `refactorPED` using GitHub-hosted runners (`ubuntu-latest`). The unit tests run in their own job with Python 3.11, matching the lint job; run them locally with `cd selfservice && python -m pytest`.
-- `Dependabot` (`.github/dependabot.yml`): watches `pip` in `/selfservice` and `npm` in `/tests` weekly.
+- `CI` (`.github/workflows/ci.yml`): runs Python lint/type checks, selfservice unit tests, dependency/image scanning and a Playwright smoke test on pushes and PRs to `refactorPED` using GitHub-hosted runners (`ubuntu-latest`). The unit tests run in their own job with Python 3.11, matching the lint job; run them locally with `cd selfservice && python -m pytest`.
+- `security-scan` job: `pip-audit` for the selfservice requirements, `npm audit` for `/tests` and `/nodered/data`, and a Trivy scan of the selfservice runtime image (gates on fixed CRITICAL findings).
+- `Dependabot` (`.github/dependabot.yml`): watches `pip` in `/selfservice`, `npm` in `/tests` and GitHub Actions weekly.
 
 Required repository secrets for full integration (add via GitHub Settings → Secrets):
 

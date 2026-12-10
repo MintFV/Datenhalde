@@ -733,6 +733,7 @@ services:
   decap-cms:
     image: itsmejoeeey/docker-decap-cms-standalone:3.0.9
     restart: unless-stopped
+    user: "1000:1000"
     <<: *default-security
     logging: *default-logging
     ulimits:
