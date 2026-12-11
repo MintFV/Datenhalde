@@ -207,6 +207,25 @@ graph LR
 - Nginx terminiert TLS im Stream-Block und leitet die Verbindung intern an `mosquitto:1883` weiter.
 - Die Authentifizierung und Topic-ACLs erfolgen im Mosquitto-Broker; nach außen ist nur Port 8883 sichtbar.
 
+**Container-Netzwerk – Ist-Stand**:
+- Alle Dienste hängen in einem einzigen Bridge-Netz `mintfv-network` (`172.20.0.0/16`). Das ist einfach zu betreiben, erlaubt aber jedem kompromittierten Container laterale Verbindungen zu allen anderen Diensten.
+- Ausnahme: `mosquitto-admin` läuft mit `network_mode: none`; der Reload-Sidecar teilt sich den PID-Namespace mit Mosquitto.
+
+**Geplante Netzwerksegmentierung (Vorschlag, noch nicht umgesetzt)**:
+
+| Netz | Zweck | Mitglieder | Internetzugang |
+|---|---|---|---|
+| `mintfv-network` (edge) | Web-Tier hinter nginx | nginx, selfservice, grafana, nodered, influxdb, decap-cms | ja (nginx `/assets/`-Proxy, Decap-OAuth) |
+| `data` | Zeitreihen-Zugriff | grafana, nodered, influxdb | nein (`internal`) |
+| `mqtt` | Broker-Zugriff | mosquitto, nginx (Stream), nodered | nein (`internal`) |
+| `mail` | Mailversand | smtp-relay, grafana, selfservice | nein (`internal`) |
+| `mcp` | MCP-Server | mcp-grafana, grafana | nein (`internal`) |
+| `egress` | Internetzugang | certbot, smtp-relay | ja |
+
+- `certbot-init`, `mosquitto-admin` und `mosquitto-reload` brauchen kein Netz und sollen `network_mode: none` erhalten.
+- Ziel: Ein kompromittierter Container (z. B. `mcp-grafana`, `decap-cms`, `smtp-relay`) kann nicht mehr alle Dienste erreichen, sondern nur noch die für seine Aufgabe nötigen.
+- Bei der Umsetzung zu beachten: feste Subnetze vergeben und `RELAY_FROM_HOSTS` des SMTP-Relays auf das Mail-Subnetz anpassen (aktuell `172.20.0.0/16`); der Playwright-Runner bleibt auf `mintfv-network`; Abnahme nach dem in `AGENTS.md` dokumentierten Verfahren (`./mintfv.sh stop`/`start`, Endpunkt-Checks, `./tests/mqtt-acl-smoke.sh` → `SMOKE_OK`).
+
 
 **Sicherheitsmaßnahmen**:
 1. TLS für alle MQTT-Verbindungen

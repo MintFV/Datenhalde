@@ -274,4 +274,31 @@ Weiterführend: `11_Smoketest_Datenfluss.md` (Mermaid-Diagramm), `../../openspec
 
 ---
 
+## 13. Nachtrag 2026-12-11: Sicherheits-Audit, Härtung und Netzwerksegmentierung
+
+Sicherheits-Audit des Repos plus rein lesende Prüfung auf `mintfv.peddy.net` (`docker inspect`, `docker diff`, Dateirechte, offene Ports). Es wurden keine verdächtigen Container-Änderungen gefunden; nach außen sind nur 80/443/8883 offen.
+
+**Umgesetzt und auf mintfv verifiziert:**
+
+| Bereich | Befund | Maßnahme |
+|---|---|---|
+| `mcp-grafana` | ohne `cap_drop`, `no-new-privileges`, `read_only`, Limits | Security-Anchor, `read_only` + tmpfs, Limits |
+| SMTP-Relay | `TLS_VERIFY: "may"` (Smarthost-Zertifikat ungeprüft) | `"yes"`; Testmail an IONOS mit `CV=yes` (TLS 1.3) |
+| Grafana | Provisioning-Volume `rw` | `:ro` (Dashboards aus der DB bleiben editierbar) |
+| Mosquitto | `max_packet_size 256 MB`, `max_connections -1` bei 64 MB RAM | 1 MB bzw. 100 Verbindungen |
+| Selfservice | kein `ProxyFix` (Rate-Limits pro nginx statt pro Client), Cookies ohne `Secure`/`SameSite`, Open-Redirect-Bypass über `/\evil.com` | `ProxyFix(x_for=1, x_proto=1)`, Cookie-Härtung, `_safe_next_url()` |
+| Decap CMS | Container lief als root | `user: "1000:1000"` (`node`), healthy, OAuth-Endpunkte unverändert |
+| CI | keine Dependency-/Image-Scans | Job `security-scan`: `pip-audit`, `npm audit` (Tests, Node-RED), Trivy-Image-Scan |
+| Host-Dateirechte | `.env`/`.env.smtp.password` 644, `selfservice.db` 644 | 600 bzw. 640 |
+
+**Korrektur eines Fehlalarms:** Die anfängliche Meldung „TLS-Private-Key 777" betraf den Symlink (immer `lrwxrwxrwx`); die Key-Datei selbst ist `640`. Die Verzeichnisse `certbot/conf/live|archive` wurden von 775/755 auf 750 gesetzt.
+
+Verifiziert mit `./mintfv.sh stop`/`start` (alle Dienste healthy), HTTPS-Endpunkten, MQTT-TLS, `./tests/mqtt-acl-smoke.sh` (`SMOKE_OK`), SMTP-Zustellung und Empfang der Testmail.
+
+**Netzwerksegmentierung:** aktuell ein einziges Bridge-Netz `mintfv-network` für alles. Der Vorschlag (edge/data/mqtt/mail/mcp/egress mit Mitglieder-Tabelle und Umsetzungshinweisen) ist in [`02_Architektur_Uebersicht.md`](02_Architektur_Uebersicht.md#-security-konzept) dokumentiert und **noch nicht umgesetzt**.
+
+**Weiter offen:** Least-Privilege-InfluxDB-Tokens (Grafana/Node-RED teilen einen Token), Rotation der Monitoring-/Default-Credentials, Entfernen von `mosquitto-admin`, Mosquitto-Config read-only, stärkere Passwort-Policy, Branch Protection aktivieren.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*
