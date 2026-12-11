@@ -24,7 +24,7 @@
 - [x] 4.3 MQTT-TLS prüfen und `./tests/mqtt-acl-smoke.sh` ausführen (Verifikation: Ausgabe `SMOKE_OK`).
 - [x] 4.4 Testmail senden und Empfang prüfen (Verifikation: `./mintfv.sh test-email hugo@peddy.net`, Mail per himalaya im Postfach, Header `CV=yes`).
 - [x] 4.5 Negativtests durchführen: aus `selfservice` ist `influxdb:8181` nicht erreichbar, aus `mcp-grafana` ist `mosquitto:1883` nicht erreichbar (Verifikation: Verbindung schlägt fehl).
-- [ ] 4.6 Playwright-Suites ausführen, mindestens `influxdb`, `selfservice` und `nginx` (Verifikation: Suiten laufen mit dem angepassten Runner durch).
+- [x] 4.6 Playwright-Suites ausführen, mindestens `influxdb`, `selfservice` und `nginx` (Verifikation: InfluxDB 5/5 und nginx 19/19 grün; Selfservice 6/7 – der Test „invalid login" scheitert an Flask-WTFs strikter Referer-Prüfung, weil im Test `https://nginx:8443` als Host, aber der Referer mit Port gesendet wird. Bewusst als Test-Limitation akzeptiert, keine Änderung an `proxy_set_header Host`, damit kein vorgeschalteter Host-Header die Prüfung beeinflussen kann).
 - [x] 4.7 Volltest `./mintfv.sh stop` und `./mintfv.sh start` (Verifikation: alle Dienste healthy, Endpunkt-Checks erneut erfolgreich).
 
 ## 5. Doku und Abschluss
