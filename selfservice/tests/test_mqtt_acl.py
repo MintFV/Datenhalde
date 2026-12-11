@@ -1,11 +1,36 @@
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 import pytest
 
-from app.mqtt.service import add_acl_rules, provision_mqtt_account, topic_for
+from app.mqtt.service import (
+    add_acl_rules,
+    create_mqtt_user,
+    provision_mqtt_account,
+    topic_for,
+)
 
 
 def _read_acl(test_app) -> str:
     with open(test_app.config["MOSQUITTO_ACL_FILE"], encoding="utf-8") as handle:
         return handle.read()
+
+
+def test_concurrent_creates_keep_all_users(test_app):
+    usernames = [f"parallel{i:02d}" for i in range(24)]
+
+    def create(username: str) -> None:
+        with test_app.app_context():
+            create_mqtt_user(username, "sicheres-passwort")
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(create, usernames))
+
+    content = Path(test_app.config["MOSQUITTO_PASSWD_FILE"]).read_text(encoding="utf-8")
+    lines = content.splitlines()
+    for username in usernames:
+        assert any(line.startswith(f"{username}:") for line in lines)
+    assert len(lines) == len(usernames)
 
 
 def test_admin_rules(test_app):

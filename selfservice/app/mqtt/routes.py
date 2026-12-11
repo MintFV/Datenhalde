@@ -231,7 +231,17 @@ def change_password(account_id: int):
     if form.validate_on_submit():
         try:
             new_password = _form_str(form.password.data)
-            mqtt_service.change_mqtt_password(account.username, new_password)
+            if not mqtt_service.change_mqtt_password(account.username, new_password):
+                flash(
+                    f'MQTT-Account "{account.username}" wurde in der '
+                    "Mosquitto-Konfiguration nicht gefunden.",
+                    "danger",
+                )
+                return render_template(
+                    "mqtt/change_password.html",
+                    form=form,
+                    account=account,
+                )
             flash(
                 f'Passwort für "{account.username}" wurde geändert.',
                 "success",

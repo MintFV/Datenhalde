@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from flask import flash, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, SignatureExpired
+from sqlalchemy.exc import IntegrityError
 
 from ..extensions import db, limiter
 from ..models import User
@@ -111,7 +112,13 @@ def register():
         user = cast(User, user_model(email=email, display_name=display_name))
         user.set_password(password)
         db.session.add(user)
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            # Parallel laufende Registrierung mit derselben Adresse: kein 500
+            db.session.rollback()
+            form.email.errors.append("Diese E-Mail-Adresse ist bereits registriert.")
+            return render_template("auth/register.html", form=form)
 
         try:
             send_verification_email(user)

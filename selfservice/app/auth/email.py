@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from html import escape
 from typing import Protocol, cast
 
 from flask import current_app, url_for
@@ -80,7 +81,7 @@ def send_verification_email(user: EmailUser) -> None:
 
     html = f'''
     <h2>E-Mail-Adresse bestätigen</h2>
-    <p>Hallo {user.display_name},</p>
+    <p>Hallo {escape(user.display_name)},</p>
         <p>
             bitte bestätige deine E-Mail-Adresse,
             indem du auf den folgenden Link klickst:
@@ -105,7 +106,7 @@ def send_reset_email(user: EmailUser) -> None:
 
     html = f'''
     <h2>Passwort zurücksetzen</h2>
-    <p>Hallo {user.display_name},</p>
+    <p>Hallo {escape(user.display_name)},</p>
     <p>du hast eine Anfrage zum Zurücksetzen deines Passworts gestellt.
        Klicke auf den folgenden Link, um ein neues Passwort zu setzen:</p>
     <p><a href="{reset_url}">{reset_url}</a></p>

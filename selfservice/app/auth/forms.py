@@ -50,8 +50,8 @@ class RegistrationForm(TypedFlaskForm):
         validators=[
             DataRequired("Passwort ist erforderlich."),
             Length(
-                min=8,
-                message="Passwort muss mindestens 8 Zeichen lang sein.",
+                min=12,
+                message="Passwort muss mindestens 12 Zeichen lang sein.",
             ),
         ],
     )
@@ -102,8 +102,8 @@ class ResetPasswordForm(TypedFlaskForm):
         validators=[
             DataRequired("Passwort ist erforderlich."),
             Length(
-                min=8,
-                message="Passwort muss mindestens 8 Zeichen lang sein.",
+                min=12,
+                message="Passwort muss mindestens 12 Zeichen lang sein.",
             ),
         ],
     )
@@ -138,8 +138,8 @@ class ChangePasswordForm(TypedFlaskForm):
         validators=[
             DataRequired("Neues Passwort ist erforderlich."),
             Length(
-                min=8,
-                message="Passwort muss mindestens 8 Zeichen lang sein.",
+                min=12,
+                message="Passwort muss mindestens 12 Zeichen lang sein.",
             ),
         ],
     )

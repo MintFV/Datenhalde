@@ -3,6 +3,7 @@ from flask import render_template, template_rendered
 
 from app.extensions import db
 from app.models import Device, MqttAccount, Tenant
+from app.mqtt.service import create_mqtt_user
 from app.mqtt.tasmota import (
     FULL_TOPIC,
     build_tasmota_backlog,
@@ -196,6 +197,7 @@ def test_change_password_provides_backlog(test_app, client, make_user, login):
         account_id = MqttAccount.query.one().id
         Device.query.one().mqtt_account_id = account_id
         db.session.commit()
+        create_mqtt_user("test-change", "alter-passwort")
 
     response, backlog = _capture_backlog(
         test_app,
@@ -208,3 +210,23 @@ def test_change_password_provides_backlog(test_app, client, make_user, login):
     assert response.status_code == 200
     assert "MqttPassword neues-passwort" in backlog
     assert "Topic umweltbox/de-hh-gs-test/esp01" in backlog
+
+
+def test_change_password_reports_missing_mqtt_user(test_app, client, make_user, login):
+    tenant_id = _prepare_tenant(test_app)
+    with test_app.app_context():
+        db.session.add(
+            MqttAccount(tenant_id=tenant_id, username="missing-mqtt", role="sensor")
+        )
+        db.session.commit()
+        account_id = MqttAccount.query.one().id
+
+    login(make_user("missing@example.test", tenant_id=tenant_id))
+    response = client.post(
+        f"/selfservice/mqtt/{account_id}/passwort",
+        data={"password": "neues-sicheres-passwort"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert b"nicht gefunden" in response.data
+    assert b"MqttPassword" not in response.data

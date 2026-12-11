@@ -336,4 +336,20 @@ Verifiziert auf mintfv: `nginx -t` ohne Warnung, HUP-Reload, Root-CSP ohne `unsa
 
 ---
 
+## 16. Nachtrag 2026-12-11: Selfservice-Härtung
+
+Über den OpenSpec-Change `selfservice-haertung`:
+
+| Maßnahme | Umsetzung |
+|---|---|
+| Atomare Zugangsdaten | `mqtt/service.py`: ein `LOCK_EX` über Read-Modify-Write (`os.open(O_CREAT\|O_RDWR)` + `fdopen("r+")`), statt getrenntem `LOCK_SH`/`LOCK_EX`; `a+` würde Schreiben anhängen |
+| Ehrliche Erfolgsmeldung | `change_mqtt_password` liefert `bool`; `mqtt/routes.py` zeigt bei unbekanntem MQTT-User einen Fehler statt Credentials |
+| Doppelte Registrierung | `IntegrityError` wird abgefangen, `rollback()` und Formularfehler am E-Mail-Feld (kein 500) |
+| Mail-Escaping | `display_name` wird mit `html.escape()` in Verifikations- und Reset-Mails eingebettet |
+| Passwortlänge | Registrierung, Reset und Passwortänderung verlangen mindestens 12 Zeichen (MQTT-Passwörter bleiben bei 8) |
+
+Lokal verifiziert: `ruff check`, `mypy` und 57 Unit-Tests grün, inklusive neuem Parallelitäts-, Escaping-, Registrierungs- und Fehlermeldungstest. Deploy und Endpunkt-/Smoke-Tests auf mintfv folgen nach dem Push.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

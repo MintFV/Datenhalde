@@ -14,6 +14,7 @@ import os
 import re
 import secrets
 import time
+from collections.abc import Callable
 
 from flask import current_app
 
@@ -55,22 +56,33 @@ def _generate_mosquitto_hash(password: str) -> str:
 
 def _read_file_locked(filepath: str) -> str:
     """Liest eine Datei mit Shared Lock."""
-    with open(filepath, encoding="utf-8") as f:
+    with open(filepath, "a+", encoding="utf-8") as f:
         fcntl.flock(f, fcntl.LOCK_SH)
         try:
+            f.seek(0)
             return f.read()
         finally:
             fcntl.flock(f, fcntl.LOCK_UN)
 
 
-def _write_file_locked(filepath: str, content: str):
-    """Schreibt eine Datei mit Exclusive Lock."""
-    with open(filepath, "r+", encoding="utf-8") as f:
+def _modify_file_locked(filepath: str, transform: Callable[[str], str]) -> None:
+    """Führt Read-Modify-Write unter einem einzigen Exclusive Lock aus.
+
+    Die Datei wird atomar mit ``O_CREAT|O_RDWR`` geöffnet und danach unter
+    ``LOCK_EX`` gelesen und überschrieben. ``a+`` würde Schreiben trotz
+    ``seek(0)`` an das Dateiende hängen.
+    """
+    fd = os.open(filepath, os.O_RDWR | os.O_CREAT, 0o660)
+    with os.fdopen(fd, "r+", encoding="utf-8") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         try:
             f.seek(0)
-            f.write(content)
-            f.truncate()
+            content = f.read()
+            new_content = transform(content)
+            if new_content != content:
+                f.seek(0)
+                f.write(new_content)
+                f.truncate()
         finally:
             fcntl.flock(f, fcntl.LOCK_UN)
 
@@ -98,61 +110,47 @@ def _get_acl_path() -> str:
     return current_app.config["MOSQUITTO_ACL_FILE"]
 
 
-def _ensure_files_exist():
-    """Stellt sicher, dass passwd- und ACL-Dateien existieren."""
-    for path in [_get_passwd_path(), _get_acl_path()]:
-        if not os.path.exists(path):
-            with open(path, "w", encoding="utf-8") as f:
-                f.write("")
-
-
 def create_mqtt_user(username: str, password: str) -> bool:
     """Erstellt oder aktualisiert einen MQTT-Benutzer in der passwd-Datei."""
-    _ensure_files_exist()
-    passwd_path = _get_passwd_path()
-
     password_hash = _generate_mosquitto_hash(password)
     new_line = f"{username}:{password_hash}"
 
-    content = _read_file_locked(passwd_path)
-    lines = content.splitlines()
+    def transform(content: str) -> str:
+        lines = content.splitlines()
+        for i, line in enumerate(lines):
+            if line.startswith(f"{username}:"):
+                lines[i] = new_line
+                break
+        else:
+            lines.append(new_line)
+        return "\n".join(lines) + "\n"
 
-    # Benutzer aktualisieren oder neu hinzufügen
-    updated = False
-    for i, line in enumerate(lines):
-        if line.startswith(f"{username}:"):
-            lines[i] = new_line
-            updated = True
-            break
-
-    if not updated:
-        lines.append(new_line)
-
-    _write_file_locked(passwd_path, "\n".join(lines) + "\n")
+    _modify_file_locked(_get_passwd_path(), transform)
     logger.info("MQTT-Benutzer erstellt/aktualisiert: %s", username)
     return True
 
 
 def delete_mqtt_user(username: str) -> bool:
     """Löscht einen MQTT-Benutzer aus der passwd-Datei."""
-    _ensure_files_exist()
-    passwd_path = _get_passwd_path()
+    deleted = False
 
-    content = _read_file_locked(passwd_path)
-    lines = content.splitlines()
+    def transform(content: str) -> str:
+        nonlocal deleted
+        lines = content.splitlines()
+        new_lines = [line for line in lines if not line.startswith(f"{username}:")]
+        if len(new_lines) == len(lines):
+            return content
+        deleted = True
+        return "\n".join(new_lines) + "\n"
 
-    new_lines = [line for line in lines if not line.startswith(f"{username}:")]
-    if len(new_lines) == len(lines):
-        return False  # User nicht gefunden
-
-    _write_file_locked(passwd_path, "\n".join(new_lines) + "\n")
-    logger.info("MQTT-Benutzer gelöscht: %s", username)
-    return True
+    _modify_file_locked(_get_passwd_path(), transform)
+    if deleted:
+        logger.info("MQTT-Benutzer gelöscht: %s", username)
+    return deleted
 
 
 def mqtt_user_exists(username: str) -> bool:
     """Prüft ob ein MQTT-Benutzer existiert."""
-    _ensure_files_exist()
     content = _read_file_locked(_get_passwd_path())
     return any(line.startswith(f"{username}:") for line in content.splitlines())
 
@@ -209,52 +207,46 @@ def add_acl_rules(
 ):
     topic_lines = _acl_topic_lines(tenant_id, role, device_id)
 
-    _ensure_files_exist()
-    acl_path = _get_acl_path()
+    def transform(content: str) -> str:
+        if re.search(rf"^user {re.escape(username)}$", content, re.MULTILINE):
+            return content
+        timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        entry = f"\n# Selfservice: {timestamp}\nuser {username}\n"
+        entry += "\n".join(topic_lines) + "\n"
+        return content.rstrip("\n") + "\n" + entry
 
-    content = _read_file_locked(acl_path)
-
-    if re.search(rf"^user {re.escape(username)}$", content, re.MULTILINE):
-        logger.warning("ACL-Eintrag für %s existiert bereits", username)
-        return
-
-    timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
-    entry = f"\n# Selfservice: {timestamp}\nuser {username}\n"
-    entry += "\n".join(topic_lines) + "\n"
-
-    _write_file_locked(acl_path, content.rstrip("\n") + "\n" + entry)
+    _modify_file_locked(_get_acl_path(), transform)
     logger.info("ACL-Regeln hinzugefügt für: %s (Rolle: %s)", username, role)
 
 
 def remove_acl_rules(username: str):
     """Entfernt alle ACL-Regeln für einen Benutzer."""
-    _ensure_files_exist()
-    acl_path = _get_acl_path()
 
-    content = _read_file_locked(acl_path)
-    lines = content.splitlines()
+    def transform(content: str) -> str:
+        lines = content.splitlines()
+        new_lines: list[str] = []
+        skip = False
+        for line in lines:
+            if line.strip() == f"user {username}":
+                # Vorherige Kommentarzeile entfernen falls vom Selfservice
+                if new_lines and new_lines[-1].startswith("# Selfservice:"):
+                    new_lines.pop()
+                # Auch Kommentar aus manage_mqtt_users.sh erkennen
+                if new_lines and new_lines[-1].startswith("# Added via script:"):
+                    new_lines.pop()
+                skip = True
+                continue
+            if skip:
+                if line.strip().startswith("topic "):
+                    continue  # Topic-Zeilen überspringen
+                skip = False
+            new_lines.append(line)
 
-    new_lines: list[str] = []
-    skip = False
-    for line in lines:
-        if line.strip() == f"user {username}":
-            # Vorherige Kommentarzeile entfernen falls vom Selfservice
-            if new_lines and new_lines[-1].startswith("# Selfservice:"):
-                new_lines.pop()
-            # Auch Kommentar aus manage_mqtt_users.sh erkennen
-            if new_lines and new_lines[-1].startswith("# Added via script:"):
-                new_lines.pop()
-            skip = True
-            continue
-        if skip:
-            if line.strip().startswith("topic "):
-                continue  # Topic-Zeilen überspringen
-            skip = False
-        new_lines.append(line)
+        # Überschüssige Leerzeilen bereinigen
+        cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(new_lines))
+        return cleaned.strip() + "\n"
 
-    # Überschüssige Leerzeilen bereinigen
-    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(new_lines))
-    _write_file_locked(acl_path, cleaned.strip() + "\n")
+    _modify_file_locked(_get_acl_path(), transform)
     logger.info("ACL-Regeln entfernt für: %s", username)
 
 
