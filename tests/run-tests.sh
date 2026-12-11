@@ -84,7 +84,7 @@ docker run \
 	-v "$(pwd)/report:/tests/report" \
 	-e "PW_BASE_URL=${PW_BASE_URL:-https://nginx:8443}" \
 	"$IMAGE" \
-	"$TEST_CMD"
+	sh -c "$TEST_CMD"
 
 echo ""
 echo "=== HTML report available in tests/report/ ==="
