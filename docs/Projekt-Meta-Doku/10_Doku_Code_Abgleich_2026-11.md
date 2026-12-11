@@ -301,4 +301,23 @@ Verifiziert mit `./mintfv.sh stop`/`start` (alle Dienste healthy), HTTPS-Endpunk
 
 ---
 
+## 14. Nachtrag 2026-12-11: Netzwerksegmentierung umgesetzt
+
+Die in Nachtrag 13 als Vorschlag dokumentierte Segmentierung ist über den OpenSpec-Change `netzwerk-segmentierung` umgesetzt:
+
+| Netz | Subnetz | `internal` | Mitglieder |
+|---|---|---|---|
+| `mintfv-network` (edge) | `172.20.0.0/16` | nein | nginx, selfservice, grafana, nodered, decap-cms |
+| `data` | `172.21.0.0/24` | ja | nginx, grafana, nodered, influxdb |
+| `mqtt` | `172.22.0.0/24` | ja | nginx, nodered, mosquitto |
+| `mail` | `172.23.0.0/24` | ja | grafana, selfservice, smtp-relay |
+| `mcp` | `172.24.0.0/24` | ja | grafana, mcp-grafana |
+| `egress` | `172.25.0.0/24` | nein | certbot, smtp-relay |
+
+`certbot-init`, `mosquitto-admin` und `mosquitto-reload` laufen mit `network_mode: none`; `RELAY_FROM_HOSTS` wurde auf das Mail-Subnetz umgestellt.
+
+Verifiziert auf mintfv: `docker compose config -q`; alle Dienste healthy nach `docker compose up -d` und nach `./mintfv.sh stop`/`start`; Endpunkte `/`, `/selfservice/health`, `/grafana/api/health`, `/nodered/`, `/auth` unverändert; MQTT-TLS `Verify return code: 0`; `./tests/mqtt-acl-smoke.sh` → `SMOKE_OK`; Testmail an `hugo@peddy.net` per TLS 1.3 mit `CV=yes` zugestellt und per Himalaya empfangen. Negativtests: `selfservice` → `influxdb`/`mosquitto` und `decap-cms` → `smtp-relay` nicht erreichbar; Positivtests: `nodered` → `influxdb`/`mosquitto`, `grafana` → `smtp-relay` erreichbar. Playwright: InfluxDB-Suite 5/5 (automatisch am Data-Netz), nginx-Security-Suite 19/19 (über HTTPS). Die Selfservice-Suite erreicht 6/7; der Invalid-Login-Test scheitert an Flask-WTFs strikter Referer-Prüfung, weil nginx `Host` ohne Port sendet, der Browser aber `https://nginx:8443` als Referer nutzt (in Produktion mit Port 443 nicht betroffen).
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

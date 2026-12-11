@@ -72,8 +72,7 @@ services:
       nproc:
         soft: 32
         hard: 64
-    networks:
-      - mintfv-network
+    network_mode: none
 
   nginx:
     image: nginx:1.29.4-alpine
@@ -153,6 +152,8 @@ services:
       start_period: 40s
     networks:
       - mintfv-network
+      - data
+      - mqtt
 
   # Certbot: Automatic SSL certificate renewal
   certbot:
@@ -219,7 +220,7 @@ services:
         soft: 32
         hard: 64
     networks:
-      - mintfv-network
+      - egress
 
   # =============================================================================
   # Grafana Visualization
@@ -307,6 +308,9 @@ services:
         hard: 256
     networks:
       - mintfv-network
+      - data
+      - mail
+      - mcp
     depends_on:
       influxdb:
         condition: service_healthy
@@ -320,7 +324,7 @@ services:
       - GRAFANA_URL=http://grafana:3000
       - GRAFANA_SERVICE_ACCOUNT_TOKEN=${GRAFANA_SERVICE_ACCOUNT_TOKEN}
     networks:
-      - mintfv-network
+      - mcp
     depends_on:
       grafana:
         condition: service_healthy
@@ -406,7 +410,7 @@ services:
         soft: 128
         hard: 256
     networks:
-      - mintfv-network
+      - data
 
   # =============================================================================
   # IoT & Messaging Services
@@ -450,7 +454,7 @@ services:
         soft: 64
         hard: 128
     networks:
-      - mintfv-network
+      - mqtt
 
   # Mosquitto Admin: Management container for user administration
   # Used for password management without restarting main broker
@@ -528,6 +532,8 @@ services:
         hard: 256
     networks:
       - mintfv-network
+      - data
+      - mqtt
 
   smtp-relay:
     # https://github.com/devture/exim-relay/blob/main/Dockerfile
@@ -564,7 +570,7 @@ services:
       # Standard wäre: <; 10.0.0.0/8; 172.16.0.0/12; 192.168.0.0/16; fc00::/7
       # Passe das an dein Docker-Netz an:
       # Localhost (127.0.0.1, ::1) für Test-Emails via docker exec
-      RELAY_FROM_HOSTS: "<; 127.0.0.1; ::1; 172.20.0.0/16"
+      RELAY_FROM_HOSTS: "<; 127.0.0.1; ::1; 172.23.0.0/24"
 
       # Eingrenzung, wohin gesendet werden darf
       # Nur Versand zu .net/.com/.org/.de erlaubt (colon-separated)
@@ -602,7 +608,8 @@ services:
       # Logging geht per Default ins STDOUT/STDERR des Containers; kein Log-Volume nötig
 
     networks:
-      - mintfv-network
+      - mail
+      - egress
 
 
   # =============================================================================
@@ -682,6 +689,7 @@ services:
         hard: 128
     networks:
       - mintfv-network
+      - mail
 
   # Mosquitto Reload Sidecar: Überwacht Signal-Datei und sendet SIGHUP
   mosquitto-reload:
@@ -691,6 +699,7 @@ services:
     restart: unless-stopped
     user: "2003:2100"
     pid: "service:mosquitto"
+    network_mode: none
 
     volumes:
       - selfservice-reload:/watch:rw
@@ -723,8 +732,6 @@ services:
       nproc:
         soft: 32
         hard: 64
-    networks:
-      - mintfv-network
 
   # =============================================================================
   # Decap CMS (itsmejoeeey/docker-decap-cms-standalone)
@@ -777,3 +784,32 @@ networks:
     ipam:
       config:
         - subnet: 172.20.0.0/16
+  data:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.21.0.0/24
+  mqtt:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.22.0.0/24
+  mail:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.23.0.0/24
+  mcp:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.24.0.0/24
+  egress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/24

@@ -12,13 +12,16 @@
 #   ./run-tests.sh influxdb     # Run only InfluxDB tests
 #   ./run-tests.sh mosquitto    # Run only Mosquitto tests
 #   ./run-tests.sh nginx        # Run only nginx security tests
+#
+# MINTFV_TEST_NETWORK kann das Docker-Netz überschreiben, an das der
+# Testcontainer angebunden wird (Default: mintfv_mintfv-network).
 # ============================================================================
 
 set -euo pipefail
 cd "$(dirname "$0")"
 
 CONTAINER_NAME="mintfv-playwright"
-NETWORK="mintfv_mintfv-network"
+NETWORK="${MINTFV_TEST_NETWORK:-mintfv_mintfv-network}"
 IMAGE="mintfv-playwright-tests"
 
 # Build the test image
@@ -55,12 +58,24 @@ if [[ -z "${PW_BASE_URL:-}" ]]; then
 		selfservice) PW_BASE_URL="http://selfservice:5000" ;;
 		grafana) PW_BASE_URL="http://grafana:3000/grafana" ;;
 		landing) PW_BASE_URL="http://nginx:8080" ;;
-		nginx) PW_BASE_URL="http://nginx:8080" ;;
+		nginx) PW_BASE_URL="https://nginx:8443" ;;
 		nodered) PW_BASE_URL="http://nodered:1880/nodered" ;;
 		influxdb) PW_BASE_URL="http://influxdb:8181" ;;
 		mosquitto) PW_BASE_URL="http://nginx:8080" ;;
 		*) PW_BASE_URL="$DEFAULT_BASE_URL" ;;
 		esac
+	fi
+fi
+
+# InfluxDB hängt nur am Data-Netz; für diese Suite dort anbinden.
+if [[ "${1:-}" == "influxdb" && -z "${MINTFV_TEST_NETWORK:-}" ]]; then
+	influx_id=$(docker compose -f ../docker-compose.yaml ps -q influxdb 2>/dev/null || true)
+	if [[ -n "$influx_id" ]]; then
+		data_net=$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$influx_id" 2>/dev/null | grep -oE '[^ ]+_data' | head -n1 || true)
+		if [[ -n "$data_net" ]]; then
+			NETWORK="$data_net"
+			echo "Using InfluxDB data network: $NETWORK"
+		fi
 	fi
 fi
 
