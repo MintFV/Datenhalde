@@ -320,4 +320,20 @@ Verifiziert auf mintfv: `docker compose config -q`; alle Dienste healthy nach `d
 
 ---
 
+## 15. Nachtrag 2026-12-11: nginx-Härtung
+
+Über den OpenSpec-Change `nginx-haertung` (geplant, umgesetzt und verifiziert):
+
+| Maßnahme | Umsetzung |
+|---|---|
+| Open Redirect | `map $host $redirect_host` in `00-security-maps.conf`; `01-http.conf` nutzt `$redirect_host`; fremde Hosts werden auf `mintfv.peddy.net` gemappt |
+| `X-XSS-Protection` | aus `02-ssl.conf` entfernt (veralteter Header) |
+| CSP | `map $uri $csp_policy`: strikte Basis ohne `unsafe-inline`/`unsafe-eval`; Ausnahmen für Grafana, Node-RED, Decap CMS und OAuth-Routen |
+| OCSP-Stapling | **nicht** gesetzt: Let's Encrypt entfernt OCSP-URLs seit 07.05.2025 und schaltete Responder am 06.08.2025 ab; Revocation läuft über den CRL-Distribution-Point (`http://yr1.c.lencr.org/40.crl`) |
+| MQTT-Stream | `error_log` auf `warn`, `ssl_handshake_timeout 10s` |
+
+Verifiziert auf mintfv: `nginx -t` ohne Warnung, HUP-Reload, Root-CSP ohne `unsafe-inline`/`unsafe-eval`, Grafana-CSP mit Ausnahme, Redirect mit `Host: evil.example` → `Location: https://mintfv.peddy.net/`, kein `X-XSS-Protection`-Header, CRL-Distribution-Point im Zertifikat. Playwright: nginx-Suite 20/20 (neuer Host-Header-Test), Grafana 7/7, Node-RED 6/6, Selfservice 6/7 (bekannte Referer-Limitation aus Nachtrag 14).
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

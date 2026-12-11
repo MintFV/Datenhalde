@@ -43,14 +43,14 @@ Die CSP SHALL ohne `unsafe-inline` und `unsafe-eval` als Richtlinie für normale
 - **WHEN** Grafana, Node-RED oder Decap CMS über ihre Locations geladen werden
 - **THEN** funktionieren die Oberflächen weiterhin und liefern keine CSP-Fehler, die das Laden blockieren
 
-### Requirement: OCSP-Stapling ist aktiviert
+### Requirement: Keine wirkungslosen OCSP-Stapling-Direktiven
 
-Der HTTPS-Server SHALL OCSP-Stapling aktivieren und die Antwort des OCSP-Responders verifizieren.
+Der HTTPS-Server SHALL keine `ssl_stapling`-Direktiven setzen, solange das Let's-Encrypt-Zertifikat keine OCSP-Responder-URL enthält. Revocationinformationen SHALL stattdessen über den im Zertifikat enthaltenen CRL-Distribution-Point bereitgestellt werden.
 
-#### Scenario: TLS-Handshake mit Statusanfrage
+#### Scenario: Zertifikat ohne OCSP-URL
 
-- **WHEN** eine TLS-Verbindung mit `openssl s_client -status` geprüft wird
-- **THEN** enthält die Antwort einen gültigen OCSP-Status (`good`)
+- **WHEN** die nginx-Konfiguration geprüft und das Zertifikat inspiziert wird
+- **THEN** enthält `02-ssl.conf` keine `ssl_stapling`-Direktiven, `nginx -t` ist ohne Stapling-Warnung erfolgreich und das Zertifikat enthält einen `CRL Distribution Points`-Eintrag
 
 ### Requirement: MQTT-Stream protokolliert nicht auf Debug-Ebene
 

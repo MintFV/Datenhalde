@@ -10,7 +10,7 @@
 - Kein offener Redirect über den `Host`-Header.
 - Entfernung des veralteten X-XSS-Protection-Headers.
 - Strikte CSP als Default, gezielte Ausnahmen pro Location.
-- OCSP-Stapling und ruhigere MQTT-Stream-Logs.
+- Keine wirkungslosen Stapling-Direktiven und ruhigere MQTT-Stream-Logs.
 
 **Non-Goals:**
 - Änderung der TLS-Versionen oder Cipher-Listen.
@@ -34,9 +34,11 @@ Statt `add_header` pro Location wird `$csp_policy` in `00-security-maps.conf` au
 
 `add_header X-XSS-Protection ...` wird gelöscht. Der Playwright-Test „X-XSS-Protection set" wird durch einen Test auf **Abwesenheit** ersetzt.
 
-### OCSP-Stapling
+### Kein OCSP-Stapling
 
-`ssl_stapling on; ssl_stapling_verify on;` im HTTPS-Serverblock; der vorhandene Docker-Resolver wird genutzt. Verifikation mit `openssl s_client -status`.
+Let's Encrypt entfernt seit dem 7.5.2025 OCSP-URLs aus Zertifikaten und hat die Responder am 6.8.2025 abgeschaltet; Revocation läuft über CRLs (`CRL Distribution Points`, hier `http://yr1.c.lencr.org/40.crl`). `ssl_stapling on` würde von nginx mit `no OCSP responder URL in the certificate` verworfen. Daher werden keine Stapling-Direktiven gesetzt.
+
+**Alternative:** Direktiven behalten und die Warnung dokumentieren – verworfen, weil sie keine Funktion haben und im Log Rauschen erzeugen.
 
 ### MQTT-Stream
 
@@ -45,10 +47,10 @@ Statt `add_header` pro Location wird `$csp_policy` in `00-security-maps.conf` au
 ## Risks / Trade-offs
 
 - [CSP zu streng bricht Apps] → vor der Umsetzung die betroffenen Locations per Browser/Playwright prüfen und Ausnahmen nur dort ergänzen.
-- [OCSP-Resolver im Container] → bei Timeout stapelt nginx kein OCSP; TLS-Verbindung bleibt erfolgreich, Verifikationsschritt zeigt das an.
+- [Veraltete OCSP-Erwartung in Tools/Monitoring] → CRL-Distribution-Point im Zertifikat als Nachweis dokumentieren; keine Stapling-Prüfung mehr durchführen.
 - [Host-Map trifft Proxy-Ketten] → erlaubte lokale Namen bleiben erhalten; Produktion nutzt `mintfv.peddy.net`.
 - [Teständerung] → bestehender Header-Test wird bewusst umgestellt, nicht entfernt.
 
 ## Migration Plan
 
-Config auf mintfv ändern, `nginx -t`, `docker compose kill -s HUP nginx`, Endpunkte und Playwright-Suite `nginx` prüfen, MQTT-TLS und OCSP-Status kontrollieren. Bei Fehlern Config aus dem vorherigen Commit zurückspielen und erneut HUP.
+Config auf mintfv ändern, `nginx -t` (ohne Stapling-Warnung), `docker compose kill -s HUP nginx`, Endpunkte und Playwright-Suite `nginx` prüfen, MQTT-TLS kontrollieren und den CRL-Distribution-Point im Zertifikat nachweisen. Bei Fehlern Config aus dem vorherigen Commit zurückspielen und erneut HUP.

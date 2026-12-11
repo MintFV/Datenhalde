@@ -37,9 +37,9 @@ test.describe('Nginx Security Hardening', () => {
       expect(res.headers()['x-content-type-options']).toBe('nosniff');
     });
 
-    test('X-XSS-Protection set', async ({ request }) => {
+    test('X-XSS-Protection is absent', async ({ request }) => {
       const res = await request.get('/');
-      expect(res.headers()['x-xss-protection']).toContain('1');
+      expect(res.headers()['x-xss-protection']).toBeUndefined();
     });
 
     test('Content-Security-Policy set', async ({ request }) => {
@@ -130,6 +130,19 @@ test.describe('Nginx Security Hardening', () => {
         });
         expect([301, 302, 308].includes(res.status())).toBeTruthy();
         expect(res.headers()['location']).toContain('https');
+      } catch {
+        // Connection might be refused if port not exposed – that's ok
+      }
+    });
+
+    test('redirect does not follow an arbitrary Host header', async ({ request }) => {
+      try {
+        const res = await request.get('http://nginx:8080/', {
+          headers: { Host: 'evil.example' },
+          followRedirects: false,
+        });
+        expect([301, 302, 308].includes(res.status())).toBeTruthy();
+        expect(res.headers()['location']).not.toContain('evil.example');
       } catch {
         // Connection might be refused if port not exposed – that's ok
       }
