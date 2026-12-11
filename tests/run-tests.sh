@@ -45,20 +45,23 @@ docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
 
 # Default base URL (can be overridden by environment)
 DEFAULT_BASE_URL="https://nginx:8443"
-PW_BASE_URL="${PW_BASE_URL:-$DEFAULT_BASE_URL}"
 
-# Provide sensible per-test defaults when the user requests a specific suite
-if [[ "${1:-}" != "" ]]; then
-	case "$1" in
-	selfservice) PW_BASE_URL="${PW_BASE_URL:-http://selfservice:5000}" ;;
-	grafana) PW_BASE_URL="${PW_BASE_URL:-http://grafana:3000/grafana}" ;;
-	landing) PW_BASE_URL="${PW_BASE_URL:-http://nginx:8080}" ;;
-	nginx) PW_BASE_URL="${PW_BASE_URL:-http://nginx:8080}" ;;
-	nodered) PW_BASE_URL="${PW_BASE_URL:-http://nodered:1880/nodered}" ;;
-	influxdb) PW_BASE_URL="${PW_BASE_URL:-http://influxdb:8181}" ;;
-	mosquitto) PW_BASE_URL="${PW_BASE_URL:-http://nginx:8080}" ;;
-	*) PW_BASE_URL="${PW_BASE_URL:-$DEFAULT_BASE_URL}" ;;
-	esac
+if [[ -z "${PW_BASE_URL:-}" ]]; then
+	PW_BASE_URL="$DEFAULT_BASE_URL"
+
+	# Provide sensible per-test defaults when the user requests a specific suite
+	if [[ "${1:-}" != "" ]]; then
+		case "$1" in
+		selfservice) PW_BASE_URL="http://selfservice:5000" ;;
+		grafana) PW_BASE_URL="http://grafana:3000/grafana" ;;
+		landing) PW_BASE_URL="http://nginx:8080" ;;
+		nginx) PW_BASE_URL="http://nginx:8080" ;;
+		nodered) PW_BASE_URL="http://nodered:1880/nodered" ;;
+		influxdb) PW_BASE_URL="http://influxdb:8181" ;;
+		mosquitto) PW_BASE_URL="http://nginx:8080" ;;
+		*) PW_BASE_URL="$DEFAULT_BASE_URL" ;;
+		esac
+	fi
 fi
 
 # If the expected compose network doesn't exist, try to auto-detect a mintfv network
@@ -82,7 +85,7 @@ docker run \
 	--network "$NETWORK" \
 	--rm \
 	-v "$(pwd)/report:/tests/report" \
-	-e "PW_BASE_URL=${PW_BASE_URL:-https://nginx:8443}" \
+	-e "PW_BASE_URL=${PW_BASE_URL}" \
 	"$IMAGE" \
 	sh -c "$TEST_CMD"
 

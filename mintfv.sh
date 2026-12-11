@@ -518,7 +518,8 @@ test_email() {
     echo ""
     
     # Send email via nc with SMTP protocol
-    docker compose exec -T smtp-relay sh -c "nc localhost 8025 << 'SMTP_END'
+    local smtp_log
+    if ! smtp_log=$(docker compose exec -T smtp-relay sh -c "nc -w 10 localhost 8025 << 'SMTP_END'
 EHLO ${DOMAIN}
 MAIL FROM:<${from}>
 RCPT TO:<${recipient}>
@@ -563,15 +564,21 @@ MintFV Datenserver | https://${DOMAIN}
 .
 QUIT
 SMTP_END
-" 2>&1 | grep -v "^220\|^250\|^354\|^221" || {
+" 2>&1); then
         log_error "Failed to send email via SMTP relay"
         log_info "Check SMTP relay logs for details:"
         echo ""
         docker compose logs smtp-relay --tail 20
         exit 1
-    }
-    
-    log_info "✓ Email sent successfully"
+    fi
+
+    if printf '%s\n' "$smtp_log" | grep -qE '^[45][0-9][0-9][ -]'; then
+        log_error "SMTP relay rejected the message:"
+        printf '%s\n' "$smtp_log" | grep -E '^[45][0-9][0-9][ -]' | tail -3
+        exit 1
+    fi
+
+    log_info "✓ Email accepted by SMTP relay"
     echo ""
     log_info "Recent SMTP relay logs:"
     docker compose logs smtp-relay --tail 20
