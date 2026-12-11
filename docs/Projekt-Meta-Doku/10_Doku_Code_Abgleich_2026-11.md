@@ -348,7 +348,7 @@ Verifiziert auf mintfv: `nginx -t` ohne Warnung, HUP-Reload, Root-CSP ohne `unsa
 | Mail-Escaping | `display_name` wird mit `html.escape()` in Verifikations- und Reset-Mails eingebettet |
 | Passwortlänge | Registrierung, Reset und Passwortänderung verlangen mindestens 12 Zeichen (MQTT-Passwörter bleiben bei 8) |
 
-Lokal verifiziert: `ruff check`, `mypy` und 57 Unit-Tests grün, inklusive neuem Parallelitäts-, Escaping-, Registrierungs- und Fehlermeldungstest. Deploy und Endpunkt-/Smoke-Tests auf mintfv folgen nach dem Push.
+Lokal verifiziert: `ruff check`, `mypy` und 57 Unit-Tests grün, inklusive neuem Parallelitäts-, Escaping-, Registrierungs- und Fehlermeldungstest. Auf mintfv nach dem Deploy geprüft: `/selfservice/health`, Anmelden und Registrieren 200, MQTT-TLS verifiziert, `./tests/mqtt-acl-smoke.sh` → `SMOKE_OK`, Playwright-Suite `selfservice` 6/7 (bekannte Referer-Limitation aus Nachtrag 14).
 
 ---
 

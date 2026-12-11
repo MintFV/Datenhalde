@@ -15,11 +15,11 @@
 - [x] 3.1 `auth/routes.py`: `IntegrityError` bei Registrierung abfangen, `rollback()` und Formularfehler am E-Mail-Feld (Verifikation: Test mit doppelter E-Mail liefert Formularfehler statt 500).
 - [x] 3.2 `auth/email.py`: `display_name` mit `html.escape()` in beide HTML-Mails einbetten (Verifikation: Test mit Markup im Anzeigenamen prüft escaped Ausgabe).
 - [x] 3.3 `auth/forms.py`: `Length(min=12)` in Registrierung, Reset und Passwortänderung setzen (Verifikation: Tests für 11 Zeichen abgelehnt und 12 Zeichen akzeptiert).
-- [ ] 3.4 Bestehende Playwright-/Unit-Tests auf die neue Mindestlänge prüfen und nötigenfalls anpassen (Verifikation: `python -m pytest` und die Suite `selfservice` gegen einen Test-Stack laufen durch).
+- [x] 3.4 Bestehende Playwright-/Unit-Tests auf die neue Mindestlänge prüfen und nötigenfalls anpassen (Verifikation: `python -m pytest` 57/57; Suite `selfservice` auf mintfv 6/7 – nur der bekannte Referer-Limitation-Test aus Nachtrag 14 schlägt fehl).
 
 ## 4. Verifikation und Deploy
 
 - [x] 4.1 Lint, Typcheck und Tests ausführen (Verifikation: `ruff check selfservice`, `mypy --config-file selfservice/pyproject.toml selfservice`, `python -m pytest` ohne Fehler).
-- [ ] 4.2 Auf mintfv ausrollen: Selfservice-Image neu bauen, Container neu starten, nginx-HUP (Verifikation: `/selfservice/health` 200, Login-/Registrierungsseite 200).
-- [ ] 4.3 Smoke-Test und Endpunkt-Checks (Verifikation: `./tests/mqtt-acl-smoke.sh` → `SMOKE_OK`, MQTT-TLS verifiziert).
+- [x] 4.2 Auf mintfv ausrollen: Selfservice-Image neu bauen, Container neu starten, nginx-HUP (Verifikation: `/selfservice/health` 200, Login-/Registrierungsseite 200).
+- [x] 4.3 Smoke-Test und Endpunkt-Checks (Verifikation: `./tests/mqtt-acl-smoke.sh` → `SMOKE_OK`, MQTT-TLS verifiziert).
 - [x] 4.4 Doku-Code-Abgleich um einen Nachtrag ergänzen (Verifikation: Datum, Maßnahmen und Verifikation dokumentiert).
