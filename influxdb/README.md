@@ -58,12 +58,12 @@ Der Wert wird nie ausgegeben. Er dient nur der Token-Verwaltung und CLI-Abfragen
 | `INFLUXDB_NODERED_TOKEN` | `mintfv-nodered` | Node-RED (Schreibpfad) |
 | `influxdb/tokens/admin.token` | `_admin` | Operator-Token: erzeugen, rotieren, widerrufen |
 
-**Benannten Token erzeugen / rotieren** (Wert nur in `.env` schreiben, nie ausgeben):
+**Benannten Token erzeugen / rotieren** (Wert nur in `.env` schreiben, nie ausgeben). Wichtig: `--format text` liefert farbigen Menschenlesetext, nicht den rohen Token – immer `--format json | jq -r '.token'` verwenden. Beim Löschen fragt die CLI interaktiv `yes` ab.
 
 ```bash
 OP=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
 NEW=$(docker compose exec influxdb influxdb3 create token --admin \
-  --name 'mintfv-grafana' --token "$OP" --format text | tr -d '\r\n')
+  --name 'mintfv-grafana' --token "$OP" --format json | jq -r '.token')
 export NEW
 python3 - <<'PY'
 import os
@@ -80,7 +80,7 @@ Anschließend den betroffenen Dienst neu erzeugen (`docker compose up -d --force
 
 ```bash
 OP=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
-docker compose exec influxdb influxdb3 delete token --token-name 'mintfv-grafana' --token "$OP"
+printf 'yes\n' | docker compose exec influxdb influxdb3 delete token --token-name 'mintfv-grafana' --token "$OP"
 docker compose exec -e OP="$OP" influxdb influxdb3 show tokens --token "$OP" --format json | jq -r '.[].name'
 ```
 

@@ -17,14 +17,14 @@
 
 ## 3. Deployment und Prüfung auf mintfv
 
-- [ ] 3.1 Nach `git pull` Grafana und Node-RED mit `docker compose up -d --force-recreate grafana nodered` neu erzeugen und bei 502 einen nginx-HUP ausführen; Verifikation: `docker compose ps` zeigt beide Dienste healthy und `/grafana/api/health` sowie `/nodered/` antworten erfolgreich.
-- [ ] 3.2 Funktionsprüfung der getrennten Tokens: Grafana-Datasource führt eine SQL-Abfrage auf `mintfv.sensors` aus und ein Node-RED-Schreibrequest erzeugt einen neuen Punkt; Verifikation: beide Pfade liefern Daten, und die Containerumgebungen zeigen nur die jeweilige neue Variable.
-- [ ] 3.3 `./validate.sh` und `./tests/mqtt-acl-smoke.sh` ausführen; Verifikation: der InfluxDB-Healthcheck ist erfolgreich, der Smoketest gibt `SMOKE_OK` aus und keine Ausgabe enthält einen Token-Wert.
-- [ ] 3.4 Verwaiste benannte Tokens per `influxdb3 delete token --token-name …` widerrufen; der Operator-Token `_admin` bleibt ausdrücklich erhalten, da er weiterhin für Erzeugung, Rotation und Widerruf benötigt wird; Verifikation: `influxdb3 show tokens` listet `_admin` plus genau die drei neuen Namen, und ein Abfrageversuch mit dem Operator-Token bleibt erfolgreich.
+- [x] 3.1 Nach `git pull` Grafana und Node-RED mit `docker compose up -d --force-recreate grafana nodered` neu erzeugen und bei 502 einen nginx-HUP ausführen; Verifikation: `docker compose ps` zeigt beide Dienste healthy und `/grafana/api/health` sowie `/nodered/` antworten erfolgreich.
+- [x] 3.2 Funktionsprüfung der getrennten Tokens: Grafana-Datasource führt eine SQL-Abfrage auf `mintfv.sensors` aus und ein Node-RED-Schreibrequest erzeugt einen neuen Punkt; Verifikation: beide Pfade liefern Daten, und die Containerumgebungen zeigen nur die jeweilige neue Variable.
+- [x] 3.3 `./validate.sh` und `./tests/mqtt-acl-smoke.sh` ausführen; Verifikation: der InfluxDB-Healthcheck ist erfolgreich, der Smoketest gibt `SMOKE_OK` aus und keine Ausgabe enthält einen Token-Wert.
+- [x] 3.4 Verwaiste benannte Tokens per `influxdb3 delete token --token-name …` widerrufen; der Operator-Token `_admin` bleibt ausdrücklich erhalten, da er weiterhin für Erzeugung, Rotation und Widerruf benötigt wird; Verifikation: `influxdb3 show tokens` listet `_admin` plus genau die drei neuen Namen, und ein Abfrageversuch mit dem Operator-Token bleibt erfolgreich.
 
 ## 4. Abschluss
 
-- [ ] 4.1 `openspec validate influxdb-least-privilege-tokens --strict`, `git diff --check` und ein `git grep` auf Token-Werte ausführen; Verifikation: alles ist sauber, keine Geheimnisse im Working Tree, Commit mit einzeiliger Zusammenfassung anlegen (Push erfolgt durch den Benutzer).
+- [x] 4.1 `openspec validate influxdb-least-privilege-tokens --strict`, `git diff --check` und ein `git grep` auf Token-Werte ausführen; Verifikation: alles ist sauber, keine Geheimnisse im Working Tree, Commit mit einzeiliger Zusammenfassung anlegen (Push erfolgt durch den Benutzer).
 
 ## Workflow follow-up
 
