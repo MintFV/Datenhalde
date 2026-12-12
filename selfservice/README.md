@@ -145,7 +145,7 @@ Den generierten Wert in `.env` als `SELFSERVICE_SECRET_KEY` setzen.
 - **Custom CSS** (`app/static/css/style.css`) mit kontrastreichem MintFV-Farbschema (`#1b5e20`) und Dark Mode; Text- und Nicht-Text-Kontraste erfüllen WCAG 2.1 AA (4,5:1 bzw. 3:1), geprüft durch `tests/test_accessibility.py`
 - **Logo** in Navbar (WebP-Thumbnail) und Auth-Seiten (PNG)
 - **Responsive Design**: Fluid Typography/Spacing, Container Queries, CSS-Grid-Auto-Fit, Touch-Targets (≥ 44 px), Breiten bis 2200 px
-- **Barrierefreiheit**: Skip-Link zum Hauptinhalt, sichtbarer Tastaturfokus, `prefers-reduced-motion`, WCAG-AA-Kontraste in hellem und dunklem Modus
+- **Barrierefreiheit**: Skip-Link zum Hauptinhalt, sichtbarer Tastaturfokus, `prefers-reduced-motion`, WCAG-AA-Kontraste in hellem und dunklem Modus (das Tasmota-Panel bildet die Geräteoberfläche farblich 1:1 nach)
 - **Navbar-Dropdown** für Benutzerprofil (Passwort ändern, Abmelden); Navigation für Dashboard, MQTT, Tenant und (nur Admin) Freigaben
 
 ---

@@ -8,7 +8,7 @@ Diese Capability beschreibt die Barrierefreiheit der Selfservice-Oberfläche. Ma
 
 ### Requirement: Textkontrast erfüllt WCAG 2.1 AA
 
-Text SHALL in hellem und dunklem Modus einen Kontrast von mindestens 4,5:1 zum Hintergrund haben; große Texte (ab 24 px bzw. 18,66 px fett) mindestens 3:1. Das gilt auch für sekundären Text, Tabellenköpfe, Code, Badges und Schaltflächenbeschriftungen.
+Text SHALL in hellem und dunklem Modus einen Kontrast von mindestens 4,5:1 zum Hintergrund haben; große Texte (ab 24 px bzw. 18,66 px fett) mindestens 3:1. Das gilt auch für sekundären Text, Tabellenköpfe, Code, Badges und Schaltflächenbeschriftungen. Ausgenommen ist das Tasmota-Panel, das die Geräteoberfläche unter `http://uwbox23.local/mq?` eins zu eins nachbildet: seine Farben SHALL exakt den Originalwerten entsprechen.
 
 #### Scenario: Heller Modus
 
@@ -19,6 +19,11 @@ Text SHALL in hellem und dunklem Modus einen Kontrast von mindestens 4,5:1 zum H
 
 - **WHEN** das Betriebssystem den dunklen Modus anfordert und Text auf Hintergrund, Karte oder gefüllter Schaltfläche dargestellt wird
 - **THEN** erreicht jedes Text/Hintergrund-Paar mindestens 4,5:1
+
+#### Scenario: Tasmota-Panel behält Originalfarben
+
+- **WHEN** das Tasmota-Panel im Selfservice dargestellt wird
+- **THEN** entsprechen seine Farbtokens den Originalwerten der Geräteoberfläche und werden nicht an Kontrastanforderungen angepasst
 
 ### Requirement: Nicht-Text-Kontrast und Fokusindikator
 
@@ -59,12 +64,17 @@ Animationen und Übergänge SHALL bei `prefers-reduced-motion: reduce` deaktivie
 
 ### Requirement: Kontrast und Grundstruktur sind automatisiert geprüft
 
-Die Kontrastpaare der zentralen CSS-Tokens SHALL für hellen und dunklen Modus automatisiert geprüft werden. Die Seitenstruktur (Sprachdeklaration, Skip-Link, `main`) SHALL ebenfalls automatisiert geprüft werden, damit eine spätere Änderung die Anforderungen nicht unbemerkt verletzt.
+Die Kontrastpaare der zentralen CSS-Tokens SHALL für hellen und dunklen Modus automatisiert geprüft werden. Das Tasmota-Panel SHALL stattdessen auf seine exakten Originalfarben geprüft werden. Die Seitenstruktur (Sprachdeklaration, Skip-Link, `main`) SHALL ebenfalls automatisiert geprüft werden, damit eine spätere Änderung die Anforderungen nicht unbemerkt verletzt.
 
 #### Scenario: Rückfall auf zu niedrigen Kontrast
 
 - **WHEN** ein Token so geändert wird, dass ein geprüftes Paar unter 4,5:1 fällt
 - **THEN** schlägt der Testlauf fehl und nennt das betroffene Paar
+
+#### Scenario: Abweichende Tasmota-Farbe
+
+- **WHEN** ein Farbtoken des Tasmota-Panels von der Geräteoberfläche abweicht
+- **THEN** schlägt der Testlauf fehl und nennt das betroffene Token
 
 #### Scenario: Entfernte Struktur
 

@@ -87,19 +87,19 @@ def test_table_header_contrast():
         _assert_pairs(tokens, [("green-dark", "green-bg", 4.5)])
 
 
-def test_tasmota_panel_contrast():
+def test_tasmota_panel_uses_original_colors():
     tokens = _tokens(r"\.tasmota-panel\s*\{(.*?)\}")
-    _assert_pairs(
-        tokens,
-        [
-            ("c_ttl", "c_frm", 4.5),
-            ("c_btntxt", "c_btn", 4.5),
-            ("c_btntxt", "c_btnhvr", 4.5),
-            ("c_btntxt", "c_btnsv", 4.5),
-            ("c_btntxt", "c_btnsvhvr", 4.5),
-            ("c_intxt", "c_in", 4.5),
-        ],
-    )
+    assert tokens == {
+        "c_frm": "#4f4f4f",
+        "c_ttl": "#eaeaea",
+        "c_btn": "#1fa3ec",
+        "c_btntxt": "#faffff",
+        "c_btnhvr": "#0e70a4",
+        "c_btnsv": "#47c266",
+        "c_btnsvhvr": "#5aaf6f",
+        "c_in": "#dddddd",
+        "c_intxt": "#000000",
+    }
 
 
 def test_landing_page_structure(client):
