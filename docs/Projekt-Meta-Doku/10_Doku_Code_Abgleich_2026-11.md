@@ -365,4 +365,28 @@ Verifiziert gegen `docker-compose.yaml`, `mosquitto.conf`, Selfservice-Konfigura
 
 ---
 
+## 18. Nachtrag 2026-12-12: Verbleibende Themen für Folge-Sessions
+
+Stand: `refactorPED` auf `545ccb3`; lokaler Checkout, origin und mintfv stimmen überein. OpenSpec hat keine aktiven Changes; 15 Specs sind validiert und alle Changes archiviert.
+
+| Thema | Kurze Erläuterung |
+|---|---|
+| InfluxDB-Least-Privilege-Tokens | In InfluxDB existiert nur `_admin` (`*:*:*`); Grafana, Node-RED und `validate.sh` nutzen denselben breiten Token. Getrennte read-/write-Tokens und Rotation vorsehen. |
+| Klartext-Credentials in Skripten | `validate.sh` enthält `monitoring` / `monitor2024!` und `admin:admin`; `tmp/test-acl.sh` dasselbe MQTT-Passwort; `grafana_auto_share.sh` nutzt `admin` als Default. Auf Env-Variablen umstellen und Monitoring-Passwort rotieren. |
+| Mosquitto-Betrieb | Broker mountet `mosquitto/config` `rw`; `mosquitto-admin` läuft dauerhaft mit rw-Mount auf die Passwd-Datei, obwohl der Selfservice die Verwaltung übernimmt. Config `ro`, Admin-Container entfernen oder profile. |
+| Actions per SHA pinnen | `checkout@v7`, `setup-python@v7`, `setup-node@v7`, `upload-artifact@v7` sind bewegliche Tags; nur Trivy ist SHA-gepinnt. |
+| Exakte Dependency-/Image-Pins | `selfservice/requirements.txt` nutzt Wildcards (`Flask==3.1.*`), `python:3.12-alpine` ist ein floating Tag. Lockfiles/Digests nötig. |
+| Node-RED-Diagnostics | `diagnostics.enabled: true` und `functionExternalModules: true` in `settings.js`; nur deaktivieren, wenn die Flows es nicht brauchen. |
+| Branch Protection | `.github/BRANCH_PROTECTION.md` beschreibt die Empfehlung; GitHub meldet „Branch not protected". Umsetzung nur in der GitHub-Admin-UI durch den Benutzer. |
+| MFA für Admin-Oberflächen | Verfügbarkeit für Grafana/Node-RED klären; falls vorhanden, für Admin-Konten aktivieren. |
+| `mosquitto/config/backups/` auf mintfv | Untracked Backup-Verzeichnis; Aufräumen nur mit Freigabe des Benutzers, kein OpenSpec-Thema. |
+
+**Zurückgestellt:** Branch-Filter für `mqtt-smoke.yml` (`on: push` auf alle Branches) – bewusst vorerst nicht umgesetzt.
+
+**Akzeptiert:** Selfservice-E2E 6/7 – der Invalid-Login-Test scheitert an der strikten Referer-Prüfung im Test-URL mit Port 8443; keine Änderung an `proxy_set_header Host` (siehe Nachtrag 14).
+
+**Ablage für neue Sessions:** Die offenen Themen stehen hier; allgemeine Regeln und Abläufe in `AGENTS.md`, aktive Changes in `openspec/changes/`, übernommene Anforderungen in `openspec/specs/`. Ein Handoff-Prompt sollte nur Domain-Fakten, Commit-Stand und einen Verweis auf diesen Nachtrag enthalten.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*
