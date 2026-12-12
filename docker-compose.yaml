@@ -264,7 +264,7 @@ services:
       - GF_SMTP_USER=${SMTP_USER_PROVIDER}
       - GF_SMTP_PASSWORD="" # No password needed for internal relay
       - GF_SMTP_SKIP_VERIFY=
-      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN}
+      - INFLUXDB_GRAFANA_TOKEN=${INFLUXDB_GRAFANA_TOKEN}
 
     volumes:
       - ./grafana/data:/var/lib/grafana:rw
@@ -507,7 +507,7 @@ services:
     # To enable admin authentication, uncomment the following lines and set the password hash and credential secret in your .env file
       - NODE_RED_ADMIN_PASSWORD_HASH=${NODE_RED_ADMIN_PASSWORD_HASH}
       - NODE_RED_CREDENTIAL_SECRET=${NODE_RED_CREDENTIAL_SECRET}
-      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN}
+      - INFLUXDB_NODERED_TOKEN=${INFLUXDB_NODERED_TOKEN}
     volumes:
       - ./nodered/data:/data:rw
     <<: *default-security

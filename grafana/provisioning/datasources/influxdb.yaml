@@ -12,4 +12,4 @@ datasources:
     isDefault: true
     editable: true
     secureJsonData:
-      token: ${INFLUXDB_TOKEN}
+      token: ${INFLUXDB_GRAFANA_TOKEN}

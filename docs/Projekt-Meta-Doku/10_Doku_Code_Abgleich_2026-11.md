@@ -367,11 +367,11 @@ Verifiziert gegen `docker-compose.yaml`, `mosquitto.conf`, Selfservice-Konfigura
 
 ## 18. Nachtrag 2026-12-12: Verbleibende Themen für Folge-Sessions
 
-Stand: `refactorPED` auf `545ccb3`; lokaler Checkout, origin und mintfv stimmen überein. OpenSpec hat keine aktiven Changes; 15 Specs sind validiert und alle Changes archiviert.
+Stand: `refactorPED`; lokaler Checkout enthält den aktiven OpenSpec-Change `influxdb-least-privilege-tokens` (Implementierung/Tests laufen). 15 Specs sind validiert; frühere Changes sind archiviert.
 
 | Thema | Kurze Erläuterung |
 |---|---|
-| InfluxDB-Least-Privilege-Tokens | In InfluxDB existiert nur `_admin` (`*:*:*`); Grafana, Node-RED und `validate.sh` nutzen denselben breiten Token. Getrennte read-/write-Tokens und Rotation vorsehen. |
+| InfluxDB-Least-Privilege-Tokens | **Implementiert** im aktiven Change `influxdb-least-privilege-tokens`: benannte Tokens `mintfv-grafana`, `mintfv-nodered`, `mintfv-setup` in `.env`, `validate.sh` ohne Token. InfluxDB 3 Core kennt weiterhin nur Admin-Tokens (`*:*:*`) – keine erzwungenen Read-/Write-Scopes; Rotation/Widerruf in `influxdb/README.md`, Operator-Token `_admin` bleibt erhalten. |
 | Klartext-Credentials in Skripten | `validate.sh` enthält `monitoring` / `monitor2024!` und `admin:admin`; `tmp/test-acl.sh` dasselbe MQTT-Passwort; `grafana_auto_share.sh` nutzt `admin` als Default. Auf Env-Variablen umstellen und Monitoring-Passwort rotieren. |
 | Mosquitto-Betrieb | Broker mountet `mosquitto/config` `rw`; `mosquitto-admin` läuft dauerhaft mit rw-Mount auf die Passwd-Datei, obwohl der Selfservice die Verwaltung übernimmt. Config `ro`, Admin-Container entfernen oder profile. |
 | Actions per SHA pinnen | `checkout@v7`, `setup-python@v7`, `setup-node@v7`, `upload-artifact@v7` sind bewegliche Tags; nur Trivy ist SHA-gepinnt. |
@@ -380,6 +380,8 @@ Stand: `refactorPED` auf `545ccb3`; lokaler Checkout, origin und mintfv stimmen 
 | Branch Protection | `.github/BRANCH_PROTECTION.md` beschreibt die Empfehlung; GitHub meldet „Branch not protected". Umsetzung nur in der GitHub-Admin-UI durch den Benutzer. |
 | MFA für Admin-Oberflächen | Verfügbarkeit für Grafana/Node-RED klären; falls vorhanden, für Admin-Konten aktivieren. |
 | `mosquitto/config/backups/` auf mintfv | Untracked Backup-Verzeichnis; Aufräumen nur mit Freigabe des Benutzers, kein OpenSpec-Thema. |
+
+**Update 2026-12-12 (InfluxDB-Tokens):** Der aktive Change `influxdb-least-privilege-tokens` ersetzt den gemeinsamen breiten Token durch drei zweckgebundene, einzeln rotierbare Admin-Tokens. `validate.sh` prüft den auth-freien Health-Endpoint ohne Token. InfluxDB 3 Core 3.8.0 unterstützt keine Resource-Tokens; die Trennung ist organisatorisch, nicht rechtebegrenzend. Details und Rotationsprozedur: `influxdb/README.md`; Operator-Token `_admin` wird nie widerrufen.
 
 **Zurückgestellt:** Branch-Filter für `mqtt-smoke.yml` (`on: push` auf alle Branches) – bewusst vorerst nicht umgesetzt.
 

@@ -90,9 +90,11 @@ Menü (☰) → Manage Palette → Install → node-red-contrib-influxdb
 ```
 URL: http://influxdb:8181
 Organization: InfluxDB
-Token: [siehe ./influxdb/tokens/admin.token]
+Token: ${INFLUXDB_NODERED_TOKEN} (aus .env, Token-Name `mintfv-nodered`)
 Bucket: mintfv
 ```
+
+> **Hinweis:** InfluxDB 3 Core unterstützt keine rechtebegrenzten Tokens. Der Node-RED-Token hat volle Admin-Rechte; die eigene Variable ermöglicht nur getrennte Rotation und Widerruf. Der Operator-Token aus `influxdb/tokens/admin.token` wird nicht an Node-RED gereicht.
 
 ### Test-Flow
 ```json

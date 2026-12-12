@@ -7,7 +7,6 @@
 set -eu -o pipefail
 
 DOMAIN="${DOMAIN:-mintfv.peddy.net}"
-TOKEN=""
 
 # Farben
 GREEN='\033[0;32m'
@@ -19,11 +18,6 @@ NC='\033[0m'
 echo "=========================================="
 echo "MintFV Validation Suite"
 echo "=========================================="
-
-# Token aus Datei lesen (wenn vorhanden)
-if [ -f "./influxdb/tokens/admin.token" ]; then
-	TOKEN=$(cat ./influxdb/tokens/admin.token 2>/dev/null | jq -r '.token' 2>/dev/null || echo "")
-fi
 
 # 1. HTTPS & nginx
 echo -e "\n${BLUE}1. Testing HTTPS...${NC}"
@@ -43,15 +37,11 @@ fi
 
 # 3. InfluxDB Health
 echo -e "\n${BLUE}3. Testing InfluxDB...${NC}"
-if [ -n "$TOKEN" ]; then
-	if curl -fsS -H "Authorization: Bearer $TOKEN" \
-		"https://$DOMAIN/influxdb/health" 2>/dev/null | jq -e '.status == "pass"' >/dev/null 2>&1; then
-		echo -e "  ${GREEN}✓ InfluxDB working${NC}"
-	else
-		echo -e "  ${YELLOW}⚠ InfluxDB health check inconclusive${NC}"
-	fi
+# Der Health-Endpoint ist auth-frei freigeschaltet; kein Token nötig.
+if curl -fsS "https://$DOMAIN/influxdb/health" 2>/dev/null | jq -e '.status == "pass"' >/dev/null 2>&1; then
+	echo -e "  ${GREEN}✓ InfluxDB working${NC}"
 else
-	echo -e "  ${YELLOW}⚠ InfluxDB token not found (skip)${NC}"
+	echo -e "  ${YELLOW}⚠ InfluxDB health check inconclusive${NC}"
 fi
 
 # 4. Node-RED

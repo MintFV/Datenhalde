@@ -61,10 +61,7 @@ grafana/
 4. Save & Test
 ```
 
-**influxdb Admin Token auslesen:**
-```bash
-cat ./influxdb/tokens/admin.token | jq -r '.token'
-```
+**InfluxDB-Token:** Grafana nutzt ausschließlich `INFLUXDB_GRAFANA_TOKEN` aus `.env` (Token-Name `mintfv-grafana`). Der Operator-Token in `influxdb/tokens/admin.token` wird nicht an Grafana gereicht. InfluxDB 3 Core unterstützt keine rechtebegrenzten Tokens – auch dieser Token hat volle Admin-Rechte; die Trennung dient nur der getrennten Rotation.
 
 ### 3. Erstes Dashboard erstellen
 ```
@@ -99,7 +96,7 @@ datasources:
       dbName: mintfv
     isDefault: true
     secureJsonData:
-      token: ${INFLUXDB_TOKEN}  # From .env
+      token: ${INFLUXDB_GRAFANA_TOKEN}  # From .env
 ```
 
 ✅ **Data Source ist automatisch verfügbar** - kein manuelles Setup nötig!
@@ -288,7 +285,7 @@ URL: http://influxdb:8181
 
 Query Language: SQL
 Database: mintfv
-Token: ${INFLUXDB_TOKEN} (secureJsonData, aus .env)
+Token: ${INFLUXDB_GRAFANA_TOKEN} (secureJsonData, aus .env)
 Keine Custom HTTP Headers, keine Organization und keine Bucket-Angabe
 
 Min time interval: 1s

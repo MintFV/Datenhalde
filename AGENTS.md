@@ -26,7 +26,7 @@ Self-hosted IoT platform ("MintFV") defined almost entirely by `docker-compose.y
 - Use `git mv`, not `mv`.
 - After creating or modifying shell scripts, run `shellcheck <script.sh>` (development-time only, not in containers). A pre-commit hook (`.githooks/pre-commit`, enable with `git config core.hooksPath .githooks`) checks staged shell scripts automatically.
 - Commit changes autonomously for the user, including OpenSpec artifacts and workflow results. Never run `git push`; pushing is done by the user only.
-- Dependabot runs weekly for `pip` (`/selfservice`) and `npm` (`/tests`). Secrets: `INFLUXDB_TOKEN`, `SELFSERVICE_SECRET_KEY`, `SMTP_USER_PROVIDER` and `SMTP_PASS_PROVIDER` in `.env`, plus `SMTP_PASSWORD` in `.env.smtp.password` (see `.github/README-CI.md`).
+- Dependabot runs weekly for `pip` (`/selfservice`) and `npm` (`/tests`). Secrets: `INFLUXDB_TOKEN`, `INFLUXDB_GRAFANA_TOKEN`, `INFLUXDB_NODERED_TOKEN`, `SELFSERVICE_SECRET_KEY`, `SMTP_USER_PROVIDER` and `SMTP_PASS_PROVIDER` in `.env`, plus `SMTP_PASSWORD` in `.env.smtp.password` (see `.github/README-CI.md`).
 - GitHub Actions must never access `mintfv` via SSH or other direct production access; only public system interfaces (nginx, backups behind it) are allowed. Ask the user before building such an interface.
 
 ## Commands
@@ -91,7 +91,7 @@ Note: CI runs Python 3.11 while `selfservice/pyproject.toml` targets py312 — d
 
 ## InfluxDB 3 Core
 
-- Port 8181 (not the InfluxDB 1.x/2.x 8086), no built-in web UI — use Grafana or the CLI. Admin token: `influxdb/tokens/admin.token` (JSON, read the `.token` field), also used by `validate.sh`.
+- Port 8181 (not the InfluxDB 1.x/2.x 8086), no built-in web UI — use Grafana or the CLI. Operator token: `influxdb/tokens/admin.token` (JSON, `.token` field), only for token management/CLI, never passed to services. Services use dedicated tokens from `.env`: `INFLUXDB_GRAFANA_TOKEN` (`mintfv-grafana`), `INFLUXDB_NODERED_TOKEN` (`mintfv-nodered`), `INFLUXDB_TOKEN` (`mintfv-setup`) for CLI scripts. `validate.sh` needs no token because health is auth-free. InfluxDB 3 Core supports only full-privilege admin tokens — the separation enables rotation/revocation, not read/write scopes; see `influxdb/README.md`. The `_admin` operator token must never be revoked.
 - Flux is not supported in 3 Core — use SQL/InfluxQL via HTTP API or `influxdb3` CLI; downsampling would use the Downsampler plugin/triggers, not Flux tasks. All executable Flux examples have been converted to SQL or removed; see `docs/Projekt-Meta-Doku/04`, `06`, `07`, `09` and the archived OpenSpec changes.
 
 ## Architecture docs

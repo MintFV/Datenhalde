@@ -188,7 +188,7 @@ else
     echo "  2. InfluxDB Query:"
     echo "     docker compose exec influxdb influxdb3 query \\"
     echo "       --host http://localhost:8181 \\"
-    echo "       --token '$INFLUXDB_TOKEN' \\"
+    echo "       --token '\$INFLUXDB_TOKEN' \\"
     echo "       --database mintfv \\"
     echo "       'SELECT * FROM sensors LIMIT 10'"
     echo ""

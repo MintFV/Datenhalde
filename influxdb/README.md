@@ -27,7 +27,7 @@ influxdb/
 │       ├── wal/           # Write-Ahead Log
 │       └── catalog/       # Table Metadata
 ├── tokens/
-│   └── admin.token        # Admin Token (JSON, git-ignored)
+│   └── admin.token        # Operator-Token (JSON, git-ignored)
 └── plugins/               # Extensions
 ```
 
@@ -41,11 +41,50 @@ docker compose ps influxdb
 docker compose logs -f influxdb
 ```
 
-### Admin Token auslesen
+### Operator-Token für CLI
 ```bash
-export INFLUX_TOKEN=$(cat ./influxdb/tokens/admin.token | jq -r '.token')
-echo $INFLUX_TOKEN
+export INFLUX_TOKEN=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
 ```
+Der Wert wird nie ausgegeben. Er dient nur der Token-Verwaltung und CLI-Abfragen; Dienste erhalten ihn nicht.
+
+## 🔐 Tokens und Rotation
+
+> **Wichtig:** InfluxDB 3 Core unterstützt keine rechtebegrenzten Tokens. Alle hier benannten Tokens sind Admin-Tokens mit vollen Rechten (`*:*:*`). Die Trennung ermöglicht getrennte Rotation und Widerruf, **keine** erzwungene Read-Only-/Write-Only-Berechtigung.
+
+| Variable | Token-Name | Zweck |
+|---|---|---|
+| `INFLUXDB_TOKEN` | `mintfv-setup` | CLI- und Setup-Skripte |
+| `INFLUXDB_GRAFANA_TOKEN` | `mintfv-grafana` | Grafana-Datasource (Leseabfragen) |
+| `INFLUXDB_NODERED_TOKEN` | `mintfv-nodered` | Node-RED (Schreibpfad) |
+| `influxdb/tokens/admin.token` | `_admin` | Operator-Token: erzeugen, rotieren, widerrufen |
+
+**Benannten Token erzeugen / rotieren** (Wert nur in `.env` schreiben, nie ausgeben):
+
+```bash
+OP=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
+NEW=$(docker compose exec influxdb influxdb3 create token --admin \
+  --name 'mintfv-grafana' --token "$OP" --format text | tr -d '\r\n')
+export NEW
+python3 - <<'PY'
+import os
+from pathlib import Path
+p = Path('.env')
+key = 'INFLUXDB_GRAFANA_TOKEN'
+lines = p.read_text().splitlines()
+p.write_text('\n'.join(f'{key}={os.environ["NEW"]}' if l.startswith(f'{key}=') else l for l in lines) + '\n')
+PY
+unset NEW OP
+```
+
+Anschließend den betroffenen Dienst neu erzeugen (`docker compose up -d --force-recreate grafana` bzw. `nodered`), die Funktion prüfen und erst danach den alten benannten Token widerrufen:
+
+```bash
+OP=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
+docker compose exec influxdb influxdb3 delete token --token-name 'mintfv-grafana' --token "$OP"
+docker compose exec -e OP="$OP" influxdb influxdb3 show tokens --token "$OP" --format json | jq -r '.[].name'
+```
+
+`--expiry` ist optional (z. B. `10d`, `1y`); ohne Angabe läuft der Token nicht ab. Der Operator-Token `_admin` wird **nie** widerrufen.
 
 ---
 
@@ -93,7 +132,7 @@ docker compose exec influxdb influxdb3 query -d mintfv \
 > **Hinweis:** Die v2-Kompatibilitäts-API mit `bucket=`-Parameter ist kein 3-Core-Zielpfad. Produktiv schreibt Node-RED über `/api/v3/write_lp?db=mintfv&precision=ns` (siehe `nodered/data/flows.json`). Das Beispiel dient nur der Migration.
 
 ```bash
-export INFLUX_TOKEN=$(cat ./influxdb/tokens/admin.token | jq -r '.token')
+export INFLUX_TOKEN=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
 
 curl -X POST "https://mintfv.peddy.net/influxdb/api/v2/write?bucket=mintfv&org=InfluxDB" \
   -H "Authorization: Token $INFLUX_TOKEN" \
@@ -138,7 +177,7 @@ Siehe [../grafana/README.md](../grafana/README.md) für Data Source Setup.
 │   ├── influxd.bolt   # Meta-Datenbank
 │   ├── engine/        # Query Engine
 │   └── mintfv-node-0/ # Node-Daten, WAL, Catalog
-├── tokens/            # Admin Token (git-ignored)
+├── tokens/            # Operator-Token (git-ignored)
 └── plugins/           # Extensions
 ```
 
@@ -171,7 +210,7 @@ docker compose start influxdb
 
 ### API Check
 ```bash
-export INFLUX_TOKEN=$(cat ./influxdb/tokens/admin.token | jq -r '.token')
+export INFLUX_TOKEN=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
 
 curl -fsS "https://mintfv.peddy.net/influxdb/health" | jq .
 # Expected: {"status":"pass","version":"3.8.0"}
@@ -193,7 +232,7 @@ Type: InfluxDB
 URL: http://influxdb:8181
 Query Language: SQL oder InfluxQL
 Organization: InfluxDB
-Token: [Admin Token]
+Token: ${INFLUXDB_GRAFANA_TOKEN}
 Database: mintfv
 ```
 
@@ -202,7 +241,7 @@ Der Flow nutzt keinen InfluxDB-Node, sondern einen HTTP-Request-Node:
 
 ```
 URL: http://influxdb:8181/api/v3/write_lp?db=mintfv&precision=ns
-Authorization: Bearer ${INFLUXDB_TOKEN}
+Authorization: Bearer ${INFLUXDB_NODERED_TOKEN}
 Content-Type: text/plain
 Measurement: sensors
 Tags: tenant_id, device_id, category, sensor_type
@@ -215,7 +254,7 @@ from influxdb_client_3 import InfluxDBClient3
 
 client = InfluxDBClient3(
     host='mintfv.peddy.net',
-    token='YOUR_ADMIN_TOKEN',
+    token='YOUR_SETUP_TOKEN',
     database='mintfv',
     org='InfluxDB'
 )
@@ -232,17 +271,12 @@ print(table)
 
 ## ⚠️ Troubleshooting
 
-### Problem: Token nicht gefunden
+### Problem: Token nicht gefunden oder abgelaufen
 ```bash
-# Token-Datei prüfen
-cat ./influxdb/tokens/admin.token | jq .
-
-# Token neu generieren (nur bei Problemen!)
-# ⚠️ Alte Token werden ungültig!
-# docker compose down influxdb
-# rm ./influxdb/tokens/admin.token
-# docker compose up -d influxdb
+OP=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
+docker compose exec -e OP="$OP" influxdb influxdb3 show tokens --token "$OP" --format json | jq -r '.[].name'
 ```
+Fehlt ein zweckgebundener Token, erzeugen und rotieren wie oben beschrieben und die `.env` aktualisieren. Geht der Operator-Token selbst verloren, muss die Tokendatei neu erzeugt werden – danach sind alle benannten Tokens neu anzulegen. Token-Werte dabei nie ausgeben.
 
 ### Problem: Datenbank nicht erreichbar
 ```bash
@@ -269,7 +303,7 @@ sudo chown -R 2005:2100 ./influxdb/data/
 
 ## 📚 Weitere Informationen
 
-- **Token:** `./influxdb/tokens/admin.token` (JSON, git-ignored)
+- **Operator-Token:** `./influxdb/tokens/admin.token` (JSON, git-ignored); zweckgebundene Tokens stehen in `.env`
 - **Data:** `./influxdb/data/` (Backup wichtig!)
 - **CLI:** [InfluxDB CLI Docs](https://docs.influxdata.com/influxdb/latest/reference/cli/)
 - **Line Protocol:** [Syntax Reference](https://docs.influxdata.com/influxdb/latest/reference/syntax/line-protocol/)
