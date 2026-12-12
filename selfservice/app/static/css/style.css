@@ -77,6 +77,12 @@ main.container {
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    color: #fff;
+}
+
+.navbar-brand:hover,
+.navbar-brand:focus {
+    color: #fff;
 }
 
 .navbar-brand img {
@@ -86,6 +92,7 @@ main.container {
 
 .navbar .nav-link {
     font-weight: 500;
+    color: #fff;
     transition: opacity 0.2s;
 }
 
@@ -109,6 +116,7 @@ main.container {
 .btn-primary {
     background-color: var(--mintfv-action);
     border-color: var(--mintfv-action);
+    color: #fff;
 }
 
 .btn-primary:hover,

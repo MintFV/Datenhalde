@@ -111,3 +111,20 @@ def test_landing_page_structure(client):
     assert html.count("<main") == 1
     assert 'id="main-content"' in html
     assert 'class="skip-link" href="#main-content"' in html
+
+
+def test_frontend_assets_are_self_hosted(client):
+    response = client.get("/selfservice/", follow_redirects=True)
+    html = response.get_data(as_text=True)
+
+    assert "cdn.jsdelivr.net" not in html
+    for asset in (
+        "vendor/bootstrap/css/bootstrap.min.css",
+        "vendor/bootstrap-icons/bootstrap-icons.min.css",
+        "vendor/bootstrap/js/bootstrap.bundle.min.js",
+    ):
+        assert f"/selfservice/static/{asset}" in html
+        assert client.get(f"/selfservice/static/{asset}").status_code == 200
+
+    static_dir = Path(__file__).resolve().parent.parent / "app" / "static"
+    assert (static_dir / "vendor/bootstrap-icons/fonts/bootstrap-icons.woff2").is_file()
