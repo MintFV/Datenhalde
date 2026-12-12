@@ -209,11 +209,11 @@ docker compose start influxdb
 ## 🧪 Health Check
 
 ### API Check
-```bash
-export INFLUX_TOKEN=$(docker compose exec influxdb cat /var/lib/influxdb3/tokens/admin.token | jq -r '.token')
+Nur `/health` ist auth-frei; der nginx-Pfad `/influxdb/health` erfordert ein Token. Die Validierung nutzt daher den internen Endpoint ohne Token:
 
-curl -fsS "https://mintfv.peddy.net/influxdb/health" | jq .
-# Expected: {"status":"pass","version":"3.8.0"}
+```bash
+docker compose exec -T influxdb curl -fsS http://localhost:8181/health
+# Expected: OK
 ```
 
 ### Container Check

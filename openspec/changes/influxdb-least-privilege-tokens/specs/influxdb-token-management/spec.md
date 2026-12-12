@@ -41,11 +41,11 @@ Der Token aus `influxdb/tokens/admin.token` bzw. `INFLUXDB_TOKEN` SHALL nur für
 
 ### Requirement: Die Healthprüfung kommt ohne Token aus
 
-`validate.sh` SHALL den InfluxDB-Healthcheck ohne Token und ohne `Authorization`-Header ausführen. Es SHALL keinen Token aus `influxdb/tokens/admin.token` lesen.
+`validate.sh` SHALL den InfluxDB-Healthcheck ohne Token und ohne `Authorization`-Header ausführen, indem es den internen Endpoint `localhost:8181/health` per `docker compose exec influxdb` aufruft. Es SHALL keinen Token aus `influxdb/tokens/admin.token` lesen.
 
 #### Scenario: Healthcheck ohne Zugangsdaten
 
-- **WHEN** `validate.sh` den InfluxDB-Health-Endpoint aufruft
+- **WHEN** `validate.sh` den internen InfluxDB-Health-Endpoint per `docker compose exec influxdb` aufruft
 - **THEN** sendet es keinen `Authorization`-Header und meldet trotzdem einen erfolgreichen Healthcheck
 
 #### Scenario: Kein Token-Dateizugriff im Validierungsskript

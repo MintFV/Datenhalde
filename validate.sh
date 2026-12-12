@@ -37,8 +37,8 @@ fi
 
 # 3. InfluxDB Health
 echo -e "\n${BLUE}3. Testing InfluxDB...${NC}"
-# Der Health-Endpoint ist auth-frei freigeschaltet; kein Token nötig.
-if curl -fsS "https://$DOMAIN/influxdb/health" 2>/dev/null | jq -e '.status == "pass"' >/dev/null 2>&1; then
+# Nur der interne /health-Endpoint ist auth-frei; /influxdb/health über nginx ist es nicht.
+if docker compose exec -T influxdb curl -fsS --max-time 5 http://localhost:8181/health >/dev/null 2>&1; then
 	echo -e "  ${GREEN}✓ InfluxDB working${NC}"
 else
 	echo -e "  ${YELLOW}⚠ InfluxDB health check inconclusive${NC}"

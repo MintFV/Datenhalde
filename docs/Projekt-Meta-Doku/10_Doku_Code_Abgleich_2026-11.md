@@ -381,7 +381,7 @@ Stand: `refactorPED`; lokaler Checkout enthält den aktiven OpenSpec-Change `inf
 | MFA für Admin-Oberflächen | Verfügbarkeit für Grafana/Node-RED klären; falls vorhanden, für Admin-Konten aktivieren. |
 | `mosquitto/config/backups/` auf mintfv | Untracked Backup-Verzeichnis; Aufräumen nur mit Freigabe des Benutzers, kein OpenSpec-Thema. |
 
-**Update 2026-12-12 (InfluxDB-Tokens):** Der aktive Change `influxdb-least-privilege-tokens` ersetzt den gemeinsamen breiten Token durch drei zweckgebundene, einzeln rotierbare Admin-Tokens. `validate.sh` prüft den auth-freien Health-Endpoint ohne Token. InfluxDB 3 Core 3.8.0 unterstützt keine Resource-Tokens; die Trennung ist organisatorisch, nicht rechtebegrenzend. Details und Rotationsprozedur: `influxdb/README.md`; Operator-Token `_admin` wird nie widerrufen.
+**Update 2026-12-12 (InfluxDB-Tokens):** Der aktive Change `influxdb-least-privilege-tokens` ersetzt den gemeinsamen breiten Token durch drei zweckgebundene, einzeln rotierbare Admin-Tokens. `validate.sh` prüft den auth-freien internen Health-Endpoint per `docker compose exec influxdb` ohne Token (der nginx-Pfad `/influxdb/health` ist nicht auth-frei). InfluxDB 3 Core 3.8.0 unterstützt keine Resource-Tokens; die Trennung ist organisatorisch, nicht rechtebegrenzend. Details und Rotationsprozedur: `influxdb/README.md`; Operator-Token `_admin` wird nie widerrufen.
 
 **Zurückgestellt:** Branch-Filter für `mqtt-smoke.yml` (`on: push` auf alle Branches) – bewusst vorerst nicht umgesetzt.
 
