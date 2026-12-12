@@ -367,11 +367,11 @@ Verifiziert gegen `docker-compose.yaml`, `mosquitto.conf`, Selfservice-Konfigura
 
 ## 18. Nachtrag 2026-12-12: Verbleibende Themen für Folge-Sessions
 
-Stand: `refactorPED`; lokaler Checkout enthält den aktiven OpenSpec-Change `influxdb-least-privilege-tokens` (Implementierung/Tests laufen). 15 Specs sind validiert; frühere Changes sind archiviert.
+Stand: `refactorPED`; der Change `influxdb-least-privilege-tokens` ist umgesetzt, verifiziert und archiviert. Es gibt keine aktiven Changes; 16 Specs sind validiert.
 
 | Thema | Kurze Erläuterung |
 |---|---|
-| InfluxDB-Least-Privilege-Tokens | **Implementiert** im aktiven Change `influxdb-least-privilege-tokens`: benannte Tokens `mintfv-grafana`, `mintfv-nodered`, `mintfv-setup` in `.env`, `validate.sh` ohne Token. InfluxDB 3 Core kennt weiterhin nur Admin-Tokens (`*:*:*`) – keine erzwungenen Read-/Write-Scopes; Rotation/Widerruf in `influxdb/README.md`, Operator-Token `_admin` bleibt erhalten. |
+| InfluxDB-Least-Privilege-Tokens | **Umgesetzt, verifiziert und archiviert** als `2026-12-12-influxdb-least-privilege-tokens`; Spec `influxdb-token-management` in den Hauptspezifikationen. Benannte Tokens `mintfv-grafana`, `mintfv-nodered`, `mintfv-setup` in `.env`, `validate.sh` ohne Token. InfluxDB 3 Core kennt weiterhin nur Admin-Tokens (`*:*:*`) – keine erzwungenen Read-/Write-Scopes; Rotation/Widerruf in `influxdb/README.md`, Operator-Token `_admin` bleibt erhalten. |
 | Klartext-Credentials in Skripten | `validate.sh` enthält `monitoring` / `monitor2024!` und `admin:admin`; `tmp/test-acl.sh` dasselbe MQTT-Passwort; `grafana_auto_share.sh` nutzt `admin` als Default. Auf Env-Variablen umstellen und Monitoring-Passwort rotieren. |
 | Mosquitto-Betrieb | Broker mountet `mosquitto/config` `rw`; `mosquitto-admin` läuft dauerhaft mit rw-Mount auf die Passwd-Datei, obwohl der Selfservice die Verwaltung übernimmt. Config `ro`, Admin-Container entfernen oder profile. |
 | Actions per SHA pinnen | `checkout@v7`, `setup-python@v7`, `setup-node@v7`, `upload-artifact@v7` sind bewegliche Tags; nur Trivy ist SHA-gepinnt. |
@@ -381,7 +381,7 @@ Stand: `refactorPED`; lokaler Checkout enthält den aktiven OpenSpec-Change `inf
 | MFA für Admin-Oberflächen | Verfügbarkeit für Grafana/Node-RED klären; falls vorhanden, für Admin-Konten aktivieren. |
 | `mosquitto/config/backups/` auf mintfv | Untracked Backup-Verzeichnis; Aufräumen nur mit Freigabe des Benutzers, kein OpenSpec-Thema. |
 
-**Update 2026-12-12 (InfluxDB-Tokens):** Der aktive Change `influxdb-least-privilege-tokens` ersetzt den gemeinsamen breiten Token durch drei zweckgebundene, einzeln rotierbare Admin-Tokens. `validate.sh` prüft den auth-freien internen Health-Endpoint per `docker compose exec influxdb` ohne Token (der nginx-Pfad `/influxdb/health` ist nicht auth-frei). InfluxDB 3 Core 3.8.0 unterstützt keine Resource-Tokens; die Trennung ist organisatorisch, nicht rechtebegrenzend. Details und Rotationsprozedur: `influxdb/README.md`; Operator-Token `_admin` wird nie widerrufen.
+**Update 2026-12-12 (InfluxDB-Tokens):** Der archivierte Change `influxdb-least-privilege-tokens` ersetzte den gemeinsamen breiten Token durch drei zweckgebundene, einzeln rotierbare Admin-Tokens. `validate.sh` prüft den auth-freien internen Health-Endpoint per `docker compose exec influxdb` ohne Token (der nginx-Pfad `/influxdb/health` ist nicht auth-frei). InfluxDB 3 Core 3.8.0 unterstützt keine Resource-Tokens; die Trennung ist organisatorisch, nicht rechtebegrenzend. Details und Rotationsprozedur: `influxdb/README.md`; Operator-Token `_admin` wird nie widerrufen.
 
 **Zurückgestellt:** Branch-Filter für `mqtt-smoke.yml` (`on: push` auf alle Branches) – bewusst vorerst nicht umgesetzt.
 
