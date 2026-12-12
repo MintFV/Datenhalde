@@ -352,4 +352,17 @@ Lokal verifiziert: `ruff check`, `mypy` und 57 Unit-Tests grün, inklusive neuem
 
 ---
 
+## 17. Nachtrag 2026-12-12: Umsetzungen nachträglich in OpenSpec überführt
+
+Über den OpenSpec-Change `umgesetzte-haertung-nachziehen` wurden bereits vorhandene Maßnahmen in Specs erfasst (ohne Code-Änderung):
+
+- `container-runtime-hardening`: mcp-grafana mit `no-new-privileges`, `cap_drop: ALL`, `read_only`, tmpfs und Limits; decap-cms als `1000:1000`; Grafana-Provisioning `:ro`.
+- `transport-session-hardening`: SMTP `TLS_VERIFY: "yes"`, Mosquitto `max_connections 100`/`max_packet_size 1048576`, ProxyFix und sichere Session-Cookies.
+- `ci-quality-gates`: `permissions: contents: read` in CI/E2E/MQTT-Smoke sowie `security-scan` mit pip-audit, npm audit und Trivy (SHA-gepinnt).
+- `backup-protection`: Verschlüsselungs- und Zugriffsregeln in `BACKUP.md`.
+
+Verifiziert gegen `docker-compose.yaml`, `mosquitto.conf`, Selfservice-Konfiguration, Workflows und den laufenden Containern auf mintfv (`id` = `uid=1000(node)`, mcp-grafana `read_only`/`cap_drop`). Letzter CI-Lauf: grün.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*
