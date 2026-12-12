@@ -148,6 +148,18 @@ Den generierten Wert in `.env` als `SELFSERVICE_SECRET_KEY` setzen.
 - **Barrierefreiheit**: Skip-Link zum Hauptinhalt, sichtbarer Tastaturfokus, `prefers-reduced-motion`, WCAG-AA-Kontraste in hellem und dunklem Modus (das Tasmota-Panel bildet die Geräteoberfläche farblich 1:1 nach)
 - **Navbar-Dropdown** für Benutzerprofil (Passwort ändern, Abmelden); Navigation für Dashboard, MQTT, Tenant und (nur Admin) Freigaben
 
+### Frontend-Abhängigkeiten aktualisieren
+
+Bootstrap und Bootstrap Icons sind in `frontend/package.json` gepinnt. Dependabot prüft wöchentlich und öffnet bei neuen Versionen einen PR. Nach einem Dependabot-PR die Vendor-Dateien neu erzeugen und mitcommitten:
+
+```bash
+cd selfservice/frontend
+npm ci
+npm run sync-vendor
+```
+
+Die CI prüft mit `git diff --exit-code`, ob `static/vendor/` zum Manifest passt.
+
 ---
 
 ## 🔒 Sicherheit
