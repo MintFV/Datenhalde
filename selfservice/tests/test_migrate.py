@@ -1,4 +1,5 @@
 """Tests für Flask-Migrate Integration."""
+
 import os
 import sys
 
@@ -46,6 +47,37 @@ def test_migrations_upgrade_creates_tables(tmp_path):
         assert "alembic_version" in tables
 
 
+def test_membership_backfill_from_users_tenant(tmp_path):
+    """Bestehende users.tenant_id-Zuordnungen werden in Memberships überführt."""
+    application, _ = _make_app(tmp_path)
+
+    with application.app_context():
+        from flask_migrate import upgrade
+        from sqlalchemy import text
+
+        upgrade(revision="001_initial")
+        db.session.execute(
+            text(
+                "INSERT INTO tenants (id, tenant_id, name, status) "
+                "VALUES (1, 'de-hh-gs-test', 'Testschule', 'active')"
+            )
+        )
+        db.session.execute(
+            text(
+                "INSERT INTO users (id, email, password_hash, display_name, role, tenant_id) "
+                "VALUES (1, 'user@example.test', 'x', 'User', 'user', 1)"
+            )
+        )
+        db.session.commit()
+
+        upgrade()
+
+        rows = db.session.execute(
+            text("SELECT user_id, tenant_id, role FROM tenant_memberships")
+        ).all()
+        assert rows == [(1, 1, "tenant-admin")]
+
+
 def test_migrations_are_idempotent(tmp_path):
     """Zweimaliges Ausführen von upgrade ist safe."""
     application, _ = _make_app(tmp_path)
@@ -81,7 +113,5 @@ def test_model_matches_migration(tmp_path):
         db.session.add(user)
         db.session.commit()
 
-        found = db.session.execute(
-            db.select(User).filter_by(email="test@example.com")
-        ).scalar_one()
+        found = db.session.execute(db.select(User).filter_by(email="test@example.com")).scalar_one()
         assert found.display_name == "Test User"

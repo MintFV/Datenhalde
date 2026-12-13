@@ -19,6 +19,9 @@ class Config:
     # Domain
     DOMAIN = os.environ.get("DOMAIN", "localhost")
 
+    # Plattform-Admin (einziger Account, Seeding beim Containerstart)
+    PLATFORM_ADMIN_EMAIL = os.environ.get("PLATFORM_ADMIN_EMAIL", "")
+
     # E-Mail (Flask-Mailman, interner smtp-relay Container)
     MAIL_SERVER = os.environ.get("SMTP_HOST", "smtp-relay")
     MAIL_PORT = int(os.environ.get("SMTP_PORT", "8025"))

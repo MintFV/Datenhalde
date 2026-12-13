@@ -184,6 +184,7 @@ def create():
                 account_model(
                     tenant_id=tenant.id,
                     username=username,
+                    username_normalized=mqtt_service.normalize_identifier(username),
                     role=role,
                 ),
             )

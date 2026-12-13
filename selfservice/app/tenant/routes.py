@@ -8,7 +8,7 @@ from ..extensions import db
 from ..models import Device, MqttAccount, Tenant
 from . import bp
 from .forms import DeviceForm, TenantRequestForm
-from .service import generate_tenant_id
+from .service import ensure_membership, generate_tenant_id
 
 
 def _user() -> Any:
@@ -63,6 +63,7 @@ def request_tenant():
         db.session.add(tenant)
         db.session.flush()
         _user().tenant_id = tenant.id
+        ensure_membership(_user(), tenant, "tenant-admin")
         db.session.commit()
         flash(
             f'Tenant "{tenant_id}" beantragt. Ein Administrator muss ihn freigeben.',

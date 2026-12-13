@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import app.config as appcfg
 from app import create_app
 from app.extensions import db as _db
-from app.models import User
+from app.models import TenantMembership, User
 
 
 @pytest.fixture()
@@ -57,6 +57,15 @@ def make_user(test_app):
             )
             user.set_password("password123")
             _db.session.add(user)
+            _db.session.flush()
+            if tenant_id is not None:
+                _db.session.add(
+                    TenantMembership(
+                        user_id=user.id,
+                        tenant_id=tenant_id,
+                        role="tenant-admin",
+                    )
+                )
             _db.session.commit()
             return int(user.id)
 

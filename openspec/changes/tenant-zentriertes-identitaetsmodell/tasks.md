@@ -2,13 +2,13 @@
 
 ## 1. Datenmodell und Datenbankmigration
 
-- [ ] 1.1 `TenantMembership`-Modell mit `UNIQUE(user_id, tenant_id)` und Rollen `tenant-admin`/`member`/`viewer` ergänzen; Alembic-Migration erstellen und in den Unit-Tests die Constraints prüfen.
-- [ ] 1.2 `users.tenant_id` als Übergangsspiegel weiterführen und bestehende Zuordnungen idempotent in Memberships überführen; Test mit einer Bestandsdatenbank-Kopie.
-- [ ] 1.3 `users.is_platform_admin` ergänzen und beim Start aus `PLATFORM_ADMIN_EMAIL` idempotent setzen; Test: nur der konfigurierte Account erhält das Flag.
-- [ ] 1.4 Normalisierte Spalten für User-Handle und MQTT-Username (Original + lowercase, Unique-Index) einführen; Kollisionen beim Testdatensatz erkennen und Unit-Test für CamelCase-Kollision schreiben.
-- [ ] 1.5 `UNIQUE(tenant_id, device_id)` auf `devices` setzen; Test legt Duplikat im selben Tenant an und erwartet einen Fehler, gleiche ID in zwei Tenants bleibt erlaubt.
-- [ ] 1.6 Consent-Felder (`opendata_consent_at`, `opendata_consent_version`) an `users` und `devices` ergänzen; Migration und Modelltest.
-- [ ] 1.7 `tenants.members_can_manage_devices` mit Default `true` ergänzen; Test prüft Default und Umschalten.
+- [x] 1.1 `TenantMembership`-Modell mit `UNIQUE(user_id, tenant_id)` und Rollen `tenant-admin`/`member`/`viewer` ergänzen; Alembic-Migration erstellen und in den Unit-Tests die Constraints prüfen.
+- [x] 1.2 `users.tenant_id` als Übergangsspiegel weiterführen und bestehende Zuordnungen idempotent in Memberships überführen; Test mit einer Bestandsdatenbank-Kopie.
+- [x] 1.3 `users.is_platform_admin` ergänzen und beim Start aus `PLATFORM_ADMIN_EMAIL` idempotent setzen; Test: nur der konfigurierte Account erhält das Flag.
+- [x] 1.4 Normalisierte Spalten für User-Handle und MQTT-Username (Original + lowercase, Unique-Index) einführen; Kollisionen beim Testdatensatz erkennen und Unit-Test für CamelCase-Kollision schreiben.
+- [x] 1.5 `UNIQUE(tenant_id, device_id)` auf `devices` setzen; Test legt Duplikat im selben Tenant an und erwartet einen Fehler, gleiche ID in zwei Tenants bleibt erlaubt.
+- [x] 1.6 Consent-Felder (`opendata_consent_at`, `opendata_consent_version`) an `users` und `devices` ergänzen; Migration und Modelltest.
+- [x] 1.7 `tenants.members_can_manage_devices` mit Default `true` ergänzen; Test prüft Default und Umschalten.
 
 ## 2. Rollen, Einladungen und Berechtigungen
 

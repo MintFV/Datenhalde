@@ -190,6 +190,7 @@ def test_change_password_provides_backlog(test_app, client, make_user, login):
             MqttAccount(
                 tenant_id=tenant_id,
                 username="test-change",
+                username_normalized="test-change",
                 role="sensor",
             )
         )
@@ -216,7 +217,12 @@ def test_change_password_reports_missing_mqtt_user(test_app, client, make_user, 
     tenant_id = _prepare_tenant(test_app)
     with test_app.app_context():
         db.session.add(
-            MqttAccount(tenant_id=tenant_id, username="missing-mqtt", role="sensor")
+            MqttAccount(
+                tenant_id=tenant_id,
+                username="missing-mqtt",
+                username_normalized="missing-mqtt",
+                role="sensor",
+            )
         )
         db.session.commit()
         account_id = MqttAccount.query.one().id

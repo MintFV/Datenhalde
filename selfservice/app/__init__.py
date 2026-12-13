@@ -52,6 +52,12 @@ def create_app() -> Flask:
 
     app.register_blueprint(tenant_bp, url_prefix="/selfservice")
 
+    @app.cli.command("seed-platform-admin")
+    def seed_platform_admin_command() -> None:
+        from .platform_admin import seed_platform_admin
+
+        seed_platform_admin(app.config["PLATFORM_ADMIN_EMAIL"])
+
     # Health-Endpunkt (für Docker-Healthcheck + nginx)
     @app.route("/selfservice/health")
     def health():

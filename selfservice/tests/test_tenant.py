@@ -1,5 +1,5 @@
 from app.extensions import db
-from app.models import Device, MqttAccount, Tenant, User
+from app.models import Device, MqttAccount, Tenant, TenantMembership, User
 
 
 def test_tenant_request_creates_pending_and_assigns_user(test_app, client, make_user, login):
@@ -27,6 +27,8 @@ def test_tenant_request_creates_pending_and_assigns_user(test_app, client, make_
         assert tenant.status == "pending"
         assert tenant.tenant_id == "de-by-gym-gymnasium-max-planck"
         assert user.tenant_id == tenant.id
+        membership = TenantMembership.query.filter_by(user_id=user_id, tenant_id=tenant.id).one()
+        assert membership.role == "tenant-admin"
 
 
 def test_non_admin_cannot_approve(test_app, client, make_user, login):

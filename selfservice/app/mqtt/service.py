@@ -160,6 +160,10 @@ def mqtt_user_exists(username: str) -> bool:
 # ---------------------------------------------------------------------------
 
 
+def normalize_identifier(value: str) -> str:
+    return value.strip().lower()
+
+
 def topic_for(
     tenant_id: str,
     role: str,

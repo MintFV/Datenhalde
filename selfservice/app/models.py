@@ -12,12 +12,22 @@ class User(db.Model):  # type: ignore[name-defined]
     email = db.Column(db.String(255), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
     display_name = db.Column(db.String(100), nullable=False)
+    handle = db.Column(db.String(100), nullable=True)
+    handle_normalized = db.Column(db.String(100), nullable=True, unique=True, index=True)
     role = db.Column(
         db.String(20),
         nullable=False,
         default="user",  # 'admin' oder 'user'
     )
     email_verified = db.Column(db.Boolean, default=False)
+    is_platform_admin = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default="0",
+    )
+    opendata_consent_at = db.Column(db.DateTime, nullable=True)
+    opendata_consent_version = db.Column(db.String(20), nullable=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
 
     # Beziehung zu Tenant
@@ -72,6 +82,12 @@ class Tenant(db.Model):  # type: ignore[name-defined]
         nullable=False,
         default="active",  # active / pending / suspended
     )
+    members_can_manage_devices = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+        server_default="1",
+    )
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
 
     mqtt_accounts = db.relationship(
@@ -103,6 +119,12 @@ class MqttAccount(db.Model):  # type: ignore[name-defined]
         nullable=False,
         index=True,
     )
+    username_normalized = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
     role = db.Column(db.String(20), nullable=False)  # admin / sensor / nodered
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
 
@@ -122,6 +144,8 @@ class Device(db.Model):  # type: ignore[name-defined]
         nullable=False,  # tasmota / rpi / telegraf
     )
     description = db.Column(db.String(200), nullable=True)
+    opendata_consent_at = db.Column(db.DateTime, nullable=True)
+    opendata_consent_version = db.Column(db.String(20), nullable=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
 
     mqtt_account_id = db.Column(
@@ -133,4 +157,52 @@ class Device(db.Model):  # type: ignore[name-defined]
         "MqttAccount",
         backref=db.backref("device", uselist=False),
         uselist=False,
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "tenant_id",
+            "device_id",
+            name="uq_device_tenant_device",
+        ),
+    )
+
+
+TENANT_ROLES = ("tenant-admin", "member", "viewer")
+
+
+class TenantMembership(db.Model):  # type: ignore[name-defined]
+    __tablename__ = "tenant_memberships"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False,
+        index=True,
+    )
+    tenant_id = db.Column(
+        db.Integer,
+        db.ForeignKey("tenants.id"),
+        nullable=False,
+        index=True,
+    )
+    role = db.Column(db.String(20), nullable=False, default="viewer")
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+
+    user = db.relationship(
+        "User",
+        backref=db.backref("memberships", lazy=True, cascade="all, delete-orphan"),
+    )
+    tenant = db.relationship(
+        "Tenant",
+        backref=db.backref("memberships", lazy=True, cascade="all, delete-orphan"),
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "user_id",
+            "tenant_id",
+            name="uq_tenant_membership_user_tenant",
+        ),
     )

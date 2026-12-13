@@ -1,6 +1,9 @@
 import re
 from collections.abc import Iterable
 
+from ..extensions import db
+from ..models import Tenant, TenantMembership, User
+
 TENANT_ID_RE = re.compile(r"^[a-z]{2}-[a-z]{2}-[a-z0-9-]+$")
 
 BUNDESLAENDER = [
@@ -33,6 +36,25 @@ SCHOOL_TYPES = [
 
 def is_valid_tenant_id(value: str) -> bool:
     return bool(TENANT_ID_RE.fullmatch(value))
+
+
+def ensure_membership(
+    user: User,
+    tenant: Tenant,
+    role: str = "tenant-admin",
+) -> TenantMembership:
+    membership = TenantMembership.query.filter_by(
+        user_id=user.id,
+        tenant_id=tenant.id,
+    ).first()
+    if membership is None:
+        membership = TenantMembership(
+            user_id=user.id,
+            tenant_id=tenant.id,
+            role=role,
+        )
+        db.session.add(membership)
+    return membership
 
 
 def generate_tenant_id(
