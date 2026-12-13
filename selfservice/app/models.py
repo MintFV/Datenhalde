@@ -188,6 +188,12 @@ class TenantMembership(db.Model):  # type: ignore[name-defined]
         index=True,
     )
     role = db.Column(db.String(20), nullable=False, default="viewer")
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="approved",
+        server_default="approved",
+    )
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
 
     user = db.relationship(

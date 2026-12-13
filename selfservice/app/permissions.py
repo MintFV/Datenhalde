@@ -12,7 +12,7 @@ def get_membership(user: User, tenant: Tenant) -> TenantMembership | None:
 
 def has_tenant_role(user: User, tenant: Tenant, *roles: str) -> bool:
     membership = get_membership(user, tenant)
-    return membership is not None and membership.role in roles
+    return membership is not None and membership.status == "approved" and membership.role in roles
 
 
 def can_view_tenant(user: User, tenant: Tenant) -> bool:

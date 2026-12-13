@@ -31,14 +31,26 @@
                     <td>
                         {% if tenant.status != 'active' %}
                         <form method="POST" action="{{ url_for('tenant.admin_approve', tenant_id=tenant.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-success">Freigeben</button>
                         </form>
                         {% endif %}
                         {% if tenant.status != 'suspended' %}
                         <form method="POST" action="{{ url_for('tenant.admin_suspend', tenant_id=tenant.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-outline-warning">Suspendieren</button>
                         </form>
                         {% endif %}
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#query-{{ tenant.id }}">
+                            Rückfrage
+                        </button>
+                        <div class="collapse mt-2" id="query-{{ tenant.id }}">
+                            <form method="POST" action="{{ url_for('tenant.admin_query', tenant_id=tenant.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <textarea name="message" class="form-control form-control-sm mb-1" rows="3" placeholder="Rückfrage an den Anfrager …" required></textarea>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Senden</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}

@@ -38,6 +38,64 @@ def is_valid_tenant_id(value: str) -> bool:
     return bool(TENANT_ID_RE.fullmatch(value))
 
 
+def request_membership(tenant: Tenant, user: User) -> str:
+    membership = TenantMembership.query.filter_by(
+        user_id=user.id,
+        tenant_id=tenant.id,
+    ).first()
+    if membership is None:
+        db.session.add(
+            TenantMembership(
+                user_id=user.id,
+                tenant_id=tenant.id,
+                role="viewer",
+                status="pending",
+            )
+        )
+        db.session.commit()
+        return "requested"
+    if membership.status == "approved":
+        return "already_member"
+    if membership.status == "pending":
+        return "already_pending"
+    membership.status = "pending"
+    db.session.commit()
+    return "requested"
+
+
+def find_user_by_email(email: str) -> User | None:
+    return User.query.filter(db.func.lower(User.email) == email.strip().lower()).first()
+
+
+def invite_member(
+    tenant: Tenant,
+    email: str,
+    role: str,
+) -> tuple[TenantMembership | None, str]:
+    if role not in ("tenant-admin", "member", "viewer"):
+        raise ValueError(f"Unbekannte Tenant-Rolle: {role}")
+
+    user = find_user_by_email(email)
+    if user is None:
+        return None, "no_account"
+
+    existing = TenantMembership.query.filter_by(
+        user_id=user.id,
+        tenant_id=tenant.id,
+    ).first()
+    if existing is not None:
+        return None, "already_member"
+
+    membership = TenantMembership(
+        user_id=user.id,
+        tenant_id=tenant.id,
+        role=role,
+    )
+    db.session.add(membership)
+    db.session.commit()
+    return membership, "ok"
+
+
 def ensure_membership(
     user: User,
     tenant: Tenant,

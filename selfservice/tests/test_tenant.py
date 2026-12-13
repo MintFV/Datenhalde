@@ -99,6 +99,137 @@ def test_device_crud_is_scoped_to_tenant(test_app, client, make_user, login):
     assert client.get(f"/selfservice/tenant/geraete/{device_id}/bearbeiten").status_code == 403
 
 
+def test_platform_admin_sends_tenant_query(test_app, client, make_user, login, monkeypatch):
+    with test_app.app_context():
+        tenant = Tenant(
+            tenant_id="de-hh-gs-test",
+            name="Testschule",
+            contact_email="kontakt@example.com",
+            status="pending",
+        )
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    admin_id = make_user("platform@example.test", role="admin")
+    sent = []
+    monkeypatch.setattr(
+        "app.tenant.routes.send_tenant_query_email",
+        lambda *args: sent.append(args),
+    )
+    login(admin_id)
+
+    response = client.post(
+        f"/selfservice/admin/tenants/{tenant_id}/rueckfrage",
+        data={"message": "Bitte ergänzen"},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert sent == [("kontakt@example.com", "Testschule", "de-hh-gs-test", "Bitte ergänzen")]
+
+
+def test_tenant_query_requires_message(test_app, client, make_user, login, monkeypatch):
+    with test_app.app_context():
+        tenant = Tenant(
+            tenant_id="de-hh-gs-test",
+            name="Testschule",
+            contact_email="kontakt@example.com",
+            status="pending",
+        )
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    admin_id = make_user("platform@example.test", role="admin")
+    sent = []
+    monkeypatch.setattr(
+        "app.tenant.routes.send_tenant_query_email",
+        lambda *args: sent.append(args),
+    )
+    login(admin_id)
+
+    client.post(
+        f"/selfservice/admin/tenants/{tenant_id}/rueckfrage",
+        data={"message": "  "},
+        follow_redirects=True,
+    )
+
+    assert sent == []
+
+
+def test_tenant_admin_invites_registered_account(test_app, client, make_user, login, monkeypatch):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    inviter_id = make_user("inviter@example.test", tenant_id=tenant_id)
+    make_user("invitee@example.com")
+
+    sent = []
+    monkeypatch.setattr(
+        "app.tenant.routes.send_tenant_invitation_email",
+        lambda *args, **kwargs: sent.append((args, kwargs)),
+    )
+
+    login(inviter_id)
+    response = client.post(
+        f"/selfservice/tenant/{tenant_id}/mitglieder",
+        data={"email": "invitee@example.com", "role": "member"},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert len(sent) == 1
+    with test_app.app_context():
+        invitee = User.query.filter_by(email="invitee@example.com").one()
+        membership = TenantMembership.query.filter_by(user_id=invitee.id, tenant_id=tenant_id).one()
+        assert membership.role == "member"
+
+
+def test_invite_unknown_email_is_rejected(test_app, client, make_user, login, monkeypatch):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    inviter_id = make_user("inviter@example.test", tenant_id=tenant_id)
+    sent = []
+    monkeypatch.setattr(
+        "app.tenant.routes.send_tenant_invitation_email",
+        lambda *args, **kwargs: sent.append((args, kwargs)),
+    )
+
+    login(inviter_id)
+    response = client.post(
+        f"/selfservice/tenant/{tenant_id}/mitglieder",
+        data={"email": "unknown@example.com", "role": "member"},
+        follow_redirects=True,
+    )
+
+    assert "existiert kein Konto" in response.data.decode()
+    assert sent == []
+    with test_app.app_context():
+        assert TenantMembership.query.filter_by(tenant_id=tenant_id).count() == 1
+
+
+def test_viewer_cannot_open_members_page(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    viewer_id = make_user("viewer-members@example.test", tenant_id=tenant_id)
+    _set_membership_role(test_app, viewer_id, tenant_id, "viewer")
+    login(viewer_id)
+
+    assert client.get(f"/selfservice/tenant/{tenant_id}/mitglieder").status_code == 403
+
+
 def _set_membership_role(test_app, user_id: int, tenant_id: int, role: str) -> None:
     with test_app.app_context():
         membership = TenantMembership.query.filter_by(user_id=user_id, tenant_id=tenant_id).one()

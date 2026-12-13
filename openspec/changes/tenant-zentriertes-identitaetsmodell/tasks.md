@@ -14,9 +14,9 @@
 
 - [x] 2.1 Zentrale Berechtigungsprüfung für Tenant-Rollen implementieren; Unit-Tests für jede Rolle und die Tenant-Einstellung.
 - [x] 2.2 Alle Tenant-, Geräte-, MQTT- und Admin-Routen auf Membership statt `users.tenant_id` umstellen; Playwright-Suite `selfservice` prüft Zugriff und Verweigerung.
-- [ ] 2.3 Tenant-Admin-Einladung an registrierte Konten per E-Mail umsetzen (Rolle wählbar); Test: Einladung an unbekannte E-Mail wird abgelehnt.
-- [ ] 2.4 Beitrittsanfragen mit Status `pending`/`approved`/`rejected` und nachträglicher Änderung durch den Tenant-Admin umsetzen; Tests für Sichtbarkeit der drei Zustände.
-- [ ] 2.5 Admin-Oberfläche für Tenant-Freigabe, Rückfragen per E-Mail und Suspendierung erweitern; Template- und Unit-Test für die E-Mail-Auslösung.
+- [x] 2.3 Tenant-Admin-Einladung an registrierte Konten per E-Mail umsetzen (Rolle wählbar); Test: Einladung an unbekannte E-Mail wird abgelehnt.
+- [x] 2.4 Beitrittsanfragen mit Status `pending`/`approved`/`rejected` und nachträglicher Änderung durch den Tenant-Admin umsetzen; Tests für Sichtbarkeit der drei Zustände.
+- [x] 2.5 Admin-Oberfläche für Tenant-Freigabe, Rückfragen per E-Mail und Suspendierung erweitern; Template- und Unit-Test für die E-Mail-Auslösung.
 
 ## 3. Tenant-ID und Antragsprozess
 

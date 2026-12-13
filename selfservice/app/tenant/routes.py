@@ -4,12 +4,18 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ..auth.decorators import admin_required
+from ..auth.email import send_tenant_invitation_email, send_tenant_query_email
 from ..extensions import db
-from ..models import Device, MqttAccount, Tenant
-from ..permissions import can_manage_devices, can_view_tenant
+from ..models import Device, MqttAccount, Tenant, TenantMembership
+from ..permissions import can_manage_devices, can_manage_tenant, can_view_tenant
 from . import bp
-from .forms import DeviceForm, TenantRequestForm
-from .service import ensure_membership, generate_tenant_id
+from .forms import DeviceForm, InviteMemberForm, TenantRequestForm
+from .service import (
+    ensure_membership,
+    generate_tenant_id,
+    invite_member,
+    request_membership,
+)
 
 
 def _user() -> Any:
@@ -28,6 +34,13 @@ def _own_tenant(tenant_id: int) -> Tenant:
 def _manage_tenant(tenant_id: int) -> Tenant:
     tenant = _own_tenant(tenant_id)
     if not can_manage_devices(_user(), tenant):
+        abort(403)
+    return tenant
+
+
+def _admin_tenant(tenant_id: int) -> Tenant:
+    tenant = _own_tenant(tenant_id)
+    if not can_manage_tenant(_user(), tenant):
         abort(403)
     return tenant
 
@@ -86,6 +99,83 @@ def request_tenant():
 def overview():
     tenant = _user().tenant
     return render_template("tenant/overview.html", tenant=tenant)
+
+
+@bp.route("/tenants")
+@login_required
+def tenant_list():
+    tenants = Tenant.query.filter_by(status="active").order_by(Tenant.name).all()
+    memberships = {membership.tenant_id: membership for membership in _user().memberships}
+    return render_template(
+        "tenant/list.html",
+        tenants=tenants,
+        memberships=memberships,
+    )
+
+
+@bp.route("/tenant/<int:tenant_id>/beitritt", methods=["POST"])
+@login_required
+def request_join(tenant_id: int):
+    tenant = db.session.get(Tenant, tenant_id)
+    if tenant is None:
+        abort(404)
+    outcome = request_membership(tenant, _user())
+    messages = {
+        "requested": ("Beitritt angefragt. Ein Tenant-Admin muss ihn freigeben.", "success"),
+        "already_pending": ("Deine Anfrage ist bereits offen.", "info"),
+        "already_member": ("Du bist bereits Mitglied dieses Tenants.", "info"),
+    }
+    message, category = messages[outcome]
+    flash(message, category)
+    return redirect(url_for("tenant.tenant_list"))
+
+
+@bp.route(
+    "/tenant/<int:tenant_id>/mitglieder/<int:membership_id>/status",
+    methods=["POST"],
+)
+@login_required
+def membership_status(tenant_id: int, membership_id: int):
+    tenant = _admin_tenant(tenant_id)
+    membership = db.session.get(TenantMembership, membership_id)
+    if membership is None or membership.tenant_id != tenant.id:
+        abort(404)
+    new_status = request.form.get("status", "")
+    if new_status not in ("pending", "approved", "rejected"):
+        abort(400)
+    membership.status = new_status
+    db.session.commit()
+    flash(f"Status von {membership.user.email} auf {new_status} gesetzt.", "success")
+    return redirect(url_for("tenant.members", tenant_id=tenant.id))
+
+
+@bp.route("/tenant/<int:tenant_id>/mitglieder", methods=["GET", "POST"])
+@login_required
+def members(tenant_id: int):
+    tenant = _admin_tenant(tenant_id)
+    form = InviteMemberForm()
+    if form.validate_on_submit():
+        membership, outcome = invite_member(
+            tenant,
+            form.email.data or "",
+            form.role.data or "",
+        )
+        if outcome == "no_account":
+            flash("Zu dieser E-Mail-Adresse existiert kein Konto.", "danger")
+        elif outcome == "already_member":
+            flash("Diese Person ist bereits Mitglied des Tenants.", "info")
+        elif membership is not None:
+            invited_user = membership.user
+            send_tenant_invitation_email(
+                invited_user,
+                tenant.name,
+                tenant.tenant_id,
+                membership.role,
+                _user().display_name,
+            )
+            flash(f'Einladung an "{invited_user.email}" gesendet.', "success")
+            return redirect(url_for("tenant.members", tenant_id=tenant.id))
+    return render_template("tenant/members.html", tenant=tenant, form=form)
 
 
 @bp.route("/tenant/<int:tenant_id>/geraete/neu", methods=["GET", "POST"])
@@ -195,6 +285,30 @@ def device_delete(device_id: int):
 def admin_tenants():
     tenants = Tenant.query.order_by(Tenant.created_at.desc()).all()
     return render_template("admin/tenants.html", tenants=tenants)
+
+
+@bp.route("/admin/tenants/<int:tenant_id>/rueckfrage", methods=["POST"])
+@login_required
+@admin_required
+def admin_query(tenant_id: int):
+    tenant = db.session.get(Tenant, tenant_id)
+    if tenant is None:
+        abort(404)
+    message = (request.form.get("message") or "").strip()
+    if not message:
+        flash("Bitte eine Nachricht eingeben.", "warning")
+        return redirect(url_for("tenant.admin_tenants"))
+    admin_membership = next(
+        (membership for membership in tenant.memberships if membership.role == "tenant-admin"),
+        None,
+    )
+    recipient = tenant.contact_email or (admin_membership.user.email if admin_membership else None)
+    if not recipient:
+        flash("Es ist keine Kontaktadresse für diesen Tenant hinterlegt.", "warning")
+        return redirect(url_for("tenant.admin_tenants"))
+    send_tenant_query_email(recipient, tenant.name, tenant.tenant_id, message)
+    flash(f'Rückfrage an "{recipient}" gesendet.', "success")
+    return redirect(url_for("tenant.admin_tenants"))
 
 
 @bp.route("/admin/tenants/<int:tenant_id>/freigeben", methods=["POST"])

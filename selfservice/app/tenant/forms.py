@@ -30,6 +30,23 @@ class TenantRequestForm(FlaskForm):
     submit = SubmitField("Tenant beantragen")
 
 
+class InviteMemberForm(FlaskForm):
+    email = StringField(
+        "E-Mail-Adresse",
+        validators=[DataRequired("E-Mail-Adresse ist erforderlich."), Email(), Length(max=255)],
+    )
+    role = SelectField(
+        "Rolle",
+        choices=[
+            ("member", "Member"),
+            ("tenant-admin", "Tenant-Admin"),
+            ("viewer", "Viewer"),
+        ],
+        validators=[DataRequired()],
+    )
+    submit = SubmitField("Einladen")
+
+
 class DeviceForm(FlaskForm):
     device_id = StringField(
         "Geräte-ID",

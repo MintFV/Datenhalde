@@ -28,6 +28,12 @@
             </p>
             {% if tenant.city %}<p class="mb-1"><strong>Ort:</strong> {{ tenant.city }}{% if tenant.bundesland %} ({{ tenant.bundesland|upper }}){% endif %}</p>{% endif %}
             {% if tenant.contact_email %}<p class="mb-0"><strong>Kontakt:</strong> {{ tenant.contact_email }}</p>{% endif %}
+            <a href="{{ url_for('tenant.members', tenant_id=tenant.id) }}" class="btn btn-outline-secondary btn-sm mt-3">
+                <i class="bi bi-people"></i> Mitglieder
+            </a>
+            <a href="{{ url_for('tenant.tenant_list') }}" class="btn btn-outline-secondary btn-sm mt-3">
+                <i class="bi bi-buildings"></i> Tenants
+            </a>
         </div>
     </div>
     <div class="col-lg-6">

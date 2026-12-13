@@ -98,6 +98,48 @@ def send_verification_email(user: EmailUser) -> None:
     _send_email(user.email, "MintFV – E-Mail-Adresse bestätigen", html)
 
 
+def send_tenant_query_email(
+    to_email: str,
+    tenant_name: str,
+    tenant_id: str,
+    message: str,
+) -> None:
+    body = escape(message).replace("\n", "<br>")
+    html = f"""
+    <h2>Rückfrage zu Deinem Tenant-Antrag</h2>
+    <p>Zu Deinem Antrag für <strong>{escape(tenant_name)}</strong>
+       (<code>{escape(tenant_id)}</code>) gibt es eine Rückfrage:</p>
+    <p>{body}</p>
+    <p>Du kannst im MintFV Selfservice antworten bzw. den Antrag anpassen.</p>
+    <br>
+    <p>MintFV Selfservice</p>
+    """
+    _send_email(to_email, "MintFV – Rückfrage zu Deinem Tenant-Antrag", html)
+
+
+def send_tenant_invitation_email(
+    user: EmailUser,
+    tenant_name: str,
+    tenant_id: str,
+    role: str,
+    inviter_name: str,
+) -> None:
+    domain = _cfg_str("DOMAIN")
+    login_url = f"https://{domain}{url_for('auth.login')}"
+
+    html = f'''
+    <h2>Einladung in einen Tenant</h2>
+    <p>Hallo {escape(user.display_name)},</p>
+    <p>{escape(inviter_name)} hat dich als <strong>{escape(role)}</strong>
+       in den Tenant <strong>{escape(tenant_name)}</strong>
+       (<code>{escape(tenant_id)}</code>) eingeladen.</p>
+    <p><a href="{login_url}">{login_url}</a></p>
+    <br>
+    <p>MintFV Selfservice</p>
+    '''
+    _send_email(user.email, "MintFV – Einladung in einen Tenant", html)
+
+
 def send_reset_email(user: EmailUser) -> None:
     token = generate_reset_token(user.email)
     domain = _cfg_str("DOMAIN")

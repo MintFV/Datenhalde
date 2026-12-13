@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Tenants – MintFV Selfservice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-buildings"></i> Tenants</h1>
+</div>
+
+<p class="text-muted">
+    Hier siehst Du alle aktiven Tenants. Für Inhalte benötigst Du eine freigegebene Mitgliedschaft.
+</p>
+
+<div class="card p-4">
+    {% if tenants %}
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr><th>Tenant</th><th>Ort</th><th>Dein Status</th></tr>
+            </thead>
+            <tbody>
+                {% for tenant in tenants %}
+                {% set membership = memberships.get(tenant.id) %}
+                <tr>
+                    <td>
+                        {{ tenant.name }}<br>
+                        <code>{{ tenant.tenant_id }}</code>
+                    </td>
+                    <td>{{ tenant.city or '—' }}</td>
+                    <td>
+                        {% if membership and membership.status == 'approved' %}
+                            <span class="badge bg-success">Mitglied ({{ membership.role }})</span>
+                        {% elif membership and membership.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">Anfrage offen</span>
+                        {% else %}
+                            {% if membership and membership.status == 'rejected' %}
+                            <span class="badge bg-secondary">Abgelehnt</span>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('tenant.request_join', tenant_id=tenant.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Beitritt anfragen</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">Keine aktiven Tenants vorhanden.</p>
+    {% endif %}
+</div>
+{% endblock %}
