@@ -389,7 +389,7 @@ def test_tenant_query_requires_message(test_app, client, make_user, login, monke
     assert sent == []
 
 
-def test_dashboard_shows_tenant_aware_full_topic(test_app, client, make_user, login):
+def test_dashboard_shows_stats_without_connection_details(test_app, client, make_user, login):
     with test_app.app_context():
         tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
         db.session.add(tenant)
@@ -401,8 +401,66 @@ def test_dashboard_shows_tenant_aware_full_topic(test_app, client, make_user, lo
 
     assert response.status_code == 200
     html = response.data.decode()
-    assert "umweltbox/de-hh-gs-test/%topic%/%prefix%/" in html
+    assert "Verbindungsdaten" not in html
+    assert "umweltbox/de-hh-gs-test/%topic%/%prefix%/" not in html
     assert "/selfservice/tenant/uebersicht" in html
+
+
+def test_device_edit_shows_connection_details(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+        account = MqttAccount(
+            tenant_id=tenant_id,
+            username="de-hh-gs-test.uwbox01",
+            username_normalized="de-hh-gs-test.uwbox01",
+            role="sensor",
+        )
+        db.session.add(account)
+        db.session.flush()
+        device = Device(
+            tenant_id=tenant_id,
+            device_id="uwbox01",
+            device_type="tasmota",
+            mqtt_account_id=account.id,
+        )
+        db.session.add(device)
+        db.session.commit()
+        device_pk = device.id
+        account_id = account.id
+
+    login(make_user("device-edit@example.test", tenant_id=tenant_id))
+    response = client.get(f"/selfservice/tenant/geraete/{device_pk}/bearbeiten")
+
+    assert response.status_code == 200
+    html = response.data.decode()
+    assert "Verbindungsdaten" in html
+    assert "umweltbox/de-hh-gs-test/%topic%/%prefix%/" in html
+    assert "de-hh-gs-test.uwbox01" in html
+    assert "••••••••" in html
+    assert f"/selfservice/mqtt/{account_id}/passwort" in html
+
+
+def test_device_edit_without_account_hints_to_link(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+        device = Device(tenant_id=tenant_id, device_id="uwbox02", device_type="tasmota")
+        db.session.add(device)
+        db.session.commit()
+        device_pk = device.id
+
+    login(make_user("device-edit-2@example.test", tenant_id=tenant_id))
+    response = client.get(f"/selfservice/tenant/geraete/{device_pk}/bearbeiten")
+
+    assert response.status_code == 200
+    html = response.data.decode()
+    assert "Verbindungsdaten" in html
+    assert "Zuerst einen MQTT-Account mit diesem Gerät verknüpfen." in html
 
 
 def test_members_page_shows_tenant_admin_responsibility(test_app, client, make_user, login):
