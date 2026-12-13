@@ -92,7 +92,7 @@ def _tasmota_backlog(
         return None
     return build_tasmota_backlog(
         domain=str(current_app.config["DOMAIN"]),
-        topic=topic_for(tenant.tenant_id, role, username, device.device_id),
+        topic=topic_for(tenant.tenant_id, role, device.device_id),
         username=username,
         password=password,
         client=device.device_id,
@@ -111,7 +111,6 @@ def overview():
         account.id: topic_for(
             tenant.tenant_id,
             account.role,
-            account.username,
             account.device.device_id if account.device else None,
         )
         for account in accounts
@@ -138,7 +137,6 @@ def create():
     ]
 
     if form.validate_on_submit():
-        username = _form_str(form.username.data).strip()
         role = _form_str(form.role.data)
         password = _form_str(form.password.data)
         device_id = _form_str(form.device_id.data) or None
@@ -163,8 +161,19 @@ def create():
                 )
                 return render_template("mqtt/create.html", form=form, tenant=tenant)
 
-        # Prüfen ob Username bereits existiert
-        if MqttAccount.query.filter_by(username=username).first():
+        try:
+            username = mqtt_service.mqtt_username(
+                tenant.tenant_id,
+                role,
+                device_id,
+            )
+        except ValueError as error:
+            flash(str(error), "danger")
+            return render_template("mqtt/create.html", form=form, tenant=tenant)
+
+        if MqttAccount.query.filter_by(
+            username_normalized=mqtt_service.normalize_identifier(username)
+        ).first():
             flash(f'MQTT-Account "{username}" existiert bereits.', "danger")
             return render_template("mqtt/create.html", form=form, tenant=tenant)
 
@@ -177,8 +186,7 @@ def create():
             return render_template("mqtt/create.html", form=form, tenant=tenant)
 
         try:
-            mqtt_service.provision_mqtt_account(
-                username=username,
+            username = mqtt_service.provision_mqtt_account(
                 password=password,
                 tenant_id=tenant.tenant_id,
                 role=role,
@@ -209,7 +217,7 @@ def create():
                 username=username,
                 password=password,
                 tenant=tenant,
-                topic=topic_for(tenant.tenant_id, role, username, device_id),
+                topic=topic_for(tenant.tenant_id, role, device_id),
                 backlog=_tasmota_backlog(tenant, username, role, password, device),
             )
         except (OSError, ValueError, RuntimeError):
@@ -262,7 +270,6 @@ def change_password(account_id: int):
                 topic=topic_for(
                     tenant.tenant_id,
                     account.role,
-                    account.username,
                     account.device.device_id if account.device else None,
                 ),
                 backlog=_tasmota_backlog(

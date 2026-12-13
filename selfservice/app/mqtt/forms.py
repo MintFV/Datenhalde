@@ -1,24 +1,9 @@
 from flask_wtf import FlaskForm
-from wtforms import PasswordField, SelectField, StringField, SubmitField
-from wtforms.validators import DataRequired, Length, Regexp
+from wtforms import PasswordField, SelectField, SubmitField
+from wtforms.validators import DataRequired, Length
 
 
 class CreateMqttAccountForm(FlaskForm):
-    username = StringField(
-        "Benutzername",
-        validators=[
-            DataRequired("Benutzername ist erforderlich."),
-            Length(
-                min=3,
-                max=80,
-                message=("Benutzername muss zwischen 3 und 80 Zeichen lang sein."),
-            ),
-            Regexp(
-                r"^[a-zA-Z0-9._-]+$",
-                message=("Nur Buchstaben, Zahlen, Punkt, Unterstrich und Bindestrich erlaubt."),
-            ),
-        ],
-    )
     role = SelectField(
         "Rolle",
         choices=[

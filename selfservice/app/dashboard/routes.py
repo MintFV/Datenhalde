@@ -22,7 +22,6 @@ def overview():
         topic = topic_for(
             tenant.tenant_id,
             account.role,
-            username,
             account.device.device_id if account.device else None,
         )
     else:

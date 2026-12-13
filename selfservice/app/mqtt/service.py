@@ -150,9 +150,14 @@ def delete_mqtt_user(username: str) -> bool:
 
 
 def mqtt_user_exists(username: str) -> bool:
-    """Prüft ob ein MQTT-Benutzer existiert."""
+    """Prüft ob ein MQTT-Benutzer existiert (case-insensitive)."""
     content = _read_file_locked(_get_passwd_path())
-    return any(line.startswith(f"{username}:") for line in content.splitlines())
+    target = normalize_identifier(username)
+    for line in content.splitlines():
+        name, separator, _ = line.partition(":")
+        if separator and normalize_identifier(name) == target:
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -164,17 +169,32 @@ def normalize_identifier(value: str) -> str:
     return value.strip().lower()
 
 
+def mqtt_username(
+    tenant_id: str,
+    role: str,
+    device_id: str | None = None,
+) -> str:
+    if role == "sensor":
+        if not device_id:
+            raise ValueError("Für die Sensor-Rolle ist ein Gerät erforderlich.")
+        return f"{tenant_id}.{device_id}"
+    if role in ("admin", "nodered"):
+        return f"{tenant_id}.{role}"
+    raise ValueError(f"Unbekannte MQTT-Rolle: {role}")
+
+
 def topic_for(
     tenant_id: str,
     role: str,
-    username: str,
     device_id: str | None = None,
 ) -> str:
     if role in ("admin", "nodered"):
         return f"umweltbox/{tenant_id}"
-    if role == "sensor" and device_id:
+    if role == "sensor":
+        if not device_id:
+            raise ValueError("Für die Sensor-Rolle ist ein Gerät erforderlich.")
         return f"umweltbox/{tenant_id}/{device_id}"
-    return f"umweltbox/{tenant_id}/{username}"
+    raise ValueError(f"Unbekannte MQTT-Rolle: {role}")
 
 
 def _acl_topic_lines(
@@ -260,19 +280,19 @@ def remove_acl_rules(username: str):
 
 
 def provision_mqtt_account(
-    username: str,
     password: str,
     tenant_id: str,
     role: str = "admin",
     device_id: str | None = None,
-) -> bool:
+) -> str:
     """Erstellt MQTT-User + ACL-Regeln + signalisiert Reload."""
+    username = mqtt_username(tenant_id, role, device_id)
     _acl_topic_lines(tenant_id, role, device_id)
     create_mqtt_user(username, password)
     remove_acl_rules(username)
     add_acl_rules(username, tenant_id, role, device_id)
     _signal_reload()
-    return True
+    return username
 
 
 def deprovision_mqtt_account(username: str) -> bool:

@@ -79,7 +79,6 @@ def test_create_tasmota_account_provides_backlog(test_app, client, make_user, lo
         login,
         make_user("backlog-owner@example.test", tenant_id=tenant_id),
         {
-            "username": "test-sensor-tasmota",
             "role": "sensor",
             "device_id": "esp01",
             "password": "sicheres-passwort",
@@ -89,7 +88,7 @@ def test_create_tasmota_account_provides_backlog(test_app, client, make_user, lo
     assert response.status_code == 200
     assert backlog == (
         "Backlog0 MqttHost example.test; MqttPort 8883; "
-        "MqttUser test-sensor-tasmota; MqttPassword sicheres-passwort; "
+        "MqttUser de-hh-gs-test.esp01; MqttPassword sicheres-passwort; "
         "MqttClient esp01; Topic umweltbox/de-hh-gs-test/esp01; "
         "FullTopic umweltbox/%topic%/%prefix%/; SetOption3 1; TelePeriod 300"
     )

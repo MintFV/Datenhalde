@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=$(cd "$(dirname "$0")/.." && pwd)
+ROOT="${MINTFV_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$ROOT"
 
 RESULT_TARGET="${SMOKETEST_RESULT_TARGET:-prod}"
@@ -76,21 +76,33 @@ extract_rules() {
     ' "$TMP/acl"
 }
 
-    # shellcheck disable=SC2016
+CANARY_USER="${CANARY_USER:-de-hh-mintfv-uwbox23}"
+CANARY_TOPIC="${CANARY_TOPIC:-umweltbox/de-hh-mintfv-uwbox23}"
+CANARY_TENANT="${CANARY_TENANT:-de-hh-mintfv-uwbox23}"
+CANARY_DEVICE="${CANARY_DEVICE:-}"
+if [ "$CANARY_USER" = "de-hh-mintfv-uwbox23" ] && grep -qx 'user de-hh-mintfv.uwbox23' "$TMP/acl"; then
+	CANARY_USER="de-hh-mintfv.uwbox23"
+	CANARY_TOPIC="umweltbox/de-hh-mintfv/uwbox23"
+	CANARY_TENANT="de-hh-mintfv"
+	CANARY_DEVICE="uwbox23"
+fi
+echo "Canary: $CANARY_USER ($CANARY_TENANT${CANARY_DEVICE:+/$CANARY_DEVICE})"
+
+# shellcheck disable=SC2016
 EXPECTED_SMOKE=$(printf '%s\n' \
 	'topic write smoketest/mintfv-smoketest/#' \
 	'topic read smoketest/mintfv-smoketest/#' \
-	'topic read umweltbox/de-hh-mintfv-uwbox23/#' \
+	"topic read $CANARY_TOPIC/#" \
 	'topic read $SYS/broker/version')
 
-    # shellcheck disable=SC2016
+# shellcheck disable=SC2016
 EXPECTED_REF=$(printf '%s\n' \
-	'topic write umweltbox/de-hh-mintfv-uwbox23/#' \
-	'topic read umweltbox/de-hh-mintfv-uwbox23/cmnd/#' \
+	"topic write $CANARY_TOPIC/#" \
+	"topic read $CANARY_TOPIC/cmnd/#" \
 	'topic read $SYS/broker/version')
 
 [ "$(extract_rules mintfv-smoketest)" = "$EXPECTED_SMOKE" ] || fail acl "Testidentität hat nicht die erwarteten vier Regeln"
-[ "$(extract_rules de-hh-mintfv-uwbox23)" = "$EXPECTED_REF" ] || fail acl "Referenzgerät uwbox23 ist verändert"
+[ "$(extract_rules "$CANARY_USER")" = "$EXPECTED_REF" ] || fail acl "Referenzgerät uwbox23 ist verändert"
 publish_result acl 1
 echo "PASS: statische ACL-Prüfung"
 
@@ -109,9 +121,13 @@ publish_result mqtt 1
 echo "PASS: MQTT-Round-Trip"
 
 COUNT=$(
-	docker compose exec -T influxdb sh -s <<'INNER'
+	docker compose exec -T -e CANARY_TENANT="$CANARY_TENANT" -e CANARY_DEVICE="$CANARY_DEVICE" influxdb sh -s <<'INNER'
 T=$(sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /var/lib/influxdb3/tokens/admin.token | head -1)
-influxdb3 query -d mintfv --token "$T" --format csv "SELECT count(*) AS n FROM sensors WHERE time > now() - interval '30 minutes' AND tenant_id = 'de-hh-mintfv-uwbox23'" | tail -n +2 | head -n 1 | cut -d, -f1
+FILTER="tenant_id = '$CANARY_TENANT'"
+if [ -n "$CANARY_DEVICE" ]; then
+	FILTER="$FILTER AND device_id = '$CANARY_DEVICE'"
+fi
+influxdb3 query -d mintfv --token "$T" --format csv "SELECT count(*) AS n FROM sensors WHERE time > now() - interval '30 minutes' AND $FILTER" | tail -n +2 | head -n 1 | cut -d, -f1
 INNER
 )
 case "$COUNT" in

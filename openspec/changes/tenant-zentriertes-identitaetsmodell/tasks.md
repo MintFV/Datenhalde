@@ -28,10 +28,10 @@
 
 ## 4. MQTT-Identitäten und ACL
 
-- [ ] 4.1 `mqtt_username()` als einzige Username-Quelle einführen (`{tenant}.{device}` bzw. `{tenant}.{role}`) und freie Eingaben entfernen; Unit-Tests für Geräte- und Rollen-Accounts.
-- [ ] 4.2 Case-insensitive Eindeutigkeit gegen DB und `mosquitto.passwd` prüfen; Test: `Peddy` wird bei vorhandenem `peddy` abgelehnt, CamelCase bleibt sichtbar.
-- [ ] 4.3 ACL-Ableitung härten: kein Username-Fallback, Sensor ohne Gerät wird abgelehnt; Unit-Tests für alle Rollen.
-- [ ] 4.4 Tasmota-Backlog und QR auf die neue Identität und das neue Topic-Schema umstellen; bestehender Test in `device-config-download` bleibt grün.
+- [x] 4.1 `mqtt_username()` als einzige Username-Quelle einführen (`{tenant}.{device}` bzw. `{tenant}.{role}`) und freie Eingaben entfernen; Unit-Tests für Geräte- und Rollen-Accounts.
+- [x] 4.2 Case-insensitive Eindeutigkeit gegen DB und `mosquitto.passwd` prüfen; Test: `Peddy` wird bei vorhandenem `peddy` abgelehnt, CamelCase bleibt sichtbar.
+- [x] 4.3 ACL-Ableitung härten: kein Username-Fallback, Sensor ohne Gerät wird abgelehnt; Unit-Tests für alle Rollen.
+- [x] 4.4 Tasmota-Backlog und QR auf die neue Identität und das neue Topic-Schema umstellen; bestehender Test in `device-config-download` bleibt grün.
 - [ ] 4.5 ACL-Smoketest auf das neue Namensschema erweitern und auf dem Testsystem `SMOKE_OK` nachweisen.
 
 ## 5. Open Data und Wegwerf-Domains
