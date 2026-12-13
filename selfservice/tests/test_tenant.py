@@ -400,7 +400,9 @@ def test_dashboard_shows_tenant_aware_full_topic(test_app, client, make_user, lo
     response = client.get("/selfservice/dashboard")
 
     assert response.status_code == 200
-    assert "umweltbox/de-hh-gs-test/%topic%/%prefix%/" in response.data.decode()
+    html = response.data.decode()
+    assert "umweltbox/de-hh-gs-test/%topic%/%prefix%/" in html
+    assert "/selfservice/tenant/uebersicht" in html
 
 
 def test_members_page_shows_tenant_admin_responsibility(test_app, client, make_user, login):

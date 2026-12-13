@@ -50,6 +50,7 @@
             {% set device_count = user.tenant.devices | length %}
             <div class="stat-number">{{ device_count }}</div>
             <div class="stat-label">Geräte</div>
+            <a href="{{ url_for('tenant.overview') }}" class="btn btn-outline-primary btn-sm mt-auto">Verwalten</a>
         </div>
     </div>
     {% endif %}
