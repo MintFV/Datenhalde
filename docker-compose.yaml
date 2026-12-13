@@ -651,6 +651,7 @@ services:
       - GRAFANA_TOKEN=${GRAFANA_TOKEN:-}
       - GRAFANA_ADMIN_USER=${GRAFANA_ADMIN_USER:-admingrafana}
       - GRAFANA_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-}
+      - PLATFORM_ADMIN_EMAIL=${PLATFORM_ADMIN_EMAIL:-}
 
     volumes:
       - ./selfservice/data:/app/data:rw
