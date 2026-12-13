@@ -43,6 +43,25 @@ Ein User SHALL über eine Mitgliedschaft zu null oder mehr Tenants gehören. Pro
 - **WHEN** ein User ohne Mitgliedschaft einen fremden Tenant aufruft
 - **THEN** wird der Zugriff verweigert
 
+### Requirement: Geräteanlage erzeugt den Sensor-Zugang automatisch
+
+Beim Anlegen eines Geräts SHALL das System automatisch einen MQTT-Account der Rolle `sensor` mit dem abgeleiteten Username `{tenant_id}.{device_id}` anlegen, mit dem Gerät verknüpfen und die Zugangsdaten sowie die Gerätekonfiguration einmalig anzeigen. Weitere Accounts (`admin`, `nodered`) SHALL weiterhin manuell verwaltbar bleiben.
+
+#### Scenario: Gerät anlegen
+
+- **WHEN** ein Tenant-Admin ein Gerät `uwbox01` im Tenant `de-hh-privat-peddy` anlegt
+- **THEN** existiert danach ein Sensor-Account `de-hh-privat-peddy.uwbox01`, ist mit dem Gerät verknüpft und seine ACL ist auf `umweltbox/de-hh-privat-peddy/uwbox01/#` begrenzt
+
+#### Scenario: Zugangsdaten einmalig
+
+- **WHEN** das Gerät angelegt wurde
+- **THEN** werden Passwort und Tasmota-Config genau einmal angezeigt und nicht gespeichert
+
+#### Scenario: Fehler beim Anlegen
+
+- **WHEN** der MQTT-Zugang nicht provisioniert werden kann
+- **THEN** wird auch das Gerät nicht angelegt und ein Fehler angezeigt
+
 ### Requirement: Die Rollen haben getrennte Rechte
 
 `tenant-admin` SHALL den Tenant vollständig verwalten, Mitglieder einladen und Rollen ändern. `member` SHALL Geräte und MQTT-Accounts verwalten dürfen, soweit der Tenant es erlaubt. `viewer` SHALL nur lesen und einen Beitritt anfragen dürfen.
