@@ -483,6 +483,27 @@ Siehe: [Grafana Notification Templates](https://grafana.com/docs/grafana/latest/
 4. Add
 ```
 
+### Service-Account-Token für den Selfservice
+
+Der Selfservice legt pro Tenant einen Ordner, einen Grafana-Benutzer und Dashboards an.
+Dafür braucht er `GRAFANA_TOKEN` in `.env` (Service Account mit Rolle `Admin`).
+
+Automatisch erzeugen und ausgeben:
+
+```bash
+./mintfv.sh grafana-token
+```
+
+Manuell:
+```
+1. Administration → Users and access → Service accounts
+2. Add service account: Name "selfservice", Role "Admin"
+3. Add service account token → Token kopieren
+4. Token in .env als GRAFANA_TOKEN eintragen
+```
+
+Der Token wird nur einmal angezeigt. Alte Tokens können an derselben Stelle widerrufen werden.
+
 ### Benutzer hinzufügen
 ```
 1. Configuration → Users → Invite

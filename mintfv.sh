@@ -590,6 +590,70 @@ SMTP_END
     log_info "  4. Relay domains (*.net, *.com, *.org, *.de)"
 }
 
+create_grafana_token() {
+    local admin_user="${GRAFANA_ADMIN_USER:-admingrafana}"
+    local sa_id token
+
+    if [ -z "${GRAFANA_ADMIN_PASSWORD:-}" ]; then
+        log_error "GRAFANA_ADMIN_PASSWORD fehlt in $CONFIG_FILE"
+        exit 1
+    fi
+
+    if [ -n "${GRAFANA_TOKEN:-}" ]; then
+        log_warn "GRAFANA_TOKEN ist bereits gesetzt – der neue Token ersetzt ihn nach dem Eintragen."
+    fi
+
+    sa_id=$(docker compose exec -T \
+        -e GU="$admin_user" -e GP="$GRAFANA_ADMIN_PASSWORD" \
+        grafana sh -s <<'INNER'
+curl -s -u "$GU:$GP" "http://localhost:3000/api/serviceaccounts/search?query=selfservice" \
+  | grep -o '"id":[0-9]*' | head -n1 | cut -d: -f2
+INNER
+)
+
+    if [ -z "$sa_id" ]; then
+        log_info "Lege Service-Account 'selfservice' an ..."
+        sa_id=$(docker compose exec -T \
+            -e GU="$admin_user" -e GP="$GRAFANA_ADMIN_PASSWORD" \
+            grafana sh -s <<'INNER'
+curl -s -u "$GU:$GP" -X POST -H "Content-Type: application/json" \
+  -d '{"name":"selfservice","role":"Admin"}' \
+  http://localhost:3000/api/serviceaccounts \
+  | grep -o '"id":[0-9]*' | head -n1 | cut -d: -f2
+INNER
+)
+    fi
+
+    if [ -z "$sa_id" ]; then
+        log_error "Service-Account konnte nicht ermittelt werden."
+        exit 1
+    fi
+
+    token=$(docker compose exec -T \
+        -e GU="$admin_user" -e GP="$GRAFANA_ADMIN_PASSWORD" \
+        -e SA_ID="$sa_id" -e TOKEN_NAME="mintfv-$(date +%Y%m%d-%H%M%S)" \
+        grafana sh -s <<'INNER'
+curl -s -u "$GU:$GP" -X POST -H "Content-Type: application/json" \
+  -d "{\"name\":\"$TOKEN_NAME\"}" \
+  "http://localhost:3000/api/serviceaccounts/$SA_ID/tokens" \
+  | grep -o '"key":"[^"]*"' | cut -d'"' -f4
+INNER
+)
+
+    if [ -z "$token" ]; then
+        log_error "Token konnte nicht erzeugt werden."
+        exit 1
+    fi
+
+    echo ""
+    log_info "Grafana-Service-Account-Token (wird nur einmal angezeigt):"
+    echo "$token"
+    echo ""
+    log_warn "Trage ihn in $CONFIG_FILE ein: GRAFANA_TOKEN=<token>"
+    log_info "Danach: docker compose up -d --force-recreate selfservice"
+    log_info "Alte Tokens können in Grafana unter Administration -> Users and access -> Service accounts widerrufen werden."
+}
+
 show_usage() {
     cat << EOF
 MintFV Management Script
@@ -606,6 +670,7 @@ Commands:
     logs [service]      Show logs (optional: specific service)
     version             Show service versions from docker-compose.yaml
     test-email [addr]   Send test email via SMTP relay (optional: recipient address)
+    grafana-token       Create a Grafana service-account token for the selfservice
 
     request-cert        Request real SSL certificate from Let's Encrypt
     force-renewal       Force renewal of existing SSL certificate
@@ -621,6 +686,7 @@ Examples:
     $0 logs nginx       # Show nginx logs
     $0 test-email       # Send test email (interactive)
     $0 test-email user@example.com  # Send test email to specific address
+    $0 grafana-token    # Create GRAFANA_TOKEN for the selfservice
 
 Configuration:
     Edit .env to change domain, email, and other settings
@@ -688,6 +754,12 @@ main() {
             check_requirements
             load_config
             test_email "${2:-}"
+            ;;
+
+        grafana-token)
+            check_requirements
+            load_config
+            create_grafana_token
             ;;
 
         request-cert)
