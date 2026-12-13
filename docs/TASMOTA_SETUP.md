@@ -27,7 +27,7 @@ Backlog Topic uwbox01; FriendlyName uwbox01; DeviceName uwbox01; Hostname uwbox0
 ```
 
 **Parameter-Erklärung:**
-- `Topic`, `FriendlyName`, `DeviceName`, `Hostname`: Gerätename (z.B. `uwbox01`, später zu `de-hh-mintfv-uwbox01` erweitern)
+- `Topic`, `FriendlyName`, `DeviceName`, `Hostname`: Gerätename (z.B. `uwbox01`); der MQTT-Benutzer wird daraus als `{tenant_id}.{device_id}` gebildet (z.B. `de-hh-mintfv.uwbox01`)
 - `SSID1`, `Password1`: WiFi-Zugangsdaten
 - `AP`: Access Point Name (Fallback-WLAN)
 - `WifiConfig 4`: WiFi-Konfigurationsmodus (4 = versuche SSID1, dann AP)

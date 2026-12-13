@@ -388,14 +388,14 @@ Produktiv wird die Datenbank `mintfv` und das Measurement `sensors` verwendet (s
 SELECT time, tenant_id, device_id, category, sensor_type, value
 FROM sensors
 WHERE time > now() - interval '1 hour'
-  AND tenant_id = 'de-hh-mintfv-uwbox23'
+  AND tenant_id = 'de-hh-mintfv'
 ORDER BY time DESC
 LIMIT 20;
 ```
 
 ```bash
 influxdb3 query -d mintfv --token "$INFLUXDB_TOKEN" --format csv \
-  "SELECT value FROM sensors WHERE time > now() - interval '10 minutes' AND tenant_id = 'de-hh-mintfv-uwbox23'"
+  "SELECT value FROM sensors WHERE time > now() - interval '10 minutes' AND tenant_id = 'de-hh-mintfv'"
 ```
 
 ---

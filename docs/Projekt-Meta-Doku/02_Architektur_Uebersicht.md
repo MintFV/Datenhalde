@@ -95,11 +95,11 @@ sequenceDiagram
 user master-admin
 topic readwrite #
 
-user {tenant-id}-admin
+user {tenant-id}.admin
 topic readwrite umweltbox/{tenant-id}/#
 
-user {tenant-id}-{device-id}
-topic write umweltbox/{tenant-id}/#
+user {tenant-id}.{device-id}
+topic write umweltbox/{tenant-id}/{device-id}/#
 topic read umweltbox/{tenant-id}/{device-id}/cmnd/#
 ```
 

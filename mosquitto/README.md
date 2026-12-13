@@ -16,9 +16,8 @@ Client → nginx:8883 (TLS) → mosquitto:1883 (plain)
 ```
 
 **Tenant-Namespaces:**
-- `tenant/tenant-a/#` - Firma Alpha GmbH
-- `tenant/tenant-b/#` - Stadt Beta
-- `tenant/tenant-c/#` - Umwelt Gamma e.V.
+- `umweltbox/{tenant}/#` – alle Geräte- und Rollen-Topics eines Tenants
+- MQTT-Benutzernamen: `{tenant}.{device}` für Geräte bzw. `{tenant}.{role}` für `admin` und `nodered`
 
 ### Konfiguration
 ```
@@ -38,7 +37,7 @@ mosquitto/
 **ACL-System:** Pattern-based Access Control
 - Admin: Vollzugriff auf alle Topics
 - Tenant: Namespace-isoliert (Read/Write nur eigener Namespace)
-- Sensoren: Write-Zugriff auf gesamten Tenant-Namespace + Command-Read
+- Sensoren: Write-Zugriff nur auf das eigene Geräte-Topic + Command-Read
 - Monitoring: Read-Only $SYS topics
 
 **Demo-Credentials:** Siehe [mosquitto/README.md](mosquitto/README.md#-multi-tenant-credentials-demo)
@@ -84,9 +83,9 @@ docker compose ps mosquitto
 docker compose logs -f mosquitto
 
 # Test-Publikation (Sensor kann auf beliebige Topics im Tenant schreiben)
-mosquitto_pub -h mintfv.peddy.net -p 1883 \
-  -u tenant-a-sensor01 -P sensor01 \
-  -t "tenant/tenant-a/raspi4/temperature" -m "22.5"
+mosquitto_pub -h mintfv.peddy.net -p 8883 \
+  -u de-hh-gs-altona.esp01 -P sensor01 \
+  -t "umweltbox/de-hh-gs-altona/esp01/tele/SENSOR" -m "22.5"
 
 # ACL-Tests
 ./tmp/test-acl.sh

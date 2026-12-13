@@ -25,7 +25,9 @@
             {% else %}
             <div class="alert alert-info mb-0">
                 <i class="bi bi-info-circle"></i>
-                Du hast noch keinen Tenant. Die Tenant-Verwaltung wird in einer zukünftigen Version verfügbar sein.
+                Du hast noch keinen Tenant. Du kannst einen
+                <a href="{{ url_for('tenant.request_tenant') }}" class="alert-link">institutionellen Tenant beantragen</a>
+                oder <a href="{{ url_for('tenant.request_private_tenant') }}" class="alert-link">einen privaten Tenant anlegen</a>.
             </div>
             {% endif %}
         </div>

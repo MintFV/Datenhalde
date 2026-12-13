@@ -13,7 +13,7 @@ Self-Service-Webportal für MintFV — Benutzer registrieren sich, verifizieren 
 
 ```
 Browser → nginx:443 /selfservice/ → selfservice:5000 (Flask/gunicorn)
-                                        ├─ SQLite (Benutzer, Tenants, MQTT-Accounts)
+                                        ├─ SQLite (Benutzer, Tenants, Mitgliedschaften, Geräte, MQTT-Accounts)
                                         ├─ mosquitto/config/ (passwd + ACL Dateien)
                                         └─ selfservice-reload Volume → mosquitto-reload Sidecar
                                                                           └─ SIGHUP → mosquitto
@@ -51,7 +51,7 @@ selfservice/
 └── app/
     ├── __init__.py             # Flask App Factory
     ├── config.py               # Konfiguration (Env-Variablen)
-    ├── models.py               # SQLAlchemy Models (User, Tenant, MqttAccount, Device)
+    ├── models.py               # SQLAlchemy Models (User, Tenant, TenantMembership, MqttAccount, Device)
     ├── extensions.py           # Flask-Erweiterungen (db, login_manager)
     ├── static/                 # Statische Dateien
     │   ├── css/style.css       # Custom CSS (MintFV-Theme, responsive)
@@ -119,7 +119,7 @@ Den generierten Wert in `.env` als `SELFSERVICE_SECRET_KEY` setzen.
 
 ### MQTT-Account-Verwaltung
 - **Übersicht** (`/selfservice/mqtt/`) — Alle eigenen MQTT-Accounts des Tenants inkl. effektivem Topic
-- **Account erstellen** (`/selfservice/mqtt/erstellen`) — Username + Passwort, Rolle (`admin` / `sensor` / `nodered`) und optionales Gerät; Zugangsdaten werden **einmalig** angezeigt
+- **Account erstellen** (`/selfservice/mqtt/erstellen`) — Rolle (`admin` / `sensor` / `nodered`), bei Sensoren ein Gerät; der Username wird automatisch als `{tenant}.{device}` bzw. `{tenant}.{role}` gebildet. Zugangsdaten werden **einmalig** angezeigt
 - **Passwort ändern** (`/selfservice/mqtt/<id>/passwort`) — ebenfalls einmalige Anzeige der neuen Zugangsdaten
 - **Account löschen** (`/selfservice/mqtt/<id>/loeschen`)
 

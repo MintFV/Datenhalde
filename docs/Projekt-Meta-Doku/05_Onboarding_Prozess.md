@@ -142,7 +142,7 @@ Das Portal generiert **fertige Konfigurationsdateien** für verschiedene Geräte
 Backlog0 MqttHost mintfv.peddy.net;   MqttPort 8883;   MqttUser de-by-gym-max-planck.esp01;   MqttPassword Xy9#mK2$qL8@vN3!;   MqttClient esp01;   Topic esp01;   FullTopic umweltbox/de-by-gym-max-planck/%topic%/%prefix%/;   SetOption3 1;   TelePeriod 300
 ```
 
-**Verwendung**: Über Tasmota-Konsole einfügen. Der Selfservice erzeugt diese Zeile beim Anlegen oder Ändern des MQTT-Passworts als `tasmota_config.txt` und zeigt sie zusammen mit einem QR-Code nur einmalig an. `Topic` enthält `{tenant}/{device}`, `FullTopic` entspricht der Live-Konvention aus `docs/TASMOTA_SETUP.md`.
+**Verwendung**: Über Tasmota-Konsole einfügen. Der Selfservice erzeugt diese Zeile beim Anlegen oder Ändern des MQTT-Passworts als `tasmota_config.txt` und zeigt sie zusammen mit einem QR-Code nur einmalig an. `Topic` enthält `{device}`, `FullTopic` lautet `umweltbox/{tenant}/%topic%/%prefix%/` (siehe `docs/TASMOTA_SETUP.md`).
 
 #### Raspberry Pi (Python)
 
@@ -210,7 +210,7 @@ sensors:
    I2CDriver13 1
    
    # Topic und FullTopic stammen aus dem Config-Download
-   FullTopic umweltbox/%topic%/%prefix%/
+   FullTopic umweltbox/de-by-gym-max-planck/%topic%/%prefix%/
    ```
 
 5. **Testen**:

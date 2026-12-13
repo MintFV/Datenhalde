@@ -115,9 +115,9 @@ return msg;
 
 ### MQTT Broker konfigurieren
 ```
-Server: mosquitto:1883 (intern) oder mintfv.peddy.net:1883 (extern)
-Username: tenant-a-nodered
-Password: nodered-a
+Server: mosquitto:1883 (intern) oder mintfv.peddy.net:8883 (extern, TLS)
+Username: {tenant}.nodered (z. B. de-hh-mintfv.nodered)
+Password: <Passwort des MQTT-Accounts aus dem Selfservice>
 ```
 
 ### Test-Flow: MQTT → InfluxDB
@@ -125,7 +125,7 @@ Password: nodered-a
 [mqtt in] → [json] → [function] → [influxdb out]
 
 // MQTT In Config:
-Topic: tenant/tenant-a/sensor01/+
+Topic: umweltbox/de-hh-mintfv/#
 QoS: 1
 
 // Function Node:

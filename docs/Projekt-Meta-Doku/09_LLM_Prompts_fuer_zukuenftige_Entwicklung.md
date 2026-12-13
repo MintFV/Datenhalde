@@ -60,7 +60,7 @@ Bitte liefere:
 
 **Erwartetes Output**:
 ```
-Backlog MqttHost mqtt.umweltbox.de; MqttPort 8883; MqttUser de-hh-gs-altona-esp01; MqttPassword SECRET; MqttClient esp-klassenraum-3b; Topic umweltbox/de-hh-gs-altona/esp-klassenraum-3b
+Backlog MqttHost mqtt.umweltbox.de; MqttPort 8883; MqttUser de-hh-gs-altona.esp-klassenraum-3b; MqttPassword SECRET; MqttClient esp-klassenraum-3b; Topic esp-klassenraum-3b; FullTopic umweltbox/de-hh-gs-altona/%topic%/%prefix%/
 
 Rule1 ON Tele-BMP280#Pressure DO Publish umweltbox/de-hh-gs-altona/esp-klassenraum-3b/environment/pressure {"value": %value%, "unit": "hPa", "timestamp": "%timestamp%"} ENDON
 ```

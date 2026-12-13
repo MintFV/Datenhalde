@@ -222,8 +222,8 @@ openssl s_client -connect mintfv.peddy.net:8883 -servername mintfv.peddy.net </d
 
 # MQTT Publish über TLS
 mosquitto_pub -h mintfv.peddy.net -p 8883 --capath /etc/ssl/certs \
-  -u tenant-a-sensor01 -P sensor01 \
-  -t "tenant/tenant-a/sensor01/test" -m "test"
+  -u de-hh-gs-altona.esp01 -P sensor01 \
+  -t "umweltbox/de-hh-gs-altona/esp01/tele/SENSOR" -m "test"
 ```
 
 ### MQTT Stream Logs
