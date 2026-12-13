@@ -108,7 +108,6 @@ def _http(
         headers={
             "Authorization": f"Bearer {config.token}",
             "Content-Type": content_type,
-            "Accept": "application/json, text/csv",
         },
     )
     try:
