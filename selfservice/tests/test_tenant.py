@@ -389,6 +389,20 @@ def test_tenant_query_requires_message(test_app, client, make_user, login, monke
     assert sent == []
 
 
+def test_dashboard_shows_tenant_aware_full_topic(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    login(make_user("dashboard@example.test", tenant_id=tenant_id))
+    response = client.get("/selfservice/dashboard")
+
+    assert response.status_code == 200
+    assert "umweltbox/de-hh-gs-test/%topic%/%prefix%/" in response.data.decode()
+
+
 def test_members_page_shows_tenant_admin_responsibility(test_app, client, make_user, login):
     with test_app.app_context():
         tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")

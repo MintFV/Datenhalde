@@ -62,10 +62,10 @@
                 <fieldset>
                     <legend><b>&nbsp;MQTT parameters&nbsp;</b></legend>
 
-                    <p><b class="tasmota-label">Host</b> ()<br>
+                    <p><b class="tasmota-label">Host</b> ({{ config.DOMAIN }})<br>
                         <input type="text" value="{{ config.DOMAIN }}" readonly aria-label="Host"></p>
 
-                    <p><b class="tasmota-label">Port</b> (1883)<br>
+                    <p><b class="tasmota-label">Port</b> (8883)<br>
                         <input type="text" value="8883" readonly aria-label="Port"></p>
 
                     <p><label><input type="checkbox" checked disabled aria-label="MQTT TLS"><b class="tasmota-label">MQTT TLS</b></label></p>
@@ -83,7 +83,7 @@
                         <input type="text" value="{{ mqtt_topic or '—' }}" readonly aria-label="Topic"></p>
 
                     <p><b class="tasmota-label">Full Topic</b> (%prefix%/%topic%/)<br>
-                        <input type="text" value="umweltbox/%topic%/%prefix%/" readonly aria-label="Full Topic"></p>
+                        <input type="text" value="{{ mqtt_full_topic }}" readonly aria-label="Full Topic"></p>
 
                     <br>
                     <button type="button" class="tasmota-btn-save" id="tasmota-copy" title="Werte in die Zwischenablage kopieren">Save</button>

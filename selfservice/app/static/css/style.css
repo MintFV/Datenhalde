@@ -412,13 +412,6 @@ pre code {
     }
 }
 
-/* --- C. CSS Grid mit auto-fit (Vorschlag 3.2C) --- */
-.row.g-4 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-}
-
 /* --- I. Responsive Images (Vorschlag 3.2I) --- */
 .navbar-brand img {
     height: clamp(28px, 3vw, 40px);

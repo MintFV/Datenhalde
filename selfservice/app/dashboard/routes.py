@@ -3,7 +3,6 @@ from typing import Any, cast
 from flask import render_template
 from flask_login import current_user, login_required
 
-from ..mqtt.service import topic_for
 from ..permissions import can_view_tenant
 from . import bp
 
@@ -19,15 +18,12 @@ def overview():
     if account:
         username = account.username
         client = f"{username}_%06X"
-        topic = topic_for(
-            tenant.tenant_id,
-            account.role,
-            account.device.device_id if account.device else None,
-        )
+        topic = account.device.device_id if account.device else username
     else:
         username = ""
         client = "DVES_%06X"
         topic = tenant.tenant_id if tenant else ""
+    full_topic = f"umweltbox/{tenant.tenant_id}/%topic%/%prefix%/" if tenant else ""
 
     return render_template(
         "dashboard/overview.html",
@@ -35,4 +31,5 @@ def overview():
         mqtt_username=username,
         mqtt_client=client,
         mqtt_topic=topic,
+        mqtt_full_topic=full_topic,
     )
