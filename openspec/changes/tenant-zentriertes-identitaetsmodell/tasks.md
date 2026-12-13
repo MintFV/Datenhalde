@@ -36,10 +36,10 @@
 
 ## 5. Open Data und Wegwerf-Domains
 
-- [ ] 5.1 Open-Data-Erklärung mit Version bei der Registrierung einbauen und Consent speichern; Test ohne Bestätigung verhindert Registrierung.
-- [ ] 5.2 Open-Data-Bestätigung bei der Geräteanlage einbauen und am Gerät speichern; Test ohne Bestätigung verhindert Anlage.
-- [ ] 5.3 `disposable_email_domains.yaml` mit Metadaten anlegen und beim Registrierungsformular exakt sowie für Subdomains prüfen; Tests für gelistete Domain, Subdomain und normale Adresse.
-- [ ] 5.4 Dokumentieren, wie die Liste aktualisiert wird; Test lädt einen Eintrag und prüft die Metadatenfelder.
+- [x] 5.1 Open-Data-Erklärung mit Version bei der Registrierung einbauen und Consent speichern; Test ohne Bestätigung verhindert Registrierung.
+- [x] 5.2 Open-Data-Bestätigung bei der Geräteanlage einbauen und am Gerät speichern; Test ohne Bestätigung verhindert Anlage.
+- [x] 5.3 `disposable_email_domains.yaml` mit Metadaten anlegen und beim Registrierungsformular exakt sowie für Subdomains prüfen; Tests für gelistete Domain, Subdomain und normale Adresse.
+- [x] 5.4 Dokumentieren, wie die Liste aktualisiert wird; Test lädt einen Eintrag und prüft die Metadatenfelder.
 
 ## 6. Grafana
 

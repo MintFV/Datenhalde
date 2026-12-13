@@ -85,6 +85,7 @@ def test_device_crud_is_scoped_to_tenant(test_app, client, make_user, login):
             "device_type": "tasmota",
             "description": "BME280",
             "mqtt_account_id": "",
+            "opendata_consent": "y",
         },
         follow_redirects=True,
     )
@@ -412,7 +413,11 @@ def test_member_device_permission_follows_tenant_setting(test_app, client, make_
 
     allowed = client.post(
         f"/selfservice/tenant/{tenant_id}/geraete/neu",
-        data={"device_id": "esp-member-1", "device_type": "tasmota"},
+        data={
+            "device_id": "esp-member-1",
+            "device_type": "tasmota",
+            "opendata_consent": "y",
+        },
     )
     assert allowed.status_code == 302
 
@@ -423,7 +428,11 @@ def test_member_device_permission_follows_tenant_setting(test_app, client, make_
 
     denied = client.post(
         f"/selfservice/tenant/{tenant_id}/geraete/neu",
-        data={"device_id": "esp-member-2", "device_type": "tasmota"},
+        data={
+            "device_id": "esp-member-2",
+            "device_type": "tasmota",
+            "opendata_consent": "y",
+        },
     )
     assert denied.status_code == 403
 

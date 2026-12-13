@@ -9,6 +9,11 @@ from flask import flash, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, SignatureExpired
 from sqlalchemy.exc import IntegrityError
 
+from ..consent import (
+    OPENDATA_CONSENT_TEXT,
+    OPENDATA_CONSENT_VERSION,
+    consent_now,
+)
 from ..extensions import db, limiter
 from ..models import User
 from . import bp
@@ -111,6 +116,8 @@ def register():
         user_model = cast(Any, User)
         user = cast(User, user_model(email=email, display_name=display_name))
         user.set_password(password)
+        user.opendata_consent_at = consent_now()
+        user.opendata_consent_version = OPENDATA_CONSENT_VERSION
         db.session.add(user)
         try:
             db.session.commit()
@@ -118,7 +125,11 @@ def register():
             # Parallel laufende Registrierung mit derselben Adresse: kein 500
             db.session.rollback()
             form.email.errors.append("Diese E-Mail-Adresse ist bereits registriert.")
-            return render_template("auth/register.html", form=form)
+            return render_template(
+                "auth/register.html",
+                form=form,
+                opendata_text=OPENDATA_CONSENT_TEXT,
+            )
 
         try:
             send_verification_email(user)
@@ -142,7 +153,11 @@ def register():
 
         return redirect(url_for("auth.login"))
 
-    return render_template("auth/register.html", form=form)
+    return render_template(
+        "auth/register.html",
+        form=form,
+        opendata_text=OPENDATA_CONSENT_TEXT,
+    )
 
 
 @bp.route("/anmelden", methods=["GET", "POST"])

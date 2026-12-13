@@ -127,4 +127,5 @@ class DeviceForm(FlaskForm):
         choices=[("", "— keiner —")],
         validators=[Optional()],
     )
+    opendata_consent = BooleanField("Open-Data-Einwilligung")
     submit = SubmitField("Speichern")

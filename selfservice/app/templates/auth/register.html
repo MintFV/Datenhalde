@@ -56,6 +56,15 @@
                 </div>
             </div>
 
+            <div class="form-check mb-3">
+                {{ form.opendata_consent(class="form-check-input" + (" is-invalid" if form.opendata_consent.errors else "")) }}
+                {{ form.opendata_consent.label(class="form-check-label") }}
+                <div class="form-text">{{ opendata_text }}</div>
+                {% for error in form.opendata_consent.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
             <div class="d-grid mb-3">
                 {{ form.submit(class="btn btn-primary btn-lg") }}
                 </div>

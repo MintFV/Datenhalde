@@ -128,6 +128,27 @@ Den generierten Wert in `.env` als `SELFSERVICE_SECRET_KEY` setzen.
 ### Dashboard / Verbindungsdaten
 - **Dashboard** (`/selfservice/dashboard`) — Tenant-Status, Anzahl MQTT-Accounts/Geräte sowie ein Tasmota-artiges Panel mit Host, Port 8883, TLS, Client, User, maskiertem Passwort, Topic und Full Topic inkl. Copy-Button.
 
+### Wegwerf-E-Mail-Domains
+
+Die Registrierung lehnt Wegwerf-Adressen ab. Die Liste liegt in
+`app/auth/disposable_email_domains.json` und wird über
+`DISPOSABLE_EMAIL_DOMAINS_FILE` (optional) überschrieben.
+
+Eintrag format:
+
+```json
+{"domain": "mailinator.com", "first_seen": "2026-12-13", "updated": "2026-12-13", "source": "manual"}
+```
+
+Pflege:
+
+1. Quelle recherchieren (z. B. `disposable-email-domains`-Projekt) und neue Domains ohne Subdomain eintragen.
+2. `first_seen` nur beim ersten Aufnehmen setzen, `updated` bei Änderungen aktualisieren, `source` mit Herkunft füllen.
+3. Top-Level-`updated` der Datei anpassen.
+4. `python -m pytest tests/test_consent.py` prüfen.
+
+Subdomains eines gelisteten Anbieters werden automatisch mit abgelehnt.
+
 ### Rate Limiting
 - Global: 60/Minute pro IP (Flask-Limiter-Default)
 - Registrierung: 109/Stunde

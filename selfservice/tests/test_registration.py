@@ -1,6 +1,7 @@
 import pytest
 
 from app.auth.forms import RegistrationForm
+from app.models import User
 
 
 def _payload(email: str, password: str) -> dict[str, str]:
@@ -9,7 +10,23 @@ def _payload(email: str, password: str) -> dict[str, str]:
         "display_name": "Test Person",
         "password": password,
         "password_confirm": password,
+        "opendata_consent": "y",
     }
+
+
+def test_registration_requires_opendata_consent(test_app, client):
+    data = _payload("ohne-einwilligung@example.com", "sicheres-passwort")
+    data.pop("opendata_consent")
+
+    response = client.post(
+        "/selfservice/registrieren",
+        data=data,
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    with test_app.app_context():
+        assert User.query.count() == 0
 
 
 def test_duplicate_registration_shows_form_error(test_app, client):

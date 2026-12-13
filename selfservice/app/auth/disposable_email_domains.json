@@ -1,0 +1,42 @@
+{
+  "updated": "2026-12-13",
+  "source": "https://github.com/disposable-email-domains/disposable-email-domains",
+  "domains": [
+    {
+      "domain": "mailinator.com",
+      "first_seen": "2026-12-13",
+      "updated": "2026-12-13",
+      "source": "manual"
+    },
+    {
+      "domain": "trashmail.com",
+      "first_seen": "2026-12-13",
+      "updated": "2026-12-13",
+      "source": "manual"
+    },
+    {
+      "domain": "trash-mail.com",
+      "first_seen": "2026-12-13",
+      "updated": "2026-12-13",
+      "source": "manual"
+    },
+    {
+      "domain": "guerrillamail.com",
+      "first_seen": "2026-12-13",
+      "updated": "2026-12-13",
+      "source": "manual"
+    },
+    {
+      "domain": "10minutemail.com",
+      "first_seen": "2026-12-13",
+      "updated": "2026-12-13",
+      "source": "manual"
+    },
+    {
+      "domain": "yopmail.com",
+      "first_seen": "2026-12-13",
+      "updated": "2026-12-13",
+      "source": "manual"
+    }
+  ]
+}

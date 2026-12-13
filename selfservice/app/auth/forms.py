@@ -4,6 +4,7 @@ from typing import Any, cast
 
 from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField, SubmitField
+from wtforms.fields import BooleanField
 from wtforms.validators import (
     DataRequired,
     Email,
@@ -13,6 +14,7 @@ from wtforms.validators import (
 )
 
 from ..models import User
+from .disposable import disposable_email_check
 
 
 class TypedFlaskForm(FlaskForm):
@@ -32,6 +34,7 @@ class RegistrationForm(TypedFlaskForm):
             DataRequired("E-Mail ist erforderlich."),
             Email("Bitte eine gültige E-Mail-Adresse eingeben."),
             Length(max=255),
+            disposable_email_check,
         ],
     )
     display_name = StringField(
@@ -61,6 +64,10 @@ class RegistrationForm(TypedFlaskForm):
             DataRequired("Bitte Passwort bestätigen."),
             EqualTo("password", message="Passwörter stimmen nicht überein."),
         ],
+    )
+    opendata_consent = BooleanField(
+        "Open-Data-Einwilligung",
+        validators=[DataRequired("Bitte stimme der Veröffentlichung der Messdaten zu.")],
     )
     submit = SubmitField("Registrieren")
 

@@ -17,6 +17,11 @@ from ..auth.email import (
     send_tenant_query_email,
     send_tenant_request_email,
 )
+from ..consent import (
+    OPENDATA_CONSENT_TEXT,
+    OPENDATA_CONSENT_VERSION,
+    consent_now,
+)
 from ..extensions import db
 from ..grafana import service as grafana_service
 from ..models import Device, MqttAccount, Tenant, TenantMembership, User
@@ -310,6 +315,17 @@ def device_create(tenant_id: int):
     ]
 
     if form.validate_on_submit():
+        if not form.opendata_consent.data:
+            flash(
+                "Bitte bestätige die Open-Data-Veröffentlichung der Messdaten.",
+                "warning",
+            )
+            return render_template(
+                "tenant/device_form.html",
+                form=form,
+                tenant=tenant,
+                opendata_text=OPENDATA_CONSENT_TEXT,
+            )
         existing_devices = Device.query.filter_by(tenant_id=tenant.id).all()
         if any(device.device_id == form.device_id.data for device in existing_devices):
             flash(
@@ -327,13 +343,20 @@ def device_create(tenant_id: int):
                 device_type=form.device_type.data,
                 description=(form.description.data or "").strip() or None,
                 mqtt_account_id=account.id if account else None,
+                opendata_consent_at=consent_now(),
+                opendata_consent_version=OPENDATA_CONSENT_VERSION,
             )
             db.session.add(device)
             db.session.commit()
             flash(f'Gerät "{device.device_id}" angelegt.', "success")
             return redirect(url_for("tenant.overview"))
 
-    return render_template("tenant/device_form.html", form=form, tenant=tenant)
+    return render_template(
+        "tenant/device_form.html",
+        form=form,
+        tenant=tenant,
+        opendata_text=OPENDATA_CONSENT_TEXT,
+    )
 
 
 @bp.route("/tenant/geraete/<int:device_id>/bearbeiten", methods=["GET", "POST"])
@@ -365,7 +388,11 @@ def device_edit(device_id: int):
                     "warning",
                 )
                 return render_template(
-                    "tenant/device_form.html", form=form, tenant=tenant, device=device
+                    "tenant/device_form.html",
+                    form=form,
+                    tenant=tenant,
+                    device=device,
+                    opendata_text=OPENDATA_CONSENT_TEXT,
                 )
         device.device_id = form.device_id.data.strip()
         device.device_type = form.device_type.data
@@ -375,7 +402,13 @@ def device_edit(device_id: int):
         flash(f'Gerät "{device.device_id}" aktualisiert.', "success")
         return redirect(url_for("tenant.overview"))
 
-    return render_template("tenant/device_form.html", form=form, tenant=tenant, device=device)
+    return render_template(
+        "tenant/device_form.html",
+        form=form,
+        tenant=tenant,
+        device=device,
+        opendata_text=OPENDATA_CONSENT_TEXT,
+    )
 
 
 @bp.route("/tenant/geraete/<int:device_id>/loeschen", methods=["GET", "POST"])

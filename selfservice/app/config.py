@@ -22,6 +22,9 @@ class Config:
     # Plattform-Admin (einziger Account, Seeding beim Containerstart)
     PLATFORM_ADMIN_EMAIL = os.environ.get("PLATFORM_ADMIN_EMAIL", "")
 
+    # Wegwerf-E-Mail-Domains (leer = Datei im App-Verzeichnis)
+    DISPOSABLE_EMAIL_DOMAINS_FILE = os.environ.get("DISPOSABLE_EMAIL_DOMAINS_FILE", "")
+
     # Grafana-API (Ordner, Benutzer und Dashboards pro Tenant)
     GRAFANA_URL = os.environ.get("GRAFANA_URL", "http://grafana:3000")
     GRAFANA_TOKEN = os.environ.get("GRAFANA_TOKEN", "")
