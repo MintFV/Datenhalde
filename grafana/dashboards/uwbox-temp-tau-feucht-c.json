@@ -255,19 +255,19 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "uwbox01" },
+            "matcher": { "id": "byRegexp", "options": "^value uwbox01$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#8e44ad" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox22" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox22$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox23" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox23$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox02" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox02$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#ff780a" } }]
           }
         ]
@@ -372,19 +372,19 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "uwbox01" },
+            "matcher": { "id": "byRegexp", "options": "^value uwbox01$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#8e44ad" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox22" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox22$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox23" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox23$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox02" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox02$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#ff780a" } }]
           }
         ]
@@ -489,19 +489,19 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "uwbox01" },
+            "matcher": { "id": "byRegexp", "options": "^value uwbox01$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#8e44ad" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox22" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox22$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox23" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox23$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
           },
           {
-            "matcher": { "id": "byName", "options": "de-hh-mintfv-uwbox02" },
+            "matcher": { "id": "byRegexp", "options": "^value de-hh-mintfv-uwbox02$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#ff780a" } }]
           }
         ]
