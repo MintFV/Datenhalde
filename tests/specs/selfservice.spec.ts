@@ -79,6 +79,26 @@ test.describe('Selfservice Portal', () => {
     await expect(page.locator('.alert-danger, .flash-container .alert')).toBeVisible();
   });
 
+  test('password is masked by default and can be revealed', async ({ page, baseURL }) => {
+    await page.setContent(`
+      <html><body>
+        <code id="mqtt-password" class="text-muted" data-value="geheim" data-visible="false">••••••••</code>
+        <button type="button" id="password-toggle"><i class="bi bi-eye"></i></button>
+      </body></html>
+    `);
+    await page.addScriptTag({ url: `${baseURL}/selfservice/static/js/credentials.js` });
+
+    await expect(page.locator('#mqtt-password')).toHaveText('••••••••');
+    await expect(page.locator('#mqtt-password')).toHaveClass(/text-muted/);
+
+    await page.click('#password-toggle');
+    await expect(page.locator('#mqtt-password')).toHaveText('geheim');
+    await expect(page.locator('#mqtt-password')).not.toHaveClass(/text-muted/);
+
+    await page.click('#password-toggle');
+    await expect(page.locator('#mqtt-password')).toHaveText('••••••••');
+  });
+
   test('Tasmota config download and QR use the same backlog', async ({ page, baseURL }) => {
     const backlog = 'Backlog0 MqttHost example.test; MqttPort 8883; MqttUser sensor; '
       + 'MqttPassword geheim; MqttClient esp01; Topic umweltbox/de-hh-gs-test/esp01; '
