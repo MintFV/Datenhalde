@@ -146,18 +146,18 @@ def overview():
 def request_private_tenant():
     user = _user()
     form = PrivateTenantForm()
+    account_handle = user.handle or (
+        user.display_name if is_valid_handle(user.display_name or "") else None
+    )
     if request.method == "GET":
-        if user.handle:
-            form.handle.data = user.handle
-        elif is_valid_handle(user.display_name or ""):
-            form.handle.data = user.display_name
-    handle_locked = bool(user.handle)
+        form.handle.data = account_handle
+    handle_locked = account_handle is not None
     preview_id = None
     if form.validate_on_submit():
         if form.identifier_choice.data == "email":
             identifier = user.email
         else:
-            identifier = user.handle or (form.handle.data or "").strip()
+            identifier = account_handle or (form.handle.data or "").strip()
             if len(identifier) < 3:
                 flash(
                     "Bitte einen Username mit mindestens 3 Zeichen angeben.",
@@ -169,7 +169,7 @@ def request_private_tenant():
                     preview_id=None,
                     handle_locked=handle_locked,
                 )
-            if user.handle is None:
+            if account_handle is None:
                 conflict = User.query.filter(
                     db.func.lower(User.handle_normalized) == identifier.lower(),
                     User.id != user.id,

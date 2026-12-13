@@ -108,7 +108,29 @@ def test_private_tenant_form_prefills_display_name_when_valid(test_app, client, 
     html = response.data.decode()
 
     assert 'value="prefill"' in html
-    assert "readonly" not in html
+    assert "readonly" in html
+    assert "kann hier nicht geändert werden" in html
+
+
+def test_private_tenant_ignores_submitted_handle_when_derived(test_app, client, make_user, login):
+    user_id = make_user("derived@example.com")
+    login(user_id)
+
+    client.post(
+        "/selfservice/tenant/privat",
+        data={
+            "bundesland": "hh",
+            "identifier_choice": "handle",
+            "handle": "manipuliert",
+            "confirm_public": "y",
+            "submit_create": "Tenant anlegen",
+        },
+        follow_redirects=True,
+    )
+
+    with test_app.app_context():
+        tenant = Tenant.query.one()
+        assert tenant.tenant_id == "de-hh-privat-derived"
 
 
 def test_private_tenant_form_skips_invalid_display_name(test_app, client, make_user, login):
@@ -248,7 +270,7 @@ def test_private_tenant_creation_links_membership(test_app, client, make_user, l
         user = db.session.get(User, user_id)
         assert tenant.tenant_id == "de-hh-privat-peddy"
         assert tenant.school_type == "privat"
-        assert user.handle == "Peddy"
+        assert user.handle == "peddy"
         assert user.handle_normalized == "peddy"
         membership = TenantMembership.query.filter_by(user_id=user_id, tenant_id=tenant.id).one()
         assert membership.role == "tenant-admin"
