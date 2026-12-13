@@ -20,11 +20,11 @@
 
 ## 3. Tenant-ID und Antragsprozess
 
-- [ ] 3.1 `generate_tenant_id` um die Stadt bei Kollision erweitern (`de-{bl}-{stadt}-{typ}-{name}`); Unit-Tests für Primärschema, Kollision und unveränderte bestehende ID.
-- [ ] 3.2 Privaten Tenant-Flow mit Erklärtext, Wahl zwischen Handle und E-Mail-Kodierung, Vorschau und Bestätigung umsetzen; Test prüft Vorschau und Abbruch ohne Anlage.
-- [ ] 3.3 Validierung und Normalisierung der Tenant-ID (`^[a-z]{2}-[a-z]{2}-[a-z0-9-]+$`) zentralisieren; Test mit Großbuchstaben, Umlauten und Sonderzeichen.
-- [ ] 3.4 Institutionellen Antrag mit Status `pending` und Benachrichtigung des Plattform-Admins umsetzen; Test: Antrag erzeugt `pending` und eine E-Mail.
-- [ ] 3.5 Änderung der Tenant-ID über die WebUI verhindern und auf die Migrationsprozedur verweisen; Test erwartet Ablehnung.
+- [x] 3.1 `generate_tenant_id` um die Stadt bei Kollision erweitern (`de-{bl}-{stadt}-{typ}-{name}`); Unit-Tests für Primärschema, Kollision und unveränderte bestehende ID.
+- [x] 3.2 Privaten Tenant-Flow mit Erklärtext, Wahl zwischen Handle und E-Mail-Kodierung, Vorschau und Bestätigung umsetzen; Test prüft Vorschau und Abbruch ohne Anlage.
+- [x] 3.3 Validierung und Normalisierung der Tenant-ID (`^[a-z]{2}-[a-z]{2}-[a-z0-9-]+$`) zentralisieren; Test mit Großbuchstaben, Umlauten und Sonderzeichen.
+- [x] 3.4 Institutionellen Antrag mit Status `pending` und Benachrichtigung des Plattform-Admins umsetzen; Test: Antrag erzeugt `pending` und eine E-Mail.
+- [x] 3.5 Änderung der Tenant-ID über die WebUI verhindern und auf die Migrationsprozedur verweisen; Test erwartet Ablehnung.
 
 ## 4. MQTT-Identitäten und ACL
 

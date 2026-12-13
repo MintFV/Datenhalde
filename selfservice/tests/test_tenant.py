@@ -99,6 +99,147 @@ def test_device_crud_is_scoped_to_tenant(test_app, client, make_user, login):
     assert client.get(f"/selfservice/tenant/geraete/{device_id}/bearbeiten").status_code == 403
 
 
+def test_private_tenant_preview_does_not_create(test_app, client, make_user, login):
+    user_id = make_user("peddy@gmx.net")
+    login(user_id)
+
+    response = client.post(
+        "/selfservice/tenant/privat",
+        data={
+            "name": "Peddys Box",
+            "bundesland": "hh",
+            "city": "Hamburg",
+            "identifier_choice": "handle",
+            "handle": "Peddy",
+            "submit_preview": "Vorschau anzeigen",
+        },
+    )
+
+    assert response.status_code == 200
+    assert b"de-hh-privat-peddy" in response.data
+    with test_app.app_context():
+        assert Tenant.query.count() == 0
+
+
+def test_private_tenant_email_preview(test_app, client, make_user, login):
+    user_id = make_user("peddy@gmx.net")
+    login(user_id)
+
+    response = client.post(
+        "/selfservice/tenant/privat",
+        data={
+            "bundesland": "hh",
+            "identifier_choice": "email",
+            "submit_preview": "Vorschau anzeigen",
+        },
+    )
+
+    assert b"de-hh-privat-peddy-gmx-net" in response.data
+
+
+def test_private_tenant_requires_confirmation(test_app, client, make_user, login):
+    user_id = make_user("peddy@gmx.net")
+    login(user_id)
+
+    client.post(
+        "/selfservice/tenant/privat",
+        data={
+            "bundesland": "hh",
+            "identifier_choice": "handle",
+            "handle": "Peddy",
+            "submit_create": "Tenant anlegen",
+        },
+        follow_redirects=True,
+    )
+
+    with test_app.app_context():
+        assert Tenant.query.count() == 0
+
+
+def test_private_tenant_creation_links_membership(test_app, client, make_user, login):
+    user_id = make_user("peddy@gmx.net")
+    login(user_id)
+
+    response = client.post(
+        "/selfservice/tenant/privat",
+        data={
+            "name": "Peddys Box",
+            "bundesland": "hh",
+            "city": "Hamburg",
+            "identifier_choice": "handle",
+            "handle": "Peddy",
+            "confirm_public": "y",
+            "submit_create": "Tenant anlegen",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    with test_app.app_context():
+        tenant = Tenant.query.one()
+        user = db.session.get(User, user_id)
+        assert tenant.tenant_id == "de-hh-privat-peddy"
+        assert tenant.school_type == "privat"
+        assert user.handle == "Peddy"
+        assert user.handle_normalized == "peddy"
+        membership = TenantMembership.query.filter_by(user_id=user_id, tenant_id=tenant.id).one()
+        assert membership.role == "tenant-admin"
+
+
+def test_institutional_request_notifies_platform_admin(
+    test_app, client, make_user, login, monkeypatch
+):
+    test_app.config["PLATFORM_ADMIN_EMAIL"] = "platform@example.com"
+    sent = []
+    monkeypatch.setattr(
+        "app.tenant.routes.send_tenant_request_email",
+        lambda *args: sent.append(args),
+    )
+    login(make_user("applicant@example.com"))
+
+    client.post(
+        "/selfservice/tenant/beantragen",
+        data={
+            "name": "Gymnasium Max Planck",
+            "school_type": "gym",
+            "bundesland": "by",
+            "city": "München",
+        },
+        follow_redirects=True,
+    )
+
+    assert len(sent) == 1
+    assert sent[0][0] == "platform@example.com"
+
+
+def test_tenant_settings_ignore_tenant_id_change(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    user_id = make_user("admin@example.com", tenant_id=tenant_id)
+    login(user_id)
+
+    response = client.post(
+        f"/selfservice/tenant/{tenant_id}/einstellungen",
+        data={
+            "tenant_id": "de-hh-hacked",
+            "name": "Neuer Name",
+            "city": "Hamburg",
+            "members_can_manage_devices": "y",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    with test_app.app_context():
+        tenant = db.session.get(Tenant, tenant_id)
+        assert tenant.tenant_id == "de-hh-gs-test"
+        assert tenant.name == "Neuer Name"
+
+
 def test_platform_admin_sends_tenant_query(test_app, client, make_user, login, monkeypatch):
     with test_app.app_context():
         tenant = Tenant(

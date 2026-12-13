@@ -1,15 +1,33 @@
 from typing import Any, cast
 
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import (
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_login import current_user, login_required
 
 from ..auth.decorators import admin_required
-from ..auth.email import send_tenant_invitation_email, send_tenant_query_email
+from ..auth.email import (
+    send_tenant_invitation_email,
+    send_tenant_query_email,
+    send_tenant_request_email,
+)
 from ..extensions import db
-from ..models import Device, MqttAccount, Tenant, TenantMembership
+from ..models import Device, MqttAccount, Tenant, TenantMembership, User
 from ..permissions import can_manage_devices, can_manage_tenant, can_view_tenant
 from . import bp
-from .forms import DeviceForm, InviteMemberForm, TenantRequestForm
+from .forms import (
+    DeviceForm,
+    InviteMemberForm,
+    PrivateTenantForm,
+    TenantRequestForm,
+    TenantSettingsForm,
+)
 from .service import (
     ensure_membership,
     generate_tenant_id,
@@ -56,10 +74,6 @@ def _device(device_id: int) -> Device:
 @bp.route("/tenant/beantragen", methods=["GET", "POST"])
 @login_required
 def request_tenant():
-    if _user().tenant:
-        flash("Du hast bereits einen Tenant.", "info")
-        return redirect(url_for("tenant.overview"))
-
     form = TenantRequestForm()
     if form.validate_on_submit():
         existing = [value for (value,) in db.session.query(Tenant.tenant_id).all()]
@@ -68,6 +82,7 @@ def request_tenant():
             form.bundesland.data,
             form.school_type.data,
             existing,
+            city=(form.city.data or "").strip(),
         )
         tenant = Tenant(
             tenant_id=tenant_id,
@@ -85,6 +100,15 @@ def request_tenant():
         _user().tenant_id = tenant.id
         ensure_membership(_user(), tenant, "tenant-admin")
         db.session.commit()
+        admin_email = current_app.config.get("PLATFORM_ADMIN_EMAIL", "")
+        if admin_email:
+            send_tenant_request_email(
+                admin_email,
+                tenant.name,
+                tenant.tenant_id,
+                _user().display_name,
+                _user().email,
+            )
         flash(
             f'Tenant "{tenant_id}" beantragt. Ein Administrator muss ihn freigeben.',
             "success",
@@ -99,6 +123,92 @@ def request_tenant():
 def overview():
     tenant = _user().tenant
     return render_template("tenant/overview.html", tenant=tenant)
+
+
+@bp.route("/tenant/privat", methods=["GET", "POST"])
+@login_required
+def request_private_tenant():
+    form = PrivateTenantForm()
+    preview_id = None
+    if form.validate_on_submit():
+        user = _user()
+        if form.identifier_choice.data == "email":
+            identifier = user.email
+        else:
+            identifier = (form.handle.data or "").strip()
+            if len(identifier) < 3:
+                flash(
+                    "Bitte einen Username mit mindestens 3 Zeichen angeben.",
+                    "warning",
+                )
+                return render_template("tenant/private_request.html", form=form, preview_id=None)
+            conflict = User.query.filter(
+                db.func.lower(User.handle_normalized) == identifier.lower(),
+                User.id != user.id,
+            ).first()
+            if conflict is not None:
+                flash("Dieser Username ist bereits vergeben.", "danger")
+                return render_template("tenant/private_request.html", form=form, preview_id=None)
+
+        existing = [value for (value,) in db.session.query(Tenant.tenant_id).all()]
+        preview_id = generate_tenant_id(
+            identifier,
+            form.bundesland.data,
+            "privat",
+            existing,
+            city=(form.city.data or "").strip(),
+        )
+        if form.submit_create.data:
+            if not form.confirm_public.data:
+                flash(
+                    "Bitte bestätige, dass die Tenant-ID öffentlich sichtbar ist.",
+                    "warning",
+                )
+            else:
+                tenant = Tenant(
+                    tenant_id=preview_id,
+                    name=((form.name.data or "").strip() or identifier),
+                    school_type="privat",
+                    bundesland=form.bundesland.data,
+                    city=(form.city.data or "").strip() or None,
+                    contact_email=user.email,
+                    status="active",
+                )
+                db.session.add(tenant)
+                db.session.flush()
+                user.tenant_id = tenant.id
+                if form.identifier_choice.data == "handle":
+                    user.handle = identifier
+                    user.handle_normalized = identifier.lower()
+                ensure_membership(user, tenant, "tenant-admin")
+                db.session.commit()
+                flash(
+                    f'Privater Tenant "{tenant.tenant_id}" angelegt.',
+                    "success",
+                )
+                return redirect(url_for("tenant.overview"))
+    return render_template("tenant/private_request.html", form=form, preview_id=preview_id)
+
+
+@bp.route("/tenant/<int:tenant_id>/einstellungen", methods=["GET", "POST"])
+@login_required
+def tenant_settings(tenant_id: int):
+    tenant = _admin_tenant(tenant_id)
+    form = TenantSettingsForm()
+    if request.method == "GET":
+        form.name.data = tenant.name
+        form.city.data = tenant.city
+        form.contact_email.data = tenant.contact_email
+        form.members_can_manage_devices.data = tenant.members_can_manage_devices
+    if form.validate_on_submit():
+        tenant.name = (form.name.data or "").strip()
+        tenant.city = (form.city.data or "").strip() or None
+        tenant.contact_email = (form.contact_email.data or "").strip() or None
+        tenant.members_can_manage_devices = bool(form.members_can_manage_devices.data)
+        db.session.commit()
+        flash("Tenant-Einstellungen gespeichert.", "success")
+        return redirect(url_for("tenant.overview"))
+    return render_template("tenant/settings.html", tenant=tenant, form=form)
 
 
 @bp.route("/tenants")

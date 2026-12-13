@@ -98,6 +98,28 @@ def send_verification_email(user: EmailUser) -> None:
     _send_email(user.email, "MintFV – E-Mail-Adresse bestätigen", html)
 
 
+def send_tenant_request_email(
+    to_email: str,
+    tenant_name: str,
+    tenant_id: str,
+    requester_name: str,
+    requester_email: str,
+) -> None:
+    domain = _cfg_str("DOMAIN")
+    admin_url = f"https://{domain}{url_for('tenant.admin_tenants')}"
+    html = f'''
+    <h2>Neuer Tenant-Antrag</h2>
+    <p><strong>{escape(requester_name)}</strong>
+       ({escape(requester_email)}) beantragt den Tenant
+       <strong>{escape(tenant_name)}</strong>
+       (<code>{escape(tenant_id)}</code>).</p>
+    <p>Freigabe oder Rückfrage: <a href="{admin_url}">{admin_url}</a></p>
+    <br>
+    <p>MintFV Selfservice</p>
+    '''
+    _send_email(to_email, "MintFV – Neuer Tenant-Antrag", html)
+
+
 def send_tenant_query_email(
     to_email: str,
     tenant_name: str,

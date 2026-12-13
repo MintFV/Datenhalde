@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Tenant-Einstellungen – MintFV Selfservice{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-gear"></i> Tenant-Einstellungen</h1>
+    <a href="{{ url_for('tenant.overview') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Zurück
+    </a>
+</div>
+
+<div class="card p-4">
+    <p class="text-muted">
+        Tenant-ID: <code>{{ tenant.tenant_id }}</code> – sie ist unveränderlich.
+        Änderungen an Namen, Ort und Kontakt werden hier gespeichert.
+    </p>
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+            {% for error in form.name.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div class="mb-3">
+            {{ form.city.label(class="form-label") }}
+            {{ form.city(class="form-control") }}
+        </div>
+        <div class="mb-3">
+            {{ form.contact_email.label(class="form-label") }}
+            {{ form.contact_email(class="form-control") }}
+        </div>
+        <div class="form-check mb-3">
+            {{ form.members_can_manage_devices(class="form-check-input") }}
+            {{ form.members_can_manage_devices.label(class="form-check-label") }}
+        </div>
+        {{ form.submit(class="btn btn-primary") }}
+    </form>
+</div>
+{% endblock %}

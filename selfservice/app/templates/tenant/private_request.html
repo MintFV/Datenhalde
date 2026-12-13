@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Privaten Tenant anlegen – MintFV Selfservice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-person-badge"></i> Privaten Tenant anlegen</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <p>
+                Die <strong>Tenant-ID</strong> ist die Wurzel aller Namen: Sie erscheint in
+                MQTT-Topics, InfluxDB-Tags und Grafana-Dashboards und ist
+                <strong>dauerhaft öffentlich sichtbar</strong>.
+            </p>
+            <p class="mb-3">
+                Du kannst sie aus Deinem <strong>Username</strong> bilden
+                (z. B. <code>de-hh-privat-peddy</code>) oder aus Deiner
+                <strong>E-Mail-Adresse</strong> kodieren
+                (z. B. <code>de-hh-privat-peddy-gmx-net</code>). Die E-Mail-Variante
+                macht Teile Deiner Adresse öffentlich – wähle sie nur bewusst.
+            </p>
+
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.name.label(class="form-label") }}
+                    {{ form.name(class="form-control", placeholder="z. B. Peddys Umweltbox") }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.bundesland.label(class="form-label") }}
+                        {{ form.bundesland(class="form-select") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.city.label(class="form-label") }}
+                        {{ form.city(class="form-control") }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form.identifier_choice.label(class="form-label") }}
+                    {{ form.identifier_choice(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.handle.label(class="form-label") }}
+                    {{ form.handle(class="form-control", placeholder="z. B. Peddy") }}
+                    <div class="form-text">3–40 Zeichen, Buchstaben, Zahlen und Bindestriche.</div>
+                </div>
+
+                {% if preview_id %}
+                <div class="alert alert-info">
+                    Deine Tenant-ID lautet: <code>{{ preview_id }}</code>
+                </div>
+                <div class="form-check mb-3">
+                    {{ form.confirm_public(class="form-check-input") }}
+                    {{ form.confirm_public.label(class="form-check-label") }}
+                </div>
+                {{ form.submit_create(class="btn btn-success") }}
+                {% else %}
+                {{ form.submit_preview(class="btn btn-primary") }}
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

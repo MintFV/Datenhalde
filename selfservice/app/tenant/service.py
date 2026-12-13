@@ -34,8 +34,28 @@ SCHOOL_TYPES = [
 ]
 
 
+def normalize_tenant_id(value: str) -> str:
+    return value.strip().lower()
+
+
 def is_valid_tenant_id(value: str) -> bool:
-    return bool(TENANT_ID_RE.fullmatch(value))
+    return bool(TENANT_ID_RE.fullmatch(normalize_tenant_id(value)))
+
+
+UMLAUT_TRANSLATION = str.maketrans(
+    {
+        "ä": "ae",
+        "ö": "oe",
+        "ü": "ue",
+        "ß": "ss",
+    }
+)
+
+
+def slugify_component(value: str, max_length: int = 40) -> str:
+    transliterated = value.lower().translate(UMLAUT_TRANSLATION)
+    slug = re.sub(r"[^a-z0-9]+", "-", transliterated).strip("-")[:max_length]
+    return slug or "tenant"
 
 
 def request_membership(tenant: Tenant, user: User) -> str:
@@ -120,12 +140,18 @@ def generate_tenant_id(
     bundesland: str,
     school_type: str,
     existing: Iterable[str],
+    city: str = "",
 ) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40]
-    if not slug:
-        slug = "tenant"
+    slug = slugify_component(name)
     base = f"de-{bundesland}-{school_type}-{slug}"
-    taken = set(existing)
+    taken = {normalize_tenant_id(value) for value in existing}
+    if base not in taken:
+        return base
+    city_slug = slugify_component(city, 30) if city else ""
+    if city_slug:
+        base = f"de-{bundesland}-{city_slug}-{school_type}-{slug}"
+        if base not in taken:
+            return base
     candidate = base
     suffix = 2
     while candidate in taken:
