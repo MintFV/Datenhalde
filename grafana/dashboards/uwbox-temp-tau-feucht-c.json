@@ -83,7 +83,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT concat(value::STRING, ' °C - ', right(tenant_id, 7)) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value ASC\nLIMIT 1;",
+          "rawSql": "SELECT concat(value::STRING, ' °C - ', CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE right(tenant_id, 7) END) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value ASC\nLIMIT 1;",
           "refId": "A"
         }
       ],
@@ -152,7 +152,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT concat(value::STRING, ' °C - ', right(tenant_id, 7)) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value DESC\nLIMIT 1;",
+          "rawSql": "SELECT concat(value::STRING, ' °C - ', CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE right(tenant_id, 7) END) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value DESC\nLIMIT 1;",
           "refId": "A"
         }
       ],
@@ -221,7 +221,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT concat(value::STRING, ' °C - ', right(tenant_id, 7)) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'dewpoint'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value ASC\nLIMIT 1;",
+          "rawSql": "SELECT concat(value::STRING, ' °C - ', CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE right(tenant_id, 7) END) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'dewpoint'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value ASC\nLIMIT 1;",
           "refId": "A"
         }
       ],
@@ -290,7 +290,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT concat(value::STRING, ' °C - ', right(tenant_id, 7)) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'dewpoint'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value DESC\nLIMIT 1;",
+          "rawSql": "SELECT concat(value::STRING, ' °C - ', CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE right(tenant_id, 7) END) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'dewpoint'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value DESC\nLIMIT 1;",
           "refId": "A"
         }
       ],
@@ -359,7 +359,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT concat(value::STRING, ' % - ', right(tenant_id, 7)) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value ASC\nLIMIT 1;",
+          "rawSql": "SELECT concat(value::STRING, ' % - ', CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE right(tenant_id, 7) END) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value ASC\nLIMIT 1;",
           "refId": "A"
         }
       ],
@@ -428,7 +428,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT concat(value::STRING, ' % - ', right(tenant_id, 7)) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value DESC\nLIMIT 1;",
+          "rawSql": "SELECT concat(value::STRING, ' % - ', CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE right(tenant_id, 7) END) AS result\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY value DESC\nLIMIT 1;",
           "refId": "A"
         }
       ],
@@ -528,7 +528,7 @@
           "format": "time_series",
           "maxDataPoints": 2000,
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value AS \" \",\n  tenant_id AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
+          "rawSql": "SELECT\n  time,\n  value AS \" \",\n  CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE tenant_id END AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
           "refId": "A"
         }
       ],
@@ -628,7 +628,7 @@
           "format": "time_series",
           "maxDataPoints": 2000,
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value AS \" \",\n  tenant_id AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'dewpoint'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
+          "rawSql": "SELECT\n  time,\n  value AS \" \",\n  CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE tenant_id END AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'dewpoint'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
           "refId": "A"
         }
       ],
@@ -728,7 +728,7 @@
           "format": "time_series",
           "maxDataPoints": 2000,
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value AS \" \",\n  tenant_id AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
+          "rawSql": "SELECT\n  time,\n  value AS \" \",\n  CASE WHEN tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' THEN 'uwbox01' ELSE tenant_id END AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR (tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01'))\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
           "refId": "A"
         }
       ],
