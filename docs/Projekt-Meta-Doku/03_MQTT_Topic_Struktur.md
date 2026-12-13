@@ -1,6 +1,6 @@
 # Umweltbox - MQTT Topic-Struktur
 
-> **⚠️ Status: teils ZIELBILD.** Die Topic-Hierarchie `umweltbox/{tenant}/{device}/{category}/{measurement}` ist produktiv in Node-RED implementiert. Die Rollen-Abschnitte unten beschreiben das Zielbild; die tatsächlichen ACLs werden vom Selfservice in `selfservice/app/mqtt/service.py` erzeugt (`admin`, `sensor`, `nodered`; `cmnd/` statt `commands/`). Maßgeblich für den Ist-Stand: `openspec/specs/mqtt-access-control/spec.md` und `10_Doku_Code_Abgleich_2026-11.md`.
+> **⚠️ Status: teils ZIELBILD.** Die Topic-Hierarchie `umweltbox/{tenant}/{device}/{category}/{measurement}` ist produktiv in Node-RED implementiert. Die ACLs werden vom Selfservice in `selfservice/app/mqtt/service.py` erzeugt: Rollen `admin`, `sensor`, `nodered`, Befehle unter `cmnd/`, MQTT-Usernamen nach `{tenant_id}.{device_id}` bzw. `{tenant_id}.{role}` (case-insensitive eindeutig). Maßgeblich für den Ist-Stand: `openspec/specs/mqtt-access-control/spec.md` und `10_Doku_Code_Abgleich_2026-11.md`.
 
 ## 📡 Topic-Hierarchie
 
@@ -52,9 +52,14 @@ umweltbox/{tenant-id}/{device-id}/{category}/{measurement}
 - `de-sh-privat-sebo` (Privatperson Sebastian, Schleswig-Holstein)
 
 **Besonderheiten für Privatpersonen:**
-- Einfacheres ACL-Modell: Ein User = Volle Berechtigung auf eigenen Namespace
-- Keine Unterteilung in admin/sensor/nodered
-- Username ist gleichzeitig MQTT-Username (z.B. `de-hh-privat-peddy`)
+- Strukturell ein normaler Tenant mit einem Admin-Konto – kein eigenes Datenmodell
+- Der Slug wird aus einem selbst gewählten Username oder auf Wunsch aus der E-Mail-Adresse gebildet; die Wahl wird vor der Erzeugung mit Vorschau erklärt
+- MQTT-Usernamen folgen auch hier `{tenant_id}.{device_id}` bzw. `{tenant_id}.{role}`
+
+**Eindeutigkeit und Kollisionen:**
+- Tenant-IDs sind global eindeutig. Existiert die Wunsch-ID bereits, wird bei institutionellen Tenants die Stadt eingefügt: `de-{bundesland}-{stadt}-{typ}-{name}`. Die zuerst vergebene ID bleibt unverändert.
+- Die Tenant-ID ist in Phase 1 unveränderlich. Umbenennungen laufen über eine dokumentierte Migrationsprozedur.
+- Groß-/Kleinschreibung ist bei Handles und MQTT-Usernamen für die Eindeutigkeit unerheblich (case-insensitive), die gewählte Schreibweise bleibt aber sichtbar.
 
 ### Komponenten
 
@@ -237,7 +242,7 @@ Folgende Informationen gehören **in den Payload**, nicht ins Topic:
 #### Tenant-Admin (Lese-/Schreibzugriff auf alle Geräte des Tenants)
 
 ```
-user de-hh-gs-altona-admin
+user de-hh-gs-altona.admin
 topic readwrite umweltbox/de-hh-gs-altona/#
 topic read $SYS/broker/version
 ```
@@ -245,7 +250,7 @@ topic read $SYS/broker/version
 #### Sensor (Schreibzugriff nur für eigene Topics)
 
 ```
-user de-hh-gs-altona-esp01
+user de-hh-gs-altona.esp01
 topic write umweltbox/de-hh-gs-altona/esp01/#
 topic read umweltbox/de-hh-gs-altona/esp01/cmnd/#
 topic read $SYS/broker/version
@@ -254,19 +259,19 @@ topic read $SYS/broker/version
 #### Node-RED (Lesezugriff auf alle Tenant-Topics)
 
 ```
-user de-hh-gs-altona-nodered
+user de-hh-gs-altona.nodered
 topic read umweltbox/de-hh-gs-altona/#
 topic read $SYS/broker/version
 ```
 
-> **Ist-Stand (Selfservice):** Die ACLs werden von `selfservice/app/mqtt/service.py` erzeugt. Die Rollen sind `admin` (readwrite auf `umweltbox/{tenant}/#`), `sensor` (write auf `umweltbox/{tenant}/{device}/#`, read auf `.../cmnd/#`) und `nodered` (read-only auf `umweltbox/{tenant}/#`). `topic_for()` liefert das effektive Topic; unbekannte Rollen und Sensoren ohne Gerät werden abgewiesen (fail-closed). Node-RED-Nutzer sind pro Tenant, nicht global.
+> **Ist-Stand (Selfservice):** Die ACLs werden von `selfservice/app/mqtt/service.py` erzeugt. Die Rollen sind `admin` (readwrite auf `umweltbox/{tenant}/#`), `sensor` (write auf `umweltbox/{tenant}/{device}/#`, read auf `.../cmnd/#`) und `nodered` (read-only auf `umweltbox/{tenant}/#`). MQTT-Usernamen werden ausschließlich aus Tenant und Gerät bzw. Rolle gebildet; freie Usernamen sind nicht mehr möglich. Unbekannte Rollen und Sensoren ohne Gerät werden abgewiesen (fail-closed). Geräte-IDs sind pro Tenant eindeutig, dürfen aber in verschiedenen Tenants identisch sein.
 
 ### Privatpersonen (Single-User-Modell)
 
 #### Privatperson (Voller Zugriff auf eigenen Namespace)
 
 ```
-user de-hh-privat-peddy
+user de-hh-privat-peddy.admin
 topic write umweltbox/de-hh-privat-peddy/#
 topic read  umweltbox/de-hh-privat-peddy/#
 topic read $SYS/broker/version

@@ -64,10 +64,10 @@
 
 ## 8. Dokumentation
 
-- [ ] 8.1 `docs/Projekt-Meta-Doku/03` (MQTT), `04` (InfluxDB) und `05` (Onboarding) auf den neuen Stand bringen; Doku-Review gegen die implementierten Routen.
+- [x] 8.1 `docs/Projekt-Meta-Doku/03` (MQTT), `04` (InfluxDB) und `05` (Onboarding) auf den neuen Stand bringen; Doku-Review gegen die implementierten Routen.
 - [ ] 8.2 `docs/TASMOTA_SETUP.md` um Migrations- und Umkonfigurationsschritte ergänzen; Anleitung auf einem Testgerät verifizieren.
-- [ ] 8.3 Verantwortung des Tenant-Admins im Repo und in der WebUI dokumentieren; Screenshot-/Template-Test.
-- [ ] 8.4 Notfallzugang über CLI/Datenbank dokumentieren (Admin-Flag setzen, Passwort zurücksetzen); Kommandos auf dem Testsystem einmal ausführen.
+- [x] 8.3 Verantwortung des Tenant-Admins im Repo und in der WebUI dokumentieren; Screenshot-/Template-Test.
+- [x] 8.4 Notfallzugang über CLI/Datenbank dokumentieren (Admin-Flag setzen, Passwort zurücksetzen); Kommandos auf dem Testsystem einmal ausführen.
 
 ## 9. Integration und Abnahme
 

@@ -133,6 +133,12 @@ measurement: pm25
 
 **Index**: Ja (optional, aber nützlich)
 
+## 🔁 Migration und Eindeutigkeit
+
+- `tenant_id` wird unverändert aus dem Selfservice übernommen; es ist die Wurzel aller Namen (Selfbeschreibung inkl. Land und Bundesland).
+- `device_id` ist **pro Tenant** eindeutig. Dieselbe Geräte-ID in zwei Tenants ist erlaubt, weil `tenant_id` die Punkte trennt.
+- InfluxDB-Tags sind unveränderlich. Wechselt ein Gerät den Tenant, werden historische Punkte als **Kopie mit neuen Tags** geschrieben; die Originale bleiben bis zum Ende des Rollback-Fensters erhalten.
+
 ## 📈 Field-Details
 
 ### `value` (Float)

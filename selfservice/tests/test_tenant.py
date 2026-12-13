@@ -300,6 +300,20 @@ def test_tenant_query_requires_message(test_app, client, make_user, login, monke
     assert sent == []
 
 
+def test_members_page_shows_tenant_admin_responsibility(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    login(make_user("responsible@example.test", tenant_id=tenant_id))
+    response = client.get(f"/selfservice/tenant/{tenant_id}/mitglieder")
+
+    assert response.status_code == 200
+    assert "verantwortlich" in response.data.decode()
+
+
 def test_tenant_admin_invites_registered_account(test_app, client, make_user, login, monkeypatch):
     with test_app.app_context():
         tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
