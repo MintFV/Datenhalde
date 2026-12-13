@@ -7,6 +7,7 @@ Self-hosted IoT platform ("MintFV") defined almost entirely by `docker-compose.y
 ## Communication
 
 - Answer in German by default. User-facing documentation and OpenSpec artifacts are written in German.
+- Längere Migrations-, Analyse- oder Recherchearbeiten an Subagenten mit niedrigem Reasoning-Aufwand delegieren, statt den Hauptkontext damit zu belasten.
 
 ## Durable instructions
 
