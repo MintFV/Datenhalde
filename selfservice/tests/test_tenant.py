@@ -99,6 +99,79 @@ def test_device_crud_is_scoped_to_tenant(test_app, client, make_user, login):
     assert client.get(f"/selfservice/tenant/geraete/{device_id}/bearbeiten").status_code == 403
 
 
+def _set_membership_role(test_app, user_id: int, tenant_id: int, role: str) -> None:
+    with test_app.app_context():
+        membership = TenantMembership.query.filter_by(user_id=user_id, tenant_id=tenant_id).one()
+        membership.role = role
+        db.session.commit()
+
+
+def test_viewer_cannot_create_device(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    user_id = make_user("viewer@example.test", tenant_id=tenant_id)
+    _set_membership_role(test_app, user_id, tenant_id, "viewer")
+    login(user_id)
+
+    response = client.post(
+        f"/selfservice/tenant/{tenant_id}/geraete/neu",
+        data={"device_id": "esp-viewer", "device_type": "tasmota"},
+    )
+
+    assert response.status_code == 403
+    with test_app.app_context():
+        assert Device.query.count() == 0
+
+
+def test_member_device_permission_follows_tenant_setting(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    user_id = make_user("member@example.test", tenant_id=tenant_id)
+    _set_membership_role(test_app, user_id, tenant_id, "member")
+    login(user_id)
+
+    allowed = client.post(
+        f"/selfservice/tenant/{tenant_id}/geraete/neu",
+        data={"device_id": "esp-member-1", "device_type": "tasmota"},
+    )
+    assert allowed.status_code == 302
+
+    with test_app.app_context():
+        tenant = db.session.get(Tenant, tenant_id)
+        tenant.members_can_manage_devices = False
+        db.session.commit()
+
+    denied = client.post(
+        f"/selfservice/tenant/{tenant_id}/geraete/neu",
+        data={"device_id": "esp-member-2", "device_type": "tasmota"},
+    )
+    assert denied.status_code == 403
+
+
+def test_viewer_cannot_access_mqtt_management(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    user_id = make_user("viewer-mqtt@example.test", tenant_id=tenant_id)
+    _set_membership_role(test_app, user_id, tenant_id, "viewer")
+    login(user_id)
+
+    response = client.get("/selfservice/mqtt/erstellen", follow_redirects=True)
+
+    assert b"keine Berechtigung" in response.data
+
+
 def test_sensor_account_uses_selected_device(test_app, client, make_user, login):
     with test_app.app_context():
         tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")

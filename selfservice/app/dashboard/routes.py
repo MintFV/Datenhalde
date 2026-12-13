@@ -1,7 +1,10 @@
+from typing import Any, cast
+
 from flask import render_template
 from flask_login import current_user, login_required
 
 from ..mqtt.service import topic_for
+from ..permissions import can_view_tenant
 from . import bp
 
 
@@ -9,6 +12,8 @@ from . import bp
 @login_required
 def overview():
     tenant = getattr(current_user, "tenant", None)
+    if tenant is not None and not can_view_tenant(cast(Any, current_user), tenant):
+        tenant = None
     account = tenant.mqtt_accounts[0] if tenant and tenant.mqtt_accounts else None
 
     if account:

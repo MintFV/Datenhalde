@@ -54,6 +54,7 @@ def make_user(test_app):
                 display_name=email.split("@")[0],
                 role=role,
                 tenant_id=tenant_id,
+                is_platform_admin=(role == "admin"),
             )
             user.set_password("password123")
             _db.session.add(user)

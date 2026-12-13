@@ -9,6 +9,7 @@ from flask import current_app, flash, redirect, render_template, url_for
 
 from ..extensions import db
 from ..models import Device, MqttAccount
+from ..permissions import can_manage_devices
 from . import bp
 from . import service as mqtt_service
 from .forms import (
@@ -65,6 +66,12 @@ def _active_tenant() -> TenantProtocol | None:
     if tenant.status != "active":
         flash(
             "Dein Tenant ist noch nicht freigegeben oder wurde suspendiert.",
+            "warning",
+        )
+        return None
+    if not can_manage_devices(cast(Any, current_user), cast(Any, tenant)):
+        flash(
+            "Du hast keine Berechtigung, MQTT-Accounts in diesem Tenant zu verwalten.",
             "warning",
         )
         return None

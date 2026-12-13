@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from ..auth.decorators import admin_required
 from ..extensions import db
 from ..models import Device, MqttAccount, Tenant
+from ..permissions import can_manage_devices, can_view_tenant
 from . import bp
 from .forms import DeviceForm, TenantRequestForm
 from .service import ensure_membership, generate_tenant_id
@@ -19,8 +20,14 @@ def _own_tenant(tenant_id: int) -> Tenant:
     tenant = db.session.get(Tenant, tenant_id)
     if tenant is None:
         abort(404)
-    user = _user()
-    if tenant.id != getattr(user, "tenant_id", None) and getattr(user, "role", None) != "admin":
+    if not can_view_tenant(_user(), tenant):
+        abort(403)
+    return tenant
+
+
+def _manage_tenant(tenant_id: int) -> Tenant:
+    tenant = _own_tenant(tenant_id)
+    if not can_manage_devices(_user(), tenant):
         abort(403)
     return tenant
 
@@ -84,7 +91,7 @@ def overview():
 @bp.route("/tenant/<int:tenant_id>/geraete/neu", methods=["GET", "POST"])
 @login_required
 def device_create(tenant_id: int):
-    tenant = _own_tenant(tenant_id)
+    tenant = _manage_tenant(tenant_id)
     form = DeviceForm()
     form.mqtt_account_id.choices = [("", "— keiner —")] + [
         (str(account.id), account.username)
@@ -122,7 +129,7 @@ def device_create(tenant_id: int):
 @login_required
 def device_edit(device_id: int):
     device = _device(device_id)
-    tenant = _own_tenant(device.tenant_id)
+    tenant = _manage_tenant(device.tenant_id)
     form = DeviceForm()
     if request.method == "GET":
         form.device_id.data = device.device_id
@@ -164,6 +171,7 @@ def device_edit(device_id: int):
 @login_required
 def device_delete(device_id: int):
     device = _device(device_id)
+    _manage_tenant(device.tenant_id)
     if device.mqtt_account_id is not None:
         flash(
             "Gerät ist noch mit einem MQTT-Account verknüpft. "

@@ -15,7 +15,10 @@ def admin_required(  # noqa: UP047
     @wraps(view_func)
     def wrapped(*args: P.args, **kwargs: P.kwargs) -> R:
         user = cast(Any, current_user)
-        if not user.is_authenticated or getattr(user, "role", None) != "admin":
+        is_admin = bool(getattr(user, "is_platform_admin", False)) or (
+            getattr(user, "role", None) == "admin"
+        )
+        if not user.is_authenticated or not is_admin:
             abort(403)
         return view_func(*args, **kwargs)
 
