@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Konto-Einstellungen – MintFV Selfservice{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="page-header justify-content-center">
+            <h2><i class="bi bi-person-gear"></i> Konto-Einstellungen</h2>
+        </div>
+
+        <div class="card p-4">
+            {% if current_user.handle %}
+            <div class="mb-3">
+                <label class="form-label" for="handle">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input class="form-control" id="handle" value="{{ current_user.handle }}" readonly>
+                </div>
+                <div class="form-text">Der Username kann nach dem Setzen nicht mehr geändert werden.</div>
+            </div>
+            {% else %}
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.handle.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        {{ form.handle(class="form-control" + (" is-invalid" if form.handle.errors else "")) }}
+                        {% for error in form.handle.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="form-text">3–40 Zeichen, nur Buchstaben, Zahlen und Bindestriche.</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('dashboard.overview') }}" class="btn btn-outline-secondary">Abbrechen</a>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

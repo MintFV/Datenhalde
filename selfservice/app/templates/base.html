@@ -60,6 +60,11 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
+                                <a class="dropdown-item" href="{{ url_for('auth.account') }}">
+                                    <i class="bi bi-person-gear"></i> Konto-Einstellungen
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdown-item" href="{{ url_for('auth.change_password') }}">
                                     <i class="bi bi-key"></i> Passwort ändern
                                 </a>

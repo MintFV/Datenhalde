@@ -14,6 +14,7 @@ from wtforms.validators import (
 )
 
 from ..models import User
+from ..tenant.service import is_valid_handle
 from .disposable import disposable_email_check
 
 
@@ -133,6 +134,25 @@ class ResendVerificationForm(TypedFlaskForm):
         ],
     )
     submit = SubmitField("Bestätigungs-E-Mail erneut senden")
+
+
+class AccountForm(TypedFlaskForm):
+    handle = StringField(
+        "Username",
+        validators=[
+            DataRequired("Username ist erforderlich."),
+            Length(
+                min=3,
+                max=40,
+                message="Username muss zwischen 3 und 40 Zeichen lang sein.",
+            ),
+        ],
+    )
+    submit = SubmitField("Username speichern")
+
+    def validate_handle(self, field: StringField) -> None:
+        if not is_valid_handle(_field_str(field.data)):
+            raise ValidationError("Nur Buchstaben, Zahlen und Bindestriche erlaubt.")
 
 
 class ChangePasswordForm(TypedFlaskForm):

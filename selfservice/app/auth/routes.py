@@ -24,6 +24,7 @@ from .email import (
     send_verification_email,
 )
 from .forms import (
+    AccountForm,
     ChangePasswordForm,
     ForgotPasswordForm,
     LoginForm,
@@ -311,6 +312,30 @@ def resend_verification():
         return redirect(url_for("auth.login"))
 
     return render_template("auth/resend_verification.html", form=form)
+
+
+@bp.route("/konto", methods=["GET", "POST"])
+@login_required
+def account():
+    user = cast(Any, current_user)
+    form = AccountForm()
+    if user.handle:
+        return render_template("auth/account.html", form=form)
+    if form.validate_on_submit():
+        handle = _as_str(form.handle.data).strip()
+        conflict = User.query.filter(
+            db.func.lower(User.handle_normalized) == handle.lower(),
+            User.id != user.id,
+        ).first()
+        if conflict is not None:
+            form.handle.errors.append("Dieser Username ist bereits vergeben.")
+        else:
+            user.handle = handle
+            user.handle_normalized = handle.lower()
+            db.session.commit()
+            flash("Username erfolgreich gesetzt.", "success")
+            return redirect(url_for("auth.account"))
+    return render_template("auth/account.html", form=form)
 
 
 @bp.route("/passwort-aendern", methods=["GET", "POST"])
