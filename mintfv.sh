@@ -603,6 +603,18 @@ create_grafana_token() {
         log_warn "GRAFANA_TOKEN ist bereits gesetzt – der neue Token ersetzt ihn nach dem Eintragen."
     fi
 
+    local http_code
+    http_code=$(docker compose exec -T \
+        -e GU="$admin_user" -e GP="$GRAFANA_ADMIN_PASSWORD" \
+        grafana sh -s <<'INNER'
+curl -s -o /dev/null -w '%{http_code}' -u "$GU:$GP" http://localhost:3000/api/org
+INNER
+)
+    if [ "$http_code" != "200" ]; then
+        log_error "Grafana-Login fehlgeschlagen (HTTP $http_code). GRAFANA_ADMIN_USER/GRAFANA_ADMIN_PASSWORD in $CONFIG_FILE prüfen."
+        exit 1
+    fi
+
     sa_id=$(docker compose exec -T \
         -e GU="$admin_user" -e GP="$GRAFANA_ADMIN_PASSWORD" \
         grafana sh -s <<'INNER'
