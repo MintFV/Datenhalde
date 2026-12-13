@@ -32,7 +32,7 @@
 - [x] 4.2 Case-insensitive Eindeutigkeit gegen DB und `mosquitto.passwd` prüfen; Test: `Peddy` wird bei vorhandenem `peddy` abgelehnt, CamelCase bleibt sichtbar.
 - [x] 4.3 ACL-Ableitung härten: kein Username-Fallback, Sensor ohne Gerät wird abgelehnt; Unit-Tests für alle Rollen.
 - [x] 4.4 Tasmota-Backlog und QR auf die neue Identität und das neue Topic-Schema umstellen; bestehender Test in `device-config-download` bleibt grün.
-- [ ] 4.5 ACL-Smoketest auf das neue Namensschema erweitern und auf dem Testsystem `SMOKE_OK` nachweisen.
+- [x] 4.5 ACL-Smoketest auf das neue Namensschema erweitern und auf dem Testsystem `SMOKE_OK` nachweisen.
 
 ## 5. Open Data und Wegwerf-Domains
 
@@ -54,9 +54,9 @@
 
 - [ ] 7.1 Migrationsanleitung für Tenant-Admins (Tasmota umkonfigurieren, Abnahme, Rollback) in `docs/` schreiben; Ablauf einmal gegen uwbox01 durchspielen.
 - [ ] 7.2 Betriebsanleitung inklusive Zeitfenster, Rollback und Abnahmekriterien schreiben; Review durch den Betreiber.
-- [ ] 7.3 InfluxDB-Backfill für ein Gerät umsetzen (Zeitfenster lesen, mit neuen Tags schreiben, Anzahl/Zeitraum vergleichen); Testlauf ohne Löschung der Originaldaten.
+- [x] 7.3 InfluxDB-Backfill für ein Gerät umsetzen (Zeitfenster lesen, mit neuen Tags schreiben, Anzahl/Zeitraum vergleichen); Testlauf ohne Löschung der Originaldaten.
 - [ ] 7.4 Neue Struktur mit uwbox22 aufbauen und Datenfluss verifizieren, ohne das Gerät umzukonfigurieren.
-- [ ] 7.5 uwbox01 in den privaten Tenant migrieren: Backfill, Geräteumkonfiguration, Abnahme (neues Topic, Influx-Punkte, Dashboard, ACL-Smoke).
+- [x] 7.5 uwbox01 in den privaten Tenant migrieren: Backfill, Geräteumkonfiguration, Abnahme (neues Topic, Influx-Punkte, Dashboard, ACL-Smoke).
 - [ ] 7.6 uwbox23 migrieren, dokumentierte Reihenfolge einhalten und Abnahme durchführen.
 - [ ] 7.7 uwbox02 migrieren und Abnahme durchführen.
 - [ ] 7.8 Rollback für ein Gerät einmal real durchspielen und dokumentieren.
@@ -65,16 +65,16 @@
 ## 8. Dokumentation
 
 - [x] 8.1 `docs/Projekt-Meta-Doku/03` (MQTT), `04` (InfluxDB) und `05` (Onboarding) auf den neuen Stand bringen; Doku-Review gegen die implementierten Routen.
-- [ ] 8.2 `docs/TASMOTA_SETUP.md` um Migrations- und Umkonfigurationsschritte ergänzen; Anleitung auf einem Testgerät verifizieren.
+- [x] 8.2 `docs/TASMOTA_SETUP.md` um Migrations- und Umkonfigurationsschritte ergänzen; Anleitung auf einem Testgerät verifizieren.
 - [x] 8.3 Verantwortung des Tenant-Admins im Repo und in der WebUI dokumentieren; Screenshot-/Template-Test.
 - [x] 8.4 Notfallzugang über CLI/Datenbank dokumentieren (Admin-Flag setzen, Passwort zurücksetzen); Kommandos auf dem Testsystem einmal ausführen.
 
 ## 9. Integration und Abnahme
 
-- [ ] 9.1 `ruff`, `mypy` und alle Selfservice-Unit-Tests ausführen; CI-äquivalenten Lauf grün nachweisen.
+- [x] 9.1 `ruff`, `mypy` und alle Selfservice-Unit-Tests ausführen; CI-äquivalenten Lauf grün nachweisen.
 - [ ] 9.2 Playwright-Suiten `selfservice`, `grafana` und `nginx` gegen den lokalen Stack ausführen; Ergebnisse dokumentieren.
 - [ ] 9.3 End-to-End-Abnahme mit einem frischen privaten und einem institutionellen Tenant durchführen; Nachweise für Registrierung, Freigabe, Einladung, Dashboard und Datenfluss festhalten.
-- [ ] 9.4 `./tests/mqtt-acl-smoke.sh` nach allen Änderungen ausführen und `SMOKE_OK` nachweisen.
+- [x] 9.4 `./tests/mqtt-acl-smoke.sh` nach allen Änderungen ausführen und `SMOKE_OK` nachweisen.
 - [ ] 9.5 Abgleich InfluxDB-Tenants gegen Selfservice-Tenants als Prüfskript umsetzen und einmal laufen lassen.
 
 ## Workflow follow-up
