@@ -86,7 +86,15 @@ if [ "$CANARY_USER" = "de-hh-mintfv-uwbox23" ] && grep -Fqx 'user de-hh-mintfv.u
 	CANARY_TENANT="de-hh-mintfv"
 	CANARY_DEVICE="uwbox23"
 fi
-echo "Canary: $CANARY_USER ($CANARY_TENANT${CANARY_DEVICE:+/$CANARY_DEVICE})"
+NEW_CANARY_USER="${NEW_CANARY_USER:-de-hh-privat-peddy.uwbox01}"
+NEW_CANARY_TOPIC="${NEW_CANARY_TOPIC:-umweltbox/de-hh-privat-peddy/uwbox01}"
+NEW_CANARY_TENANT="${NEW_CANARY_TENANT:-de-hh-privat-peddy}"
+NEW_CANARY_DEVICE="${NEW_CANARY_DEVICE:-uwbox01}"
+
+CANARIES=("$CANARY_USER|$CANARY_TOPIC|$CANARY_TENANT|$CANARY_DEVICE|uwbox23|uwbox23")
+if grep -Fqx "user $NEW_CANARY_USER" "$TMP/acl"; then
+	CANARIES+=("$NEW_CANARY_USER|$NEW_CANARY_TOPIC|$NEW_CANARY_TENANT|$NEW_CANARY_DEVICE|uwbox01 (neu)|uwbox01")
+fi
 
 # shellcheck disable=SC2016
 EXPECTED_SMOKE=$(printf '%s\n' \
@@ -95,14 +103,23 @@ EXPECTED_SMOKE=$(printf '%s\n' \
 	"topic read $CANARY_TOPIC/#" \
 	'topic read $SYS/broker/version')
 
-# shellcheck disable=SC2016
-EXPECTED_REF=$(printf '%s\n' \
-	"topic write $CANARY_TOPIC/#" \
-	"topic read $CANARY_TOPIC/cmnd/#" \
-	'topic read $SYS/broker/version')
+check_acl() {
+	local user="$1" topic="$2" label="$3" expected
+	# shellcheck disable=SC2016
+	expected=$(printf '%s\n' \
+		"topic write $topic/#" \
+		"topic read $topic/cmnd/#" \
+		'topic read $SYS/broker/version')
+	[ "$(extract_rules "$user")" = "$expected" ] || fail acl "Referenzgerät $label ist verändert"
+	echo "PASS: ACL $label"
+}
 
 [ "$(extract_rules mintfv-smoketest)" = "$EXPECTED_SMOKE" ] || fail acl "Testidentität hat nicht die erwarteten vier Regeln"
-[ "$(extract_rules "$CANARY_USER")" = "$EXPECTED_REF" ] || fail acl "Referenzgerät uwbox23 ist verändert"
+for canary in "${CANARIES[@]}"; do
+	IFS='|' read -r user topic tenant device acl_label influx_label <<<"$canary"
+	echo "Canary: $user ($tenant${device:+/$device})"
+	check_acl "$user" "$topic" "$acl_label"
+done
 publish_result acl 1
 echo "PASS: statische ACL-Prüfung"
 
@@ -120,8 +137,12 @@ grep -q "$PAYLOAD" "$TMP/sub_out" || fail mqtt "Testnachricht nicht zugestellt"
 publish_result mqtt 1
 echo "PASS: MQTT-Round-Trip"
 
-COUNT=$(
-	docker compose exec -T -e CANARY_TENANT="$CANARY_TENANT" -e CANARY_DEVICE="$CANARY_DEVICE" influxdb sh -s <<'INNER'
+CANARY_TOTAL=0
+
+check_influx() {
+	local tenant="$1" device="$2" label="$3" count
+	count=$(
+		docker compose exec -T -e CANARY_TENANT="$tenant" -e CANARY_DEVICE="$device" influxdb sh -s <<'INNER'
 T=$(sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /var/lib/influxdb3/tokens/admin.token | head -1)
 FILTER="tenant_id = '$CANARY_TENANT'"
 if [ -n "$CANARY_DEVICE" ]; then
@@ -129,13 +150,20 @@ if [ -n "$CANARY_DEVICE" ]; then
 fi
 influxdb3 query -d mintfv --token "$T" --format csv "SELECT count(*) AS n FROM sensors WHERE time > now() - interval '30 minutes' AND $FILTER" | tail -n +2 | head -n 1 | cut -d, -f1
 INNER
-)
-case "$COUNT" in
-'' | *[!0-9]*) fail canary "InfluxDB-Abfrage lieferte keinen Zähler" ;;
-esac
-[ "$COUNT" -gt 0 ] || fail canary "Keine aktuellen uwbox23-Daten in InfluxDB"
-publish_result canary 1 "$COUNT"
-echo "PASS: InfluxDB-Canary ($COUNT Punkte / 30 min)"
+	)
+	case "$count" in
+	'' | *[!0-9]*) fail canary "InfluxDB-Abfrage für $label lieferte keinen Zähler" ;;
+	esac
+	[ "$count" -gt 0 ] || fail canary "Keine aktuellen $label-Daten in InfluxDB"
+	CANARY_TOTAL=$((CANARY_TOTAL + count))
+	echo "PASS: InfluxDB $label ($count Punkte)"
+}
+
+for canary in "${CANARIES[@]}"; do
+	IFS='|' read -r user topic tenant device acl_label influx_label <<<"$canary"
+	check_influx "$tenant" "$device" "$influx_label"
+done
+publish_result canary 1 "$CANARY_TOTAL"
 
 publish_result overall 1
 echo "SMOKE_OK"
