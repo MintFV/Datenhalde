@@ -125,10 +125,13 @@ class DeviceForm(FlaskForm):
         "Beschreibung",
         validators=[Optional(), Length(max=200)],
     )
+    opendata_consent = BooleanField("Open-Data-Einwilligung")
+    submit = SubmitField("Speichern")
+
+
+class DeviceLinkForm(DeviceForm):
     mqtt_account_id = SelectField(
         "MQTT-Account",
         choices=[("", "— keiner —")],
         validators=[Optional()],
     )
-    opendata_consent = BooleanField("Open-Data-Einwilligung")
-    submit = SubmitField("Speichern")

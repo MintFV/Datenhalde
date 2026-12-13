@@ -20,10 +20,12 @@
                         {{ form.device_type.label(class="form-label") }}
                         {{ form.device_type(class="form-select") }}
                     </div>
+                    {% if form.mqtt_account_id is defined %}
                     <div class="col-md-6 mb-3">
                         {{ form.mqtt_account_id.label(class="form-label") }}
                         {{ form.mqtt_account_id(class="form-select") }}
                     </div>
+                    {% endif %}
                 </div>
                 <div class="mb-3">
                     {{ form.description.label(class="form-label") }}

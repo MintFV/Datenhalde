@@ -1,3 +1,4 @@
+import secrets
 from typing import Any, cast
 
 from flask import (
@@ -25,10 +26,13 @@ from ..consent import (
 from ..extensions import db
 from ..grafana import service as grafana_service
 from ..models import Device, MqttAccount, Tenant, TenantMembership, User
+from ..mqtt import service as mqtt_service
+from ..mqtt.tasmota import backlog_for
 from ..permissions import can_manage_devices, can_manage_tenant, can_view_tenant
 from . import bp
 from .forms import (
     DeviceForm,
+    DeviceLinkForm,
     InviteMemberForm,
     PrivateTenantForm,
     TenantRequestForm,
@@ -332,10 +336,6 @@ def members(tenant_id: int):
 def device_create(tenant_id: int):
     tenant = _manage_tenant(tenant_id)
     form = DeviceForm()
-    form.mqtt_account_id.choices = [("", "— keiner —")] + [
-        (str(account.id), account.username)
-        for account in MqttAccount.query.filter_by(tenant_id=tenant.id).all()
-    ]
 
     if form.validate_on_submit():
         if not form.opendata_consent.data:
@@ -349,30 +349,73 @@ def device_create(tenant_id: int):
                 tenant=tenant,
                 opendata_text=OPENDATA_CONSENT_TEXT,
             )
-        existing_devices = Device.query.filter_by(tenant_id=tenant.id).all()
-        if any(device.device_id == form.device_id.data for device in existing_devices):
+        device_id = (form.device_id.data or "").strip()
+        existing = Device.query.filter_by(
+            tenant_id=tenant.id,
+            device_id=device_id,
+        ).first()
+        if existing is not None:
             flash(
-                f'Gerät "{form.device_id.data}" existiert in diesem Tenant bereits.',
+                f'Gerät "{device_id}" existiert in diesem Tenant bereits.',
                 "danger",
             )
         else:
-            selected = form.mqtt_account_id.data
-            account = db.session.get(MqttAccount, int(selected)) if selected else None
-            if account is not None and account.tenant_id != tenant.id:
-                abort(403)
-            device = Device(
-                tenant_id=tenant.id,
-                device_id=form.device_id.data.strip(),
-                device_type=form.device_type.data,
-                description=(form.description.data or "").strip() or None,
-                mqtt_account_id=account.id if account else None,
-                opendata_consent_at=consent_now(),
-                opendata_consent_version=OPENDATA_CONSENT_VERSION,
+            password = secrets.token_urlsafe(18)
+            username = ""
+            try:
+                username = mqtt_service.provision_mqtt_account(
+                    password=password,
+                    tenant_id=tenant.tenant_id,
+                    role="sensor",
+                    device_id=device_id,
+                )
+                account = MqttAccount(
+                    tenant_id=tenant.id,
+                    username=username,
+                    username_normalized=mqtt_service.normalize_identifier(username),
+                    role="sensor",
+                )
+                db.session.add(account)
+                db.session.flush()
+                device = Device(
+                    tenant_id=tenant.id,
+                    device_id=device_id,
+                    device_type=form.device_type.data,
+                    description=(form.description.data or "").strip() or None,
+                    mqtt_account_id=account.id,
+                    opendata_consent_at=consent_now(),
+                    opendata_consent_version=OPENDATA_CONSENT_VERSION,
+                )
+                db.session.add(device)
+                db.session.commit()
+            except (OSError, ValueError, RuntimeError):
+                db.session.rollback()
+                if username:
+                    mqtt_service.deprovision_mqtt_account(username)
+                flash("Gerät oder MQTT-Zugang konnte nicht angelegt werden.", "danger")
+                return render_template(
+                    "tenant/device_form.html",
+                    form=form,
+                    tenant=tenant,
+                    opendata_text=OPENDATA_CONSENT_TEXT,
+                )
+
+            flash(
+                f'Gerät "{device_id}" mit MQTT-Zugang "{username}" angelegt.',
+                "success",
             )
-            db.session.add(device)
-            db.session.commit()
-            flash(f'Gerät "{device.device_id}" angelegt.', "success")
-            return redirect(url_for("tenant.overview"))
+            return render_template(
+                "mqtt/credentials.html",
+                username=username,
+                password=password,
+                tenant=tenant,
+                topic=mqtt_service.topic_for(
+                    tenant.tenant_id,
+                    "sensor",
+                    device_id,
+                ),
+                backlog=backlog_for(tenant, username, password, device),
+            )
 
     return render_template(
         "tenant/device_form.html",
@@ -387,7 +430,7 @@ def device_create(tenant_id: int):
 def device_edit(device_id: int):
     device = _device(device_id)
     tenant = _manage_tenant(device.tenant_id)
-    form = DeviceForm()
+    form = DeviceLinkForm()
     if request.method == "GET":
         form.device_id.data = device.device_id
         form.device_type.data = device.device_type

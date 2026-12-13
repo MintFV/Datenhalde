@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable
 from typing import Any, ParamSpec, Protocol, TypeVar, cast
 
-from flask import current_app, flash, redirect, render_template, url_for
+from flask import flash, redirect, render_template, url_for
 
 from ..extensions import db
 from ..models import Device, MqttAccount
@@ -18,11 +18,7 @@ from .forms import (
     DeleteMqttAccountForm,
 )
 from .service import topic_for
-from .tasmota import (
-    INVALID_PASSWORD_MESSAGE,
-    build_tasmota_backlog,
-    is_tasmota_password_safe,
-)
+from .tasmota import backlog_for
 
 logger = logging.getLogger(__name__)
 
@@ -76,26 +72,6 @@ def _active_tenant() -> TenantProtocol | None:
         )
         return None
     return tenant
-
-
-def _tasmota_backlog(
-    tenant: TenantProtocol,
-    username: str,
-    password: str,
-    device: Device | None,
-) -> str | None:
-    if device is None or device.device_type != "tasmota":
-        return None
-    if not is_tasmota_password_safe(password):
-        flash(INVALID_PASSWORD_MESSAGE, "warning")
-        return None
-    return build_tasmota_backlog(
-        domain=str(current_app.config["DOMAIN"]),
-        tenant_id=tenant.tenant_id,
-        device_id=device.device_id,
-        username=username,
-        password=password,
-    )
 
 
 @bp.route("/")
@@ -217,7 +193,7 @@ def create():
                 password=password,
                 tenant=tenant,
                 topic=topic_for(tenant.tenant_id, role, device_id),
-                backlog=_tasmota_backlog(tenant, username, password, device),
+                backlog=backlog_for(tenant, username, password, device),
             )
         except (OSError, ValueError, RuntimeError):
             logger.exception(
@@ -271,7 +247,7 @@ def change_password(account_id: int):
                     account.role,
                     account.device.device_id if account.device else None,
                 ),
-                backlog=_tasmota_backlog(
+                backlog=backlog_for(
                     tenant,
                     account.username,
                     new_password,

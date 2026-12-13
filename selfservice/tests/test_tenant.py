@@ -496,6 +496,38 @@ def _set_membership_role(test_app, user_id: int, tenant_id: int, role: str) -> N
         db.session.commit()
 
 
+def test_device_creation_auto_creates_sensor_account(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    login(make_user("auto-device@example.test", tenant_id=tenant_id))
+    response = client.post(
+        f"/selfservice/tenant/{tenant_id}/geraete/neu",
+        data={
+            "device_id": "uwbox01",
+            "device_type": "tasmota",
+            "opendata_consent": "y",
+        },
+    )
+
+    assert response.status_code == 200
+    html = response.data.decode()
+    assert "de-hh-gs-test.uwbox01" in html
+    assert "MqttPassword" in html
+    with test_app.app_context():
+        device = Device.query.one()
+        account = MqttAccount.query.one()
+        assert device.mqtt_account_id == account.id
+        assert account.username == "de-hh-gs-test.uwbox01"
+        assert account.role == "sensor"
+        with open(test_app.config["MOSQUITTO_ACL_FILE"], encoding="utf-8") as handle:
+            acl = handle.read()
+        assert "topic write umweltbox/de-hh-gs-test/uwbox01/#" in acl
+
+
 def test_viewer_cannot_create_device(test_app, client, make_user, login):
     with test_app.app_context():
         tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
@@ -536,7 +568,7 @@ def test_member_device_permission_follows_tenant_setting(test_app, client, make_
             "opendata_consent": "y",
         },
     )
-    assert allowed.status_code == 302
+    assert allowed.status_code == 200
 
     with test_app.app_context():
         tenant = db.session.get(Tenant, tenant_id)
