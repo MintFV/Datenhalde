@@ -38,6 +38,7 @@ from .service import (
     ensure_membership,
     generate_tenant_id,
     invite_member,
+    is_valid_handle,
     request_membership,
 )
 
@@ -146,7 +147,10 @@ def request_private_tenant():
     user = _user()
     form = PrivateTenantForm()
     if request.method == "GET":
-        form.handle.data = user.handle
+        if user.handle:
+            form.handle.data = user.handle
+        elif is_valid_handle(user.display_name or ""):
+            form.handle.data = user.display_name
     handle_locked = bool(user.handle)
     preview_id = None
     if form.validate_on_submit():

@@ -5,6 +5,12 @@ from ..extensions import db
 from ..models import Tenant, TenantMembership, User
 
 TENANT_ID_RE = re.compile(r"^[a-z]{2}-[a-z]{2}-[a-z0-9-]+$")
+HANDLE_RE = re.compile(r"^[A-Za-z0-9-]{3,40}$")
+
+
+def is_valid_handle(value: str) -> bool:
+    return bool(HANDLE_RE.fullmatch(value))
+
 
 BUNDESLAENDER = [
     ("bw", "Baden-Württemberg"),

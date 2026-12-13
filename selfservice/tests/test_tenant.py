@@ -100,6 +100,30 @@ def test_device_crud_is_scoped_to_tenant(test_app, client, make_user, login):
     assert client.get(f"/selfservice/tenant/geraete/{device_id}/bearbeiten").status_code == 403
 
 
+def test_private_tenant_form_prefills_display_name_when_valid(test_app, client, make_user, login):
+    user_id = make_user("prefill@example.com")
+    login(user_id)
+
+    response = client.get("/selfservice/tenant/privat")
+    html = response.data.decode()
+
+    assert 'value="prefill"' in html
+    assert "readonly" not in html
+
+
+def test_private_tenant_form_skips_invalid_display_name(test_app, client, make_user, login):
+    user_id = make_user("invalid@example.com")
+    with test_app.app_context():
+        user = db.session.get(User, user_id)
+        user.display_name = "Max Mustermann"
+        db.session.commit()
+    login(user_id)
+
+    response = client.get("/selfservice/tenant/privat")
+
+    assert 'value="Max Mustermann"' not in response.data.decode()
+
+
 def test_private_tenant_form_locks_existing_handle(test_app, client, make_user, login):
     user_id = make_user("lock@example.com")
     with test_app.app_context():

@@ -32,7 +32,7 @@ class TenantRequestForm(FlaskForm):
 
 
 class PrivateTenantForm(FlaskForm):
-    name = StringField("Anzeigename", validators=[Optional(), Length(max=200)])
+    name = StringField("Tenant-Name", validators=[Optional(), Length(max=200)])
     bundesland = SelectField(
         "Bundesland",
         choices=BUNDESLAENDER,
