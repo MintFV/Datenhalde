@@ -40,7 +40,7 @@ def test_ensure_tenant_user_creates_and_sets_editor(test_app, monkeypatch):
     calls = []
     lookup_count = 0
 
-    def fake_api(method, path, payload=None):
+    def fake_admin_api(method, path, payload=None):
         nonlocal lookup_count
         calls.append((method, path, payload))
         if method == "GET":
@@ -50,6 +50,11 @@ def test_ensure_tenant_user_creates_and_sets_editor(test_app, monkeypatch):
             return {"id": 7, "login": "tenant-x"}
         return {}
 
+    def fake_api(method, path, payload=None):
+        calls.append((method, path, payload))
+        return {}
+
+    monkeypatch.setattr(service, "_admin_api", fake_admin_api)
     monkeypatch.setattr(service, "_api", fake_api)
 
     with test_app.app_context():
@@ -80,6 +85,25 @@ def test_ensure_folder_permissions_is_tenant_scoped(test_app, monkeypatch):
             {"items": [{"userId": 7, "permission": 2}]},
         )
     ]
+
+
+def test_sync_system_protects_system_and_default_folder(test_app, monkeypatch):
+    protected = []
+    monkeypatch.setattr(service, "ensure_folder", lambda uid, title: {"uid": uid})
+    monkeypatch.setattr(service, "datasource_uid", lambda: "ds-uid")
+    monkeypatch.setattr(service, "_lookup_user", lambda login: {"id": 1})
+    monkeypatch.setattr(
+        service,
+        "ensure_folder_permissions",
+        lambda uid, user_id, permission=2: protected.append((uid, user_id, permission)),
+    )
+    monkeypatch.setattr(service, "folder_uid_by_title", lambda title: "mintfv-uid")
+    monkeypatch.setattr(service, "_save_dashboard", lambda dashboard, folder: None)
+
+    with test_app.app_context():
+        service.sync_system()
+
+    assert protected == [("system", 1, 4), ("mintfv-uid", 1, 4)]
 
 
 def test_tenant_dashboard_has_constant_tenant_and_fixed_source():
@@ -133,6 +157,7 @@ def test_publish_dashboard_creates_and_reuses_token(test_app, monkeypatch):
 
 def test_sync_tenant_orchestrates_folder_user_permissions_and_dashboard(test_app, monkeypatch):
     saved = []
+    monkeypatch.setattr(service, "can_manage_users", lambda: True)
     monkeypatch.setattr(service, "ensure_folder", lambda uid, title: {"uid": uid})
     monkeypatch.setattr(service, "ensure_tenant_user", lambda tenant_id: {"id": 7})
     monkeypatch.setattr(

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import json
 import secrets
 import urllib.error
@@ -28,7 +29,20 @@ def is_configured() -> bool:
     return bool(_config("GRAFANA_URL")) and bool(_config("GRAFANA_TOKEN"))
 
 
-def _api(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
+def can_manage_users() -> bool:
+    return (
+        is_configured()
+        and bool(_config("GRAFANA_ADMIN_USER"))
+        and bool(_config("GRAFANA_ADMIN_PASSWORD"))
+    )
+
+
+def _request(
+    method: str,
+    path: str,
+    payload: dict[str, Any] | None,
+    authorization: str,
+) -> Any:
     base = _config("GRAFANA_URL").rstrip("/")
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(
@@ -36,7 +50,7 @@ def _api(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
         data=data,
         method=method,
         headers={
-            "Authorization": f"Bearer {_config('GRAFANA_TOKEN')}",
+            "Authorization": authorization,
             "Content-Type": "application/json",
             "Accept": "application/json",
         },
@@ -53,6 +67,26 @@ def _api(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
     except urllib.error.URLError as error:
         raise GrafanaError(f"{method} {path}: {error.reason}") from error
     return json.loads(body) if body else None
+
+
+def _api(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
+    return _request(
+        method,
+        path,
+        payload,
+        f"Bearer {_config('GRAFANA_TOKEN')}",
+    )
+
+
+def _admin_api(
+    method: str,
+    path: str,
+    payload: dict[str, Any] | None = None,
+) -> Any:
+    credentials = base64.b64encode(
+        f"{_config('GRAFANA_ADMIN_USER')}:{_config('GRAFANA_ADMIN_PASSWORD')}".encode()
+    ).decode("ascii")
+    return _request(method, path, payload, f"Basic {credentials}")
 
 
 def tenant_folder_uid(tenant_id: str) -> str:
@@ -94,7 +128,7 @@ def datasource_uid(name: str = DEFAULT_DATASOURCE) -> str:
 def _lookup_user(login: str) -> dict[str, Any] | None:
     quoted = urllib.parse.quote(login, safe="")
     try:
-        user: dict[str, Any] = _api(
+        user: dict[str, Any] = _admin_api(
             "GET",
             f"/api/users/lookup?loginOrEmail={quoted}",
         )
@@ -110,7 +144,7 @@ def ensure_tenant_user(tenant_id: str) -> dict[str, Any]:
     user = _lookup_user(login)
     if user is None:
         domain = _config("DOMAIN") or "localhost"
-        _api(
+        _admin_api(
             "POST",
             "/api/admin/users",
             {
@@ -133,7 +167,7 @@ def reset_tenant_password(tenant_id: str) -> str:
     if user is None:
         raise GrafanaError("Grafana-Benutzer existiert nicht")
     password = secrets.token_urlsafe(18)
-    _api(
+    _admin_api(
         "PUT",
         f"/api/admin/users/{user['id']}/password",
         {"password": password},
@@ -141,12 +175,32 @@ def reset_tenant_password(tenant_id: str) -> str:
     return password
 
 
-def ensure_folder_permissions(folder_uid: str, user_id: int) -> None:
+def ensure_folder_permissions(
+    folder_uid: str,
+    user_id: int,
+    permission: int = 2,
+) -> None:
     _api(
         "POST",
         f"/api/folders/{folder_uid}/permissions",
-        {"items": [{"userId": user_id, "permission": 2}]},
+        {"items": [{"userId": user_id, "permission": permission}]},
     )
+
+
+def folder_uid_by_title(title: str) -> str | None:
+    folders: list[dict[str, Any]] = _api("GET", "/api/folders?limit=100")
+    for folder in folders:
+        if folder.get("title") == title:
+            uid = folder.get("uid")
+            return uid if isinstance(uid, str) else None
+    return None
+
+
+def _protect_folder(folder_uid: str) -> None:
+    admin = _lookup_user(_config("GRAFANA_ADMIN_USER"))
+    if admin is None:
+        raise GrafanaError("Grafana-Admin-Benutzer nicht gefunden")
+    ensure_folder_permissions(folder_uid, admin["id"], 4)
 
 
 def _save_dashboard(dashboard: dict[str, Any], folder_uid: str) -> dict[str, Any]:
@@ -290,6 +344,8 @@ def publish_dashboard(dashboard_uid: str) -> str:
 
 
 def sync_tenant(tenant: Any) -> None:
+    if not can_manage_users():
+        raise GrafanaError("Grafana-Admin-Zugangsdaten fehlen")
     folder = ensure_folder(
         tenant_folder_uid(tenant.tenant_id),
         f"Tenant {tenant.tenant_id}",
@@ -305,5 +361,9 @@ def sync_tenant(tenant: Any) -> None:
 
 def sync_system() -> None:
     folder = ensure_folder(SYSTEM_FOLDER_UID, "System")
+    _protect_folder(folder["uid"])
+    default_folder = folder_uid_by_title("MintFV")
+    if default_folder:
+        _protect_folder(default_folder)
     datasource = datasource_uid()
     _save_dashboard(admin_dashboard(datasource), folder["uid"])

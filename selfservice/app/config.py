@@ -25,6 +25,8 @@ class Config:
     # Grafana-API (Ordner, Benutzer und Dashboards pro Tenant)
     GRAFANA_URL = os.environ.get("GRAFANA_URL", "http://grafana:3000")
     GRAFANA_TOKEN = os.environ.get("GRAFANA_TOKEN", "")
+    GRAFANA_ADMIN_USER = os.environ.get("GRAFANA_ADMIN_USER", "admingrafana")
+    GRAFANA_ADMIN_PASSWORD = os.environ.get("GRAFANA_ADMIN_PASSWORD", "")
 
     # E-Mail (Flask-Mailman, interner smtp-relay Container)
     MAIL_SERVER = os.environ.get("SMTP_HOST", "smtp-relay")
