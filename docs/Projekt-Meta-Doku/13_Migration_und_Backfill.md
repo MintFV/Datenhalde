@@ -38,7 +38,11 @@ docker compose -f docker-compose.yaml -f /tmp/mintfv-migration/influx-override.y
 ```
 
 1 GiB Memory-Limit führte beim WAL-Replay zu OOMKills; 4 GiB liefen stabil.
-Nach Abschluss der Migration die Override entfernen und InfluxDB normal neu erstellen.
+
+**Memory-Limit bis zum Abschluss aller Migrationen auf 4 GiB lassen.**
+Danach zurück auf 1 GiB. Bei erneutem OOM das Limit in 500-MB-Schritten
+erhöhen, bis InfluxDB stabil startet. Die Query-Limit-Override wird nach der
+Migration entfernt und InfluxDB normal neu erstellt.
 
 ## Ausführung
 
