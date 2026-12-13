@@ -16,6 +16,17 @@ Die Topic-Struktur ist so designed, dass sie:
 umweltbox/{tenant-id}/{device-id}/{category}/{measurement}
 ```
 
+### Pfadvertrag
+
+- `umweltbox` ist der Plattform-Namespace (Wurzel). Er bleibt vorerst fest; eine Verallgemeinerung für andere Anwendungsfälle wäre eine eigene Migration.
+- Danach folgen immer `{tenant_id}` und `{device_id}` – für alle Gerätetypen gleich.
+- Tasmota-Geräte hängen darunter ihre eigenen Präfixe: `tele/`, `stat/`, `cmnd/`.
+- Generische Geräte (Raspberry Pi, Telegraf, ESP ohne Tasmota) hängen `{category}/{measurement}` an.
+- Tasmota-Beispiel: `umweltbox/de-hh-mintfv/uwbox23/tele/SENSOR` mit `Topic uwbox23` und `FullTopic umweltbox/de-hh-mintfv/%topic%/%prefix%/`.
+- Generisches Beispiel: `umweltbox/de-hh-mintfv/raspi4/environment/temperature`.
+
+Node-RED entscheidet anhand des Pfadmusters, nicht anhand einzelner Geräte, welcher Verarbeitungspfad greift.
+
 ### Komponenten erklärt
 
 | Ebene | Beschreibung | Beispiele | Regex-Validierung |

@@ -5,8 +5,8 @@ from app.extensions import db
 from app.models import Device, MqttAccount, Tenant
 from app.mqtt.service import create_mqtt_user
 from app.mqtt.tasmota import (
-    FULL_TOPIC,
     build_tasmota_backlog,
+    full_topic,
     is_tasmota_password_safe,
 )
 
@@ -14,18 +14,18 @@ from app.mqtt.tasmota import (
 def test_build_tasmota_backlog():
     result = build_tasmota_backlog(
         domain="mintfv.peddy.net",
-        topic="umweltbox/de-hh-gs-test/esp01",
+        tenant_id="de-hh-gs-test",
+        device_id="esp01",
         username="test-sensor",
         password="sicheres-passwort",
-        client="esp01",
     )
     assert result == (
         "Backlog0 MqttHost mintfv.peddy.net; MqttPort 8883; MqttUser test-sensor; "
-        "MqttPassword sicheres-passwort; MqttClient esp01; "
-        "Topic umweltbox/de-hh-gs-test/esp01; "
-        "FullTopic umweltbox/%topic%/%prefix%/; SetOption3 1; TelePeriod 300"
+        "MqttPassword sicheres-passwort; MqttClient esp01; Topic esp01; "
+        "FullTopic umweltbox/de-hh-gs-test/%topic%/%prefix%/; "
+        "SetOption3 1; TelePeriod 300"
     )
-    assert FULL_TOPIC == "umweltbox/%topic%/%prefix%/"
+    assert full_topic("de-hh-gs-test") == "umweltbox/de-hh-gs-test/%topic%/%prefix%/"
 
 
 @pytest.mark.parametrize(
@@ -35,7 +35,7 @@ def test_build_tasmota_backlog():
 def test_unsafe_passwords_are_rejected(password):
     assert not is_tasmota_password_safe(password)
     with pytest.raises(ValueError, match="Backlog"):
-        build_tasmota_backlog("host", "topic", "user", password, "client")
+        build_tasmota_backlog("host", "de-hh-gs-test", "esp01", "user", password)
 
 
 @pytest.mark.parametrize(
@@ -89,8 +89,9 @@ def test_create_tasmota_account_provides_backlog(test_app, client, make_user, lo
     assert backlog == (
         "Backlog0 MqttHost example.test; MqttPort 8883; "
         "MqttUser de-hh-gs-test.esp01; MqttPassword sicheres-passwort; "
-        "MqttClient esp01; Topic umweltbox/de-hh-gs-test/esp01; "
-        "FullTopic umweltbox/%topic%/%prefix%/; SetOption3 1; TelePeriod 300"
+        "MqttClient esp01; Topic esp01; "
+        "FullTopic umweltbox/de-hh-gs-test/%topic%/%prefix%/; "
+        "SetOption3 1; TelePeriod 300"
     )
 
 
@@ -209,7 +210,8 @@ def test_change_password_provides_backlog(test_app, client, make_user, login):
     )
     assert response.status_code == 200
     assert "MqttPassword neues-passwort" in backlog
-    assert "Topic umweltbox/de-hh-gs-test/esp01" in backlog
+    assert "Topic esp01" in backlog
+    assert "FullTopic umweltbox/de-hh-gs-test/%topic%/%prefix%/" in backlog
 
 
 def test_change_password_reports_missing_mqtt_user(test_app, client, make_user, login):

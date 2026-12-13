@@ -30,6 +30,7 @@ Die Plattform hat heute drei getrennte Identitätswelten (Selfservice-Login, MQT
 
 - `mqtt-access-control`: Erzwungene MQTT-Username-Konvention, case-insensitive Eindeutigkeit, eindeutige Geräte-IDs pro Tenant und daraus abgeleitete ACL-Regeln.
 - `grafana-dashboards`: Tenant-eigene Dashboards mit Bereichstrennung, systemweite/Admin-Dashboards und öffentliche Dashboards mit rein lesendem InfluxDB-Zugriff.
+- `device-config-download`: Tasmota-Backlog verwendet `Topic {device_id}` und `FullTopic umweltbox/{tenant_id}/%topic%/%prefix%/`, damit Tenant und Gerät im Pfad bleiben und keine doppelte Wurzel entsteht.
 - `selfservice-account-security`: Case-insensitive Username-Prüfung, Sperrliste für Wegwerf-E-Mail-Domains mit Metadaten und sichere Seeding des Plattform-Admins.
 
 ## Impact

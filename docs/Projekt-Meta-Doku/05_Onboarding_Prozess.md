@@ -139,7 +139,7 @@ Das Portal generiert **fertige Konfigurationsdateien** für verschiedene Geräte
 
 `tasmota_config.txt`:
 ```
-Backlog0 MqttHost mintfv.peddy.net;   MqttPort 8883;   MqttUser de-by-gym-max-planck.esp01;   MqttPassword Xy9#mK2$qL8@vN3!;   MqttClient esp01;   Topic de-by-gym-max-planck/esp01;   FullTopic umweltbox/%topic%/%prefix%/;   SetOption3 1;   TelePeriod 300
+Backlog0 MqttHost mintfv.peddy.net;   MqttPort 8883;   MqttUser de-by-gym-max-planck.esp01;   MqttPassword Xy9#mK2$qL8@vN3!;   MqttClient esp01;   Topic esp01;   FullTopic umweltbox/de-by-gym-max-planck/%topic%/%prefix%/;   SetOption3 1;   TelePeriod 300
 ```
 
 **Verwendung**: Über Tasmota-Konsole einfügen. Der Selfservice erzeugt diese Zeile beim Anlegen oder Ändern des MQTT-Passworts als `tasmota_config.txt` und zeigt sie zusammen mit einem QR-Code nur einmalig an. `Topic` enthält `{tenant}/{device}`, `FullTopic` entspricht der Live-Konvention aus `docs/TASMOTA_SETUP.md`.

@@ -81,7 +81,6 @@ def _active_tenant() -> TenantProtocol | None:
 def _tasmota_backlog(
     tenant: TenantProtocol,
     username: str,
-    role: str,
     password: str,
     device: Device | None,
 ) -> str | None:
@@ -92,10 +91,10 @@ def _tasmota_backlog(
         return None
     return build_tasmota_backlog(
         domain=str(current_app.config["DOMAIN"]),
-        topic=topic_for(tenant.tenant_id, role, device.device_id),
+        tenant_id=tenant.tenant_id,
+        device_id=device.device_id,
         username=username,
         password=password,
-        client=device.device_id,
     )
 
 
@@ -218,7 +217,7 @@ def create():
                 password=password,
                 tenant=tenant,
                 topic=topic_for(tenant.tenant_id, role, device_id),
-                backlog=_tasmota_backlog(tenant, username, role, password, device),
+                backlog=_tasmota_backlog(tenant, username, password, device),
             )
         except (OSError, ValueError, RuntimeError):
             logger.exception(
@@ -275,7 +274,6 @@ def change_password(account_id: int):
                 backlog=_tasmota_backlog(
                     tenant,
                     account.username,
-                    account.role,
                     new_password,
                     account.device,
                 ),
