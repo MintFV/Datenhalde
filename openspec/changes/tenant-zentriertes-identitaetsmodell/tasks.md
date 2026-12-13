@@ -44,11 +44,11 @@
 ## 6. Grafana
 
 - [ ] 6.1 Ordner pro Tenant und Admin-Ordner provisionieren und Folder-Permissions auf die Tenant-Mitglieder begrenzen; API-Test für erlaubten und verweigerten Zugriff.
-- [ ] 6.2 Tenant-Dashboard-Vorlage mit konstanter, nicht editierbarer Tenant-Variable und fester InfluxDB-Quelle erstellen; Test prüft, dass die Variable im UI nicht änderbar ist.
+- [x] 6.2 Tenant-Dashboard-Vorlage mit konstanter, nicht editierbarer Tenant-Variable und fester InfluxDB-Quelle erstellen; Test prüft, dass die Variable im UI nicht änderbar ist.
 - [ ] 6.3 Admin-Vergleichs-Dashboard für mehrere Tenants im Admin-Ordner anlegen; Test prüft mehrfache Tenant-Auswahl und Verweigerung für Tenant-User.
-- [ ] 6.4 Öffentliches Dashboard über öffentlichen Link ohne Login bereitstellen; Test prüft Erreichbarkeit ohne Anmeldung und Verweigerung anderer Bereiche.
+- [x] 6.4 Öffentliches Dashboard über öffentlichen Link ohne Login bereitstellen; Test prüft Erreichbarkeit ohne Anmeldung und Verweigerung anderer Bereiche.
 - [ ] 6.5 Login-Modell umsetzen: Pro-Nutzer-Login prüfen, sonst geteilten Login pro Tenant; Test beschreibt den gewählten Fallback.
-- [ ] 6.6 Sicherstellen, dass Dashboards ausschließlich lesende Queries verwenden; Query-Inspector-Test oder statische Prüfung der JSON-Dateien.
+- [x] 6.6 Sicherstellen, dass Dashboards ausschließlich lesende Queries verwenden; Query-Inspector-Test oder statische Prüfung der JSON-Dateien.
 
 ## 7. Migration und Betrieb
 

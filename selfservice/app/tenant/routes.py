@@ -18,6 +18,7 @@ from ..auth.email import (
     send_tenant_request_email,
 )
 from ..extensions import db
+from ..grafana import service as grafana_service
 from ..models import Device, MqttAccount, Tenant, TenantMembership, User
 from ..permissions import can_manage_devices, can_manage_tenant, can_view_tenant
 from . import bp
@@ -61,6 +62,15 @@ def _admin_tenant(tenant_id: int) -> Tenant:
     if not can_manage_tenant(_user(), tenant):
         abort(403)
     return tenant
+
+
+def _sync_grafana(tenant: Tenant) -> None:
+    if not grafana_service.is_configured():
+        return
+    try:
+        grafana_service.sync_tenant(tenant)
+    except grafana_service.GrafanaError as error:
+        flash(f"Grafana-Synchronisierung fehlgeschlagen: {error}", "warning")
 
 
 def _device(device_id: int) -> Device:
@@ -182,6 +192,7 @@ def request_private_tenant():
                     user.handle_normalized = identifier.lower()
                 ensure_membership(user, tenant, "tenant-admin")
                 db.session.commit()
+                _sync_grafana(tenant)
                 flash(
                     f'Privater Tenant "{tenant.tenant_id}" angelegt.',
                     "success",
@@ -430,6 +441,7 @@ def admin_approve(tenant_id: int):
         abort(404)
     tenant.status = "active"
     db.session.commit()
+    _sync_grafana(tenant)
     flash(f'Tenant "{tenant.tenant_id}" freigegeben.', "success")
     return redirect(url_for("tenant.admin_tenants"))
 

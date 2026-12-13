@@ -41,6 +41,10 @@
                             <button type="submit" class="btn btn-sm btn-outline-warning">Suspendieren</button>
                         </form>
                         {% endif %}
+                        <form method="POST" action="{{ url_for('grafana.publish_public', dashboard_uid='tenant-' + tenant.tenant_id + '-overview') }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Grafana öffentlich</button>
+                        </form>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#query-{{ tenant.id }}">
                             Rückfrage
                         </button>

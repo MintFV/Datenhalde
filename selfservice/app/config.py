@@ -22,6 +22,10 @@ class Config:
     # Plattform-Admin (einziger Account, Seeding beim Containerstart)
     PLATFORM_ADMIN_EMAIL = os.environ.get("PLATFORM_ADMIN_EMAIL", "")
 
+    # Grafana-API (Ordner, Benutzer und Dashboards pro Tenant)
+    GRAFANA_URL = os.environ.get("GRAFANA_URL", "http://grafana:3000")
+    GRAFANA_TOKEN = os.environ.get("GRAFANA_TOKEN", "")
+
     # E-Mail (Flask-Mailman, interner smtp-relay Container)
     MAIL_SERVER = os.environ.get("SMTP_HOST", "smtp-relay")
     MAIL_PORT = int(os.environ.get("SMTP_PORT", "8025"))

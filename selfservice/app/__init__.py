@@ -52,11 +52,28 @@ def create_app() -> Flask:
 
     app.register_blueprint(tenant_bp, url_prefix="/selfservice")
 
+    from .grafana import bp as grafana_bp
+
+    app.register_blueprint(grafana_bp, url_prefix="/selfservice")
+
     @app.cli.command("seed-platform-admin")
     def seed_platform_admin_command() -> None:
         from .platform_admin import seed_platform_admin
 
         seed_platform_admin(app.config["PLATFORM_ADMIN_EMAIL"])
+
+    @app.cli.command("grafana-sync")
+    def grafana_sync_command() -> None:
+        from .grafana import service as grafana_service
+        from .models import Tenant
+
+        if not grafana_service.is_configured():
+            print("Grafana ist nicht konfiguriert (GRAFANA_TOKEN fehlt).")
+            return
+        grafana_service.sync_system()
+        for tenant in Tenant.query.filter_by(status="active").all():
+            grafana_service.sync_tenant(tenant)
+            print(f"Synchronisiert: {tenant.tenant_id}")
 
     # Health-Endpunkt (für Docker-Healthcheck + nginx)
     @app.route("/selfservice/health")

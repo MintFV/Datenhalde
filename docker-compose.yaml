@@ -647,6 +647,8 @@ services:
       - MOSQUITTO_RELOAD_DIR=/app/reload
       - TZ=${TZ:-Europe/Berlin}
       - GUNICORN_CMD_ARGS=--no-control-socket
+      - GRAFANA_URL=http://grafana:3000
+      - GRAFANA_TOKEN=${GRAFANA_TOKEN:-}
 
     volumes:
       - ./selfservice/data:/app/data:rw
