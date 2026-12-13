@@ -425,6 +425,13 @@ def device_create(tenant_id: int):
     )
 
 
+@bp.route("/tenant/geraete/<int:device_id>")
+@login_required
+def device_detail(device_id: int):
+    device = _device(device_id)
+    return render_template("tenant/device_detail.html", device=device)
+
+
 @bp.route("/tenant/geraete/<int:device_id>/bearbeiten", methods=["GET", "POST"])
 @login_required
 def device_edit(device_id: int):

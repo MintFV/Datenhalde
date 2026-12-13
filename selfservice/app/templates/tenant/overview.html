@@ -61,8 +61,9 @@
                             <td>{{ device.device_type }}</td>
                             <td>{{ device.description or '—' }}</td>
                             <td>
-                                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('tenant.device_edit', device_id=device.id) }}">Bearbeiten</a>
-                                <a class="btn btn-sm btn-outline-danger" href="{{ url_for('tenant.device_delete', device_id=device.id) }}">Löschen</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('tenant.device_detail', device_id=device.id) }}" title="Anzeigen" aria-label="Anzeigen"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('tenant.device_edit', device_id=device.id) }}" title="Bearbeiten" aria-label="Bearbeiten"><i class="bi bi-pencil"></i></a>
+                                <a class="btn btn-sm btn-outline-danger" href="{{ url_for('tenant.device_delete', device_id=device.id) }}" title="Löschen" aria-label="Löschen"><i class="bi bi-trash"></i></a>
                             </td>
                         </tr>
                         {% endfor %}

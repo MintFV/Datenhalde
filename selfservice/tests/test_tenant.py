@@ -100,6 +100,98 @@ def test_device_crud_is_scoped_to_tenant(test_app, client, make_user, login):
     assert client.get(f"/selfservice/tenant/geraete/{device_id}/bearbeiten").status_code == 403
 
 
+def test_device_detail_shows_device_data(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+        account = MqttAccount(
+            tenant_id=tenant_id,
+            username="de-hh-gs-test.uwbox01",
+            username_normalized="de-hh-gs-test.uwbox01",
+            role="sensor",
+        )
+        db.session.add(account)
+        db.session.flush()
+        device = Device(
+            tenant_id=tenant_id,
+            device_id="uwbox01",
+            device_type="tasmota",
+            description="BME280",
+            mqtt_account_id=account.id,
+        )
+        db.session.add(device)
+        db.session.commit()
+        device_pk = device.id
+
+    login(make_user("detail@example.test", tenant_id=tenant_id))
+    response = client.get(f"/selfservice/tenant/geraete/{device_pk}")
+
+    assert response.status_code == 200
+    html = response.data.decode()
+    assert "uwbox01" in html
+    assert "tasmota" in html
+    assert "BME280" in html
+    assert "de-hh-gs-test.uwbox01" in html
+    assert "sensor" in html
+    assert "Verbindungsdaten" in html
+    assert "umweltbox/de-hh-gs-test/%topic%/%prefix%/" in html
+    assert f"/selfservice/tenant/geraete/{device_pk}/bearbeiten" in html
+    assert "<form" not in html
+
+
+def test_device_detail_forbidden_for_other_user(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+        device = Device(tenant_id=tenant_id, device_id="uwbox01", device_type="tasmota")
+        db.session.add(device)
+        db.session.commit()
+        device_pk = device.id
+
+    login(make_user("outsider@example.test"))
+    assert client.get(f"/selfservice/tenant/geraete/{device_pk}").status_code == 403
+
+
+def test_device_detail_unknown_device_is_404(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+
+    login(make_user("detail-404@example.test", tenant_id=tenant_id))
+    assert client.get("/selfservice/tenant/geraete/999999").status_code == 404
+
+
+def test_overview_shows_icon_actions(test_app, client, make_user, login):
+    with test_app.app_context():
+        tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule", status="active")
+        db.session.add(tenant)
+        db.session.commit()
+        tenant_id = tenant.id
+        device = Device(tenant_id=tenant_id, device_id="uwbox01", device_type="tasmota")
+        db.session.add(device)
+        db.session.commit()
+        device_pk = device.id
+
+    login(make_user("overview@example.test", tenant_id=tenant_id))
+    response = client.get("/selfservice/tenant/uebersicht")
+
+    assert response.status_code == 200
+    html = response.data.decode()
+    assert "bi-eye" in html
+    assert "bi-pencil" in html
+    assert "bi-trash" in html
+    assert 'aria-label="Anzeigen"' in html
+    assert 'aria-label="Bearbeiten"' in html
+    assert 'aria-label="Löschen"' in html
+    assert f"/selfservice/tenant/geraete/{device_pk}" in html
+
+
 def test_private_tenant_form_prefills_display_name_when_valid(test_app, client, make_user, login):
     user_id = make_user("prefill@example.com")
     login(user_id)
