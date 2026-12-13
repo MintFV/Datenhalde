@@ -48,8 +48,12 @@
 
                 <div class="mb-3">
                     {{ form.handle.label(class="form-label") }}
-                    {{ form.handle(class="form-control", placeholder="z. B. Peddy") }}
+                    {{ form.handle(class="form-control", placeholder="z. B. Peddy", readonly=handle_locked) }}
+                    {% if handle_locked %}
+                    <div class="form-text">Username ist bereits gesetzt und kann hier nicht geändert werden.</div>
+                    {% else %}
                     <div class="form-text">3–40 Zeichen, Buchstaben, Zahlen und Bindestriche.</div>
+                    {% endif %}
                 </div>
 
                 {% if preview_id %}

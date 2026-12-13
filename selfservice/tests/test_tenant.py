@@ -100,6 +100,49 @@ def test_device_crud_is_scoped_to_tenant(test_app, client, make_user, login):
     assert client.get(f"/selfservice/tenant/geraete/{device_id}/bearbeiten").status_code == 403
 
 
+def test_private_tenant_form_locks_existing_handle(test_app, client, make_user, login):
+    user_id = make_user("lock@example.com")
+    with test_app.app_context():
+        user = db.session.get(User, user_id)
+        user.handle = "Peddy"
+        user.handle_normalized = "peddy"
+        db.session.commit()
+
+    login(user_id)
+    response = client.get("/selfservice/tenant/privat")
+    html = response.data.decode()
+
+    assert 'value="Peddy"' in html
+    assert "readonly" in html
+    assert "kann hier nicht geändert werden" in html
+
+
+def test_private_tenant_uses_locked_handle(test_app, client, make_user, login):
+    user_id = make_user("lock@example.com")
+    with test_app.app_context():
+        user = db.session.get(User, user_id)
+        user.handle = "Peddy"
+        user.handle_normalized = "peddy"
+        db.session.commit()
+
+    login(user_id)
+    client.post(
+        "/selfservice/tenant/privat",
+        data={
+            "bundesland": "hh",
+            "identifier_choice": "handle",
+            "handle": "Anderer",
+            "confirm_public": "y",
+            "submit_create": "Tenant anlegen",
+        },
+        follow_redirects=True,
+    )
+
+    with test_app.app_context():
+        tenant = Tenant.query.one()
+        assert tenant.tenant_id == "de-hh-privat-peddy"
+
+
 def test_private_tenant_preview_does_not_create(test_app, client, make_user, login):
     user_id = make_user("peddy@gmx.net")
     login(user_id)

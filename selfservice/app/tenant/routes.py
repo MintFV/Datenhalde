@@ -143,27 +143,41 @@ def overview():
 @bp.route("/tenant/privat", methods=["GET", "POST"])
 @login_required
 def request_private_tenant():
+    user = _user()
     form = PrivateTenantForm()
+    if request.method == "GET":
+        form.handle.data = user.handle
+    handle_locked = bool(user.handle)
     preview_id = None
     if form.validate_on_submit():
-        user = _user()
         if form.identifier_choice.data == "email":
             identifier = user.email
         else:
-            identifier = (form.handle.data or "").strip()
+            identifier = user.handle or (form.handle.data or "").strip()
             if len(identifier) < 3:
                 flash(
                     "Bitte einen Username mit mindestens 3 Zeichen angeben.",
                     "warning",
                 )
-                return render_template("tenant/private_request.html", form=form, preview_id=None)
-            conflict = User.query.filter(
-                db.func.lower(User.handle_normalized) == identifier.lower(),
-                User.id != user.id,
-            ).first()
-            if conflict is not None:
-                flash("Dieser Username ist bereits vergeben.", "danger")
-                return render_template("tenant/private_request.html", form=form, preview_id=None)
+                return render_template(
+                    "tenant/private_request.html",
+                    form=form,
+                    preview_id=None,
+                    handle_locked=handle_locked,
+                )
+            if user.handle is None:
+                conflict = User.query.filter(
+                    db.func.lower(User.handle_normalized) == identifier.lower(),
+                    User.id != user.id,
+                ).first()
+                if conflict is not None:
+                    flash("Dieser Username ist bereits vergeben.", "danger")
+                    return render_template(
+                        "tenant/private_request.html",
+                        form=form,
+                        preview_id=None,
+                        handle_locked=handle_locked,
+                    )
 
         existing = [value for (value,) in db.session.query(Tenant.tenant_id).all()]
         preview_id = generate_tenant_id(
@@ -192,7 +206,7 @@ def request_private_tenant():
                 db.session.add(tenant)
                 db.session.flush()
                 user.tenant_id = tenant.id
-                if form.identifier_choice.data == "handle":
+                if form.identifier_choice.data == "handle" and user.handle is None:
                     user.handle = identifier
                     user.handle_normalized = identifier.lower()
                 ensure_membership(user, tenant, "tenant-admin")
@@ -203,7 +217,12 @@ def request_private_tenant():
                     "success",
                 )
                 return redirect(url_for("tenant.overview"))
-    return render_template("tenant/private_request.html", form=form, preview_id=preview_id)
+    return render_template(
+        "tenant/private_request.html",
+        form=form,
+        preview_id=preview_id,
+        handle_locked=handle_locked,
+    )
 
 
 @bp.route("/tenant/<int:tenant_id>/einstellungen", methods=["GET", "POST"])
