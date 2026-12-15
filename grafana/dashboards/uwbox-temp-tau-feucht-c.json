@@ -175,7 +175,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH base AS (\n  SELECT\n    CASE WHEN tenant_id = 'de-hh-privat-peddy' THEN device_id ELSE tenant_id END AS label,\n    sensor_type,\n    value\n  FROM sensors\n  WHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR tenant_id = 'de-hh-privat-peddy')\n    AND sensor_type IN ('temperature', 'dewpoint', 'humidity')\n    AND value < 900\n    AND $__timeFilter(time)\n)\nSELECT label, 'Temp Min (°C)' AS metric, MIN(CASE WHEN sensor_type = 'temperature' THEN value END) AS value FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Temp Max (°C)', MAX(CASE WHEN sensor_type = 'temperature' THEN value END) FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Dewpoint Min (°C)', MIN(CASE WHEN sensor_type = 'dewpoint' THEN value END) FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Dewpoint Max (°C)', MAX(CASE WHEN sensor_type = 'dewpoint' THEN value END) FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Humidity Min (%)', MIN(CASE WHEN sensor_type = 'humidity' THEN value END) FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Humidity Max (%)', MAX(CASE WHEN sensor_type = 'humidity' THEN value END) FROM base GROUP BY label\nORDER BY label, metric;",
+          "rawSql": "WITH base AS (\n  SELECT\n    CASE WHEN device_id LIKE 'uwbox%' THEN device_id ELSE tenant_id END AS label,\n    sensor_type,\n    value\n  FROM sensors\n  WHERE (tenant_id LIKE '%uwbox%' OR device_id LIKE 'uwbox%')\n  AND tenant_id <> 'de-hh-mintfv-uwbox01'\n    AND sensor_type IN ('temperature', 'dewpoint', 'humidity')\n    AND value < 900\n    AND $__timeFilter(time)\n)\nSELECT label, 'Temp Min (°C)' AS metric, MIN(CASE WHEN sensor_type = 'temperature' THEN value END) AS value FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Temp Max (°C)', MAX(CASE WHEN sensor_type = 'temperature' THEN value END) FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Dewpoint Min (°C)', MIN(CASE WHEN sensor_type = 'dewpoint' THEN value END) FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Dewpoint Max (°C)', MAX(CASE WHEN sensor_type = 'dewpoint' THEN value END) FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Humidity Min (%)', MIN(CASE WHEN sensor_type = 'humidity' THEN value END) FROM base GROUP BY label\nUNION ALL\nSELECT label, 'Humidity Max (%)', MAX(CASE WHEN sensor_type = 'humidity' THEN value END) FROM base GROUP BY label\nORDER BY label, metric;",
           "refId": "A"
         }
       ],
@@ -303,7 +303,7 @@
           "format": "time_series",
           "maxDataPoints": 2000,
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  CASE WHEN tenant_id = 'de-hh-privat-peddy' THEN device_id ELSE tenant_id END AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR tenant_id = 'de-hh-privat-peddy')\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
+          "rawSql": "SELECT\n  time,\n  value,\n  CASE WHEN device_id LIKE 'uwbox%' THEN device_id ELSE tenant_id END AS metric\nFROM sensors\nWHERE (tenant_id LIKE '%uwbox%' OR device_id LIKE 'uwbox%')\n  AND tenant_id <> 'de-hh-mintfv-uwbox01'\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
           "refId": "A"
         }
       ],
@@ -420,7 +420,7 @@
           "format": "time_series",
           "maxDataPoints": 2000,
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  CASE WHEN tenant_id = 'de-hh-privat-peddy' THEN device_id ELSE tenant_id END AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR tenant_id = 'de-hh-privat-peddy')\n  AND sensor_type = 'dewpoint'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
+          "rawSql": "SELECT\n  time,\n  value,\n  CASE WHEN device_id LIKE 'uwbox%' THEN device_id ELSE tenant_id END AS metric\nFROM sensors\nWHERE (tenant_id LIKE '%uwbox%' OR device_id LIKE 'uwbox%')\n  AND tenant_id <> 'de-hh-mintfv-uwbox01'\n  AND sensor_type = 'dewpoint'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
           "refId": "A"
         }
       ],
@@ -537,7 +537,7 @@
           "format": "time_series",
           "maxDataPoints": 2000,
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  CASE WHEN tenant_id = 'de-hh-privat-peddy' THEN device_id ELSE tenant_id END AS metric\nFROM sensors\nWHERE ((tenant_id LIKE 'de-hh-mintfv-uwbox%' AND tenant_id <> 'de-hh-mintfv-uwbox01') OR tenant_id = 'de-hh-privat-peddy')\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
+          "rawSql": "SELECT\n  time,\n  value,\n  CASE WHEN device_id LIKE 'uwbox%' THEN device_id ELSE tenant_id END AS metric\nFROM sensors\nWHERE (tenant_id LIKE '%uwbox%' OR device_id LIKE 'uwbox%')\n  AND tenant_id <> 'de-hh-mintfv-uwbox01'\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;",
           "refId": "A"
         }
       ],
