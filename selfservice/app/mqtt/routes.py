@@ -12,6 +12,7 @@ from ..models import Device, MqttAccount
 from ..permissions import can_manage_devices
 from . import bp
 from . import service as mqtt_service
+from .connection import connection_details
 from .forms import (
     ChangeMqttPasswordForm,
     CreateMqttAccountForm,
@@ -189,11 +190,16 @@ def create():
             )
             return render_template(
                 "mqtt/credentials.html",
-                username=username,
-                password=password,
-                tenant=tenant,
-                topic=topic_for(tenant.tenant_id, role, device_id),
-                backlog=backlog_for(tenant, username, password, device),
+                connection=connection_details(
+                    tenant,
+                    account=account,
+                    device=device,
+                    username=username,
+                    topic=topic_for(tenant.tenant_id, role, device_id),
+                    password=password,
+                    console_commands=backlog_for(tenant, username, password, device),
+                    console_id="tasmota-backlog",
+                ),
             )
         except (OSError, ValueError, RuntimeError):
             logger.exception(
@@ -239,19 +245,23 @@ def change_password(account_id: int):
             )
             return render_template(
                 "mqtt/credentials.html",
-                username=account.username,
-                password=new_password,
-                tenant=tenant,
-                topic=topic_for(
-                    tenant.tenant_id,
-                    account.role,
-                    account.device.device_id if account.device else None,
-                ),
-                backlog=backlog_for(
+                connection=connection_details(
                     tenant,
-                    account.username,
-                    new_password,
-                    account.device,
+                    account=account,
+                    device=account.device,
+                    topic=topic_for(
+                        tenant.tenant_id,
+                        account.role,
+                        account.device.device_id if account.device else None,
+                    ),
+                    password=new_password,
+                    console_commands=backlog_for(
+                        tenant,
+                        account.username,
+                        new_password,
+                        account.device,
+                    ),
+                    console_id="tasmota-backlog",
                 ),
             )
         except (OSError, ValueError, RuntimeError):

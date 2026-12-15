@@ -27,6 +27,7 @@ from ..extensions import db
 from ..grafana import service as grafana_service
 from ..models import Device, MqttAccount, Tenant, TenantMembership, User
 from ..mqtt import service as mqtt_service
+from ..mqtt.connection import ConnectionDetails, connection_details
 from ..mqtt.tasmota import backlog_for
 from ..permissions import can_manage_devices, can_manage_tenant, can_view_tenant
 from . import bp
@@ -89,6 +90,18 @@ def _device(device_id: int) -> Device:
         abort(404)
     _own_tenant(device.tenant_id)
     return device
+
+
+def _device_connection(device: Device) -> ConnectionDetails:
+    account = device.mqtt_account
+    return connection_details(
+        device.tenant,
+        account=account,
+        device=device,
+        change_password_url=(
+            url_for("mqtt.change_password", account_id=account.id) if account else None
+        ),
+    )
 
 
 @bp.route("/tenant/beantragen", methods=["GET", "POST"])
@@ -406,15 +419,19 @@ def device_create(tenant_id: int):
             )
             return render_template(
                 "mqtt/credentials.html",
-                username=username,
-                password=password,
-                tenant=tenant,
-                topic=mqtt_service.topic_for(
-                    tenant.tenant_id,
-                    "sensor",
-                    device_id,
+                connection=connection_details(
+                    tenant,
+                    account=account,
+                    device=device,
+                    topic=mqtt_service.topic_for(
+                        tenant.tenant_id,
+                        "sensor",
+                        device_id,
+                    ),
+                    password=password,
+                    console_commands=backlog_for(tenant, username, password, device),
+                    console_id="tasmota-backlog",
                 ),
-                backlog=backlog_for(tenant, username, password, device),
             )
 
     return render_template(
@@ -429,7 +446,11 @@ def device_create(tenant_id: int):
 @login_required
 def device_detail(device_id: int):
     device = _device(device_id)
-    return render_template("tenant/device_detail.html", device=device)
+    return render_template(
+        "tenant/device_detail.html",
+        device=device,
+        connection=_device_connection(device),
+    )
 
 
 @bp.route("/tenant/geraete/<int:device_id>/bearbeiten", methods=["GET", "POST"])
@@ -465,6 +486,7 @@ def device_edit(device_id: int):
                     form=form,
                     tenant=tenant,
                     device=device,
+                    connection=_device_connection(device),
                     opendata_text=OPENDATA_CONSENT_TEXT,
                 )
         device.device_id = form.device_id.data.strip()
@@ -480,6 +502,7 @@ def device_edit(device_id: int):
         form=form,
         tenant=tenant,
         device=device,
+        connection=_device_connection(device),
         opendata_text=OPENDATA_CONSENT_TEXT,
     )
 

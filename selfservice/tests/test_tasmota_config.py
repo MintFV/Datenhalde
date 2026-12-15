@@ -1,8 +1,11 @@
+from types import SimpleNamespace
+
 import pytest
 from flask import render_template, template_rendered
 
 from app.extensions import db
 from app.models import Device, MqttAccount, Tenant
+from app.mqtt.connection import connection_details
 from app.mqtt.service import create_mqtt_user
 from app.mqtt.tasmota import (
     build_tasmota_backlog,
@@ -68,7 +71,7 @@ def _capture_backlog(test_app, client, login, user_id, data, url):
     login(user_id)
     with template_rendered.connected_to(record, test_app):
         response = client.post(url, data=data, follow_redirects=True)
-    return response, contexts[0]["backlog"]
+    return response, contexts[0]["connection"].console_commands
 
 
 def test_create_tasmota_account_provides_backlog(test_app, client, make_user, login):
@@ -155,14 +158,15 @@ def test_unsafe_password_shows_hint_without_backlog(test_app, client, make_user,
 
 def _render_credentials(test_app, backlog):
     with test_app.test_request_context("/selfservice/mqtt/erstellen"):
-        return render_template(
-            "mqtt/credentials.html",
+        connection = connection_details(
+            SimpleNamespace(tenant_id="de-hh-gs-test"),
             username="test-sensor",
-            password="geheim",
-            tenant={"tenant_id": "de-hh-gs-test"},
             topic="umweltbox/de-hh-gs-test/esp01",
-            backlog=backlog,
+            password="geheim",
+            console_commands=backlog,
+            console_id="tasmota-backlog",
         )
+        return render_template("mqtt/credentials.html", connection=connection)
 
 
 def test_credentials_template_offers_download_and_qr(test_app):

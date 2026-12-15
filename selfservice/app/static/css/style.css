@@ -369,17 +369,6 @@ pre code {
     font-weight: 700;
 }
 
-/* ---- Connection info ---- */
-.connection-table td {
-    padding: 0.5rem 0.75rem;
-}
-
-.connection-table td:first-child {
-    white-space: nowrap;
-    font-weight: 600;
-    width: 40%;
-}
-
 /* =============================================
    NEU: Responsive-Verbesserungen (Vorschlag 3.2)
    ============================================= */
@@ -524,6 +513,44 @@ pre code {
 
 .tasmota-panel .tasmota-btn-save:hover {
     background: var(--c_btnsvhvr);
+}
+
+.tasmota-panel .tasmota-copy {
+    display: inline-block;
+    width: auto;
+    margin-left: 4px;
+    padding: 2px 8px;
+    border: 1px solid var(--c_btn);
+    border-radius: 3px;
+    background: var(--c_btn);
+    color: var(--c_btntxt);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.4s;
+}
+
+.tasmota-panel .tasmota-copy:hover {
+    background: var(--c_btnhvr);
+    color: var(--c_btntxt);
+}
+
+.tasmota-panel .tasmota-console {
+    background: #2b2b2b;
+    color: #f0f0f0;
+    border: 1px solid #9a9a9a;
+    border-radius: 3px;
+    padding: 8px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.85rem;
+}
+
+.tasmota-panel .tasmota-hint {
+    color: var(--c_ttl);
+    font-size: 0.85rem;
 }
 
 /* =============================================

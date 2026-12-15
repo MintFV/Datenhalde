@@ -1,0 +1,123 @@
+{% macro copy_button(label, value=None, target=None) -%}
+<button type="button" class="tasmota-copy"
+        {% if target %}data-copy-target="{{ target }}"{% else %}data-copy-value="{{ value }}"{% endif %}
+        title="{{ label }} kopieren" aria-label="{{ label }} kopieren">
+    <i class="bi bi-clipboard"></i>
+</button>
+{%- endmacro %}
+
+{% macro connection_panel(connection) %}
+<div class="tasmota-panel" data-connection-panel>
+    <fieldset>
+        <legend><b>&nbsp;MQTT parameters&nbsp;</b></legend>
+
+        <p>
+            <b class="tasmota-label">Host</b> ({{ connection.host }})<br>
+            <input type="text" data-connection-field="host" value="{{ connection.host }}"
+                   readonly aria-label="Host">
+            {{ copy_button("Host", connection.host) }}
+        </p>
+
+        <p>
+            <b class="tasmota-label">Port</b> ({{ connection.port }})<br>
+            <input type="text" data-connection-field="port" value="{{ connection.port }}"
+                   readonly aria-label="Port">
+            {{ copy_button("Port", connection.port) }}
+        </p>
+
+        <p>
+            <label>
+                <input type="checkbox" checked disabled aria-label="MQTT TLS">
+                <b class="tasmota-label">MQTT TLS</b>
+            </label>
+        </p>
+
+        <p>
+            <b class="tasmota-label">Client</b><br>
+            <input type="text" data-connection-field="client" value="{{ connection.client }}"
+                   readonly aria-label="Client">
+            {{ copy_button("Client", connection.client) }}
+        </p>
+
+        <p>
+            <b class="tasmota-label">User</b><br>
+            <input type="text" data-connection-field="user" value="{{ connection.username }}"
+                   readonly aria-label="User">
+            {{ copy_button("User", connection.username) }}
+        </p>
+
+        <p>
+            <label>
+                <b class="tasmota-label">Password</b>
+                {% if connection.password %}
+                <button type="button" class="tasmota-copy" id="password-toggle"
+                        title="Passwort anzeigen" aria-label="Passwort anzeigen">
+                    <i class="bi bi-eye"></i>
+                </button>
+                {% endif %}
+            </label><br>
+            {% if connection.password %}
+            <input type="password" id="mqtt-password" data-connection-field="password"
+                   value="••••••••" data-value="{{ connection.password }}"
+                   data-visible="false" readonly aria-label="Password">
+            {{ copy_button("Password", target="mqtt-password") }}
+            {% else %}
+            <input type="password" data-connection-field="password" value="••••••••"
+                   readonly aria-label="Password">
+            {% if connection.change_password_url %}
+            <a class="tasmota-copy" href="{{ connection.change_password_url }}"
+               title="Passwort ändern" aria-label="Passwort ändern">
+                <i class="bi bi-key"></i>
+            </a>
+            {% endif %}
+            <span class="tasmota-hint">wurde einmalig bei Erstellung/Änderung angezeigt</span>
+            {% endif %}
+        </p>
+
+        <p>
+            <b class="tasmota-label">Topic</b> = %topic%<br>
+            <input type="text" data-connection-field="topic"
+                   value="{{ connection.topic or '—' }}" readonly aria-label="Topic">
+            {% if connection.topic %}{{ copy_button("Topic", connection.topic) }}{% endif %}
+        </p>
+
+        <p>
+            <b class="tasmota-label">Full Topic</b> (%prefix%/%topic%/)<br>
+            <input type="text" data-connection-field="full-topic"
+                   value="{{ connection.full_topic }}" readonly aria-label="Full Topic">
+            {{ copy_button("Full Topic", connection.full_topic) }}
+        </p>
+
+        {% if connection.topic_namespace %}
+        <p>
+            <b class="tasmota-label">Topic-Namespace</b><br>
+            <input type="text" data-connection-field="topic-namespace"
+                   value="{{ connection.topic_namespace }}" readonly aria-label="Topic-Namespace">
+            {{ copy_button("Topic-Namespace", connection.topic_namespace) }}
+        </p>
+        {% endif %}
+
+        {% if connection.identity_note %}
+        <p class="tasmota-hint" data-identity-note>
+            <i class="bi bi-exclamation-triangle"></i> {{ connection.identity_note }}
+        </p>
+        {% endif %}
+
+        <button type="button" class="tasmota-btn-save mt-2"
+                data-copy-target="connection-copy-all"
+                title="Alle Werte kopieren">
+            Alle Werte kopieren
+        </button>
+        <pre id="connection-copy-all" class="visually-hidden"
+             data-value="{{ connection.copy_all }}">Verbindungsdaten</pre>
+    </fieldset>
+
+    {% if connection.console_commands %}
+    <div class="mt-2">
+        <p class="tasmota-label mb-1"><i class="bi bi-terminal"></i> Console-Befehle</p>
+        <pre class="tasmota-console"><code id="{{ connection.console_id }}">{{ connection.console_commands }}</code></pre>
+        {{ copy_button("Console-Befehle", target=connection.console_id) }}
+    </div>
+    {% endif %}
+</div>
+{% endmacro %}

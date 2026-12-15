@@ -126,7 +126,8 @@ Den generierten Wert in `.env` als `SELFSERVICE_SECRET_KEY` setzen.
 > **Hinweis:** MQTT-Accounts setzen einen **freigegebenen** Tenant (`status=active`) voraus. Die Rollen bestimmen die ACL: `admin` → `readwrite umweltbox/{tenant}/#`, `sensor` → `write umweltbox/{tenant}/{gerät}/#` + `read .../cmnd/{gerät}/#`, `nodered` → `read umweltbox/{tenant}/#`. Unbekannte Rollen und Sensoren ohne Gerät werden abgewiesen (fail-closed). Siehe `docs/Projekt-Meta-Doku/10_Doku_Code_Abgleich_2026-11.md`.
 
 ### Dashboard / Verbindungsdaten
-- **Dashboard** (`/selfservice/dashboard`) — Tenant-Status, Anzahl MQTT-Accounts/Geräte sowie ein Tasmota-artiges Panel mit Host, Port 8883, TLS, Client, User, maskiertem Passwort, Topic und Full Topic inkl. Copy-Button.
+- **Dashboard** (`/selfservice/dashboard`) — Tenant-Status sowie Anzahl MQTT-Accounts/Geräte.
+- **Verbindungsdaten** (`tenant/device_detail.html`, `tenant/device_form.html`, `mqtt/credentials.html`) — gemeinsames Tasmota-artiges Panel (`_connection_panel.html`) mit Host, Port 8883, TLS, Client, User, maskiertem bzw. einmalig sichtbarem Passwort, Topic, Full Topic und Copy-Buttons. Bei abweichender Account-Identität (z. B. flacher Alt-Identität) zeigt das Panel den tatsächlichen Account-Namen und optionale Console-Befehle zur Angleichung.
 
 ### Wegwerf-E-Mail-Domains
 

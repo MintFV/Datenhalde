@@ -1,13 +1,6 @@
 {% extends "base.html" %}
+{% from "_connection_panel.html" import connection_panel %}
 {% block title %}{% if device %}Gerät bearbeiten{% else %}Gerät anlegen{% endif %} – MintFV Selfservice{% endblock %}
-
-{% macro copy_button(label, value) %}
-<button type="button" class="btn btn-sm btn-outline-secondary ms-1"
-        data-copy-value="{{ value }}"
-        title="{{ label }} kopieren" aria-label="{{ label }} kopieren">
-    <i class="bi bi-clipboard"></i>
-</button>
-{% endmacro %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -52,50 +45,10 @@
         </div>
 
         {% if device %}
-        {% set full_topic = 'umweltbox/' ~ tenant.tenant_id ~ '/%topic%/%prefix%/' %}
         <div class="card p-4 mt-4">
             <h5 class="card-title mb-3"><i class="bi bi-plug text-success"></i> Verbindungsdaten</h5>
             {% if device.mqtt_account %}
-            <table class="table connection-table">
-                <tr>
-                    <td><i class="bi bi-globe2"></i> Broker</td>
-                    <td><code>{{ config.DOMAIN }}</code>{{ copy_button("Broker", config.DOMAIN) }}</td>
-                </tr>
-                <tr>
-                    <td><i class="bi bi-shield-lock"></i> Port (MQTTS)</td>
-                    <td><code>8883</code>{{ copy_button("Port", "8883") }}</td>
-                </tr>
-                <tr>
-                    <td><i class="bi bi-shield-check"></i> TLS</td>
-                    <td><span class="badge bg-success">Aktiviert (Port 8883)</span></td>
-                </tr>
-                <tr>
-                    <td><i class="bi bi-hdd-network"></i> Client</td>
-                    <td><code>{{ device.device_id }}</code>{{ copy_button("Client", device.device_id) }}</td>
-                </tr>
-                <tr>
-                    <td><i class="bi bi-person"></i> Benutzername</td>
-                    <td><code>{{ device.mqtt_account.username }}</code>{{ copy_button("Benutzername", device.mqtt_account.username) }}</td>
-                </tr>
-                <tr>
-                    <td><i class="bi bi-hash"></i> Topic</td>
-                    <td><code>{{ device.device_id }}</code>{{ copy_button("Topic", device.device_id) }}</td>
-                </tr>
-                <tr>
-                    <td><i class="bi bi-diagram-3"></i> Full Topic</td>
-                    <td><code>{{ full_topic }}</code>{{ copy_button("Full Topic", full_topic) }}</td>
-                </tr>
-                <tr>
-                    <td><i class="bi bi-lock-fill"></i> Passwort</td>
-                    <td>
-                        <span class="text-muted">•••••••• <small>wurde einmalig bei Erstellung/Änderung angezeigt</small></span>
-                        <a class="btn btn-sm btn-outline-secondary ms-1"
-                           href="{{ url_for('mqtt.change_password', account_id=device.mqtt_account.id) }}">
-                            <i class="bi bi-key"></i> Passwort ändern
-                        </a>
-                    </td>
-                </tr>
-            </table>
+            {{ connection_panel(connection) }}
             {% else %}
             <p class="text-muted mb-0">
                 <i class="bi bi-info-circle"></i> Zuerst einen MQTT-Account mit diesem Gerät verknüpfen.

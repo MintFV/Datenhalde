@@ -22,7 +22,9 @@
             var text = button.getAttribute('data-copy-value');
             if (targetId) {
                 var target = document.getElementById(targetId);
-                text = target ? (target.getAttribute('data-value') || target.textContent) : '';
+                text = target
+                    ? (target.getAttribute('data-value') || target.value || target.textContent)
+                    : '';
             }
             copyText(text, button);
         });
@@ -36,7 +38,12 @@
     toggle.addEventListener('click', function () {
         var visible = password.getAttribute('data-visible') === 'true';
         var value = password.getAttribute('data-value') || '';
-        password.textContent = visible ? '••••••••' : value;
+        var shown = visible ? '••••••••' : value;
+        if ('value' in password) {
+            password.value = shown;
+        } else {
+            password.textContent = shown;
+        }
         password.setAttribute('data-visible', visible ? 'false' : 'true');
         password.classList.toggle('text-muted', visible);
         var icon = toggle.querySelector('i');
