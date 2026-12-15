@@ -27,6 +27,8 @@ umweltbox/{tenant-id}/{device-id}/{category}/{measurement}
 
 Node-RED entscheidet anhand des Pfadmusters, nicht anhand einzelner Geräte, welcher Verarbeitungspfad greift.
 
+**Präfixe:** Sensor-/Telemetriewerte gehören unter `tele/`, Befehle unter `cmnd/`. In der Migrationsphase werden beide Präfixe gelesen und auf dieselben Influx-Tags normalisiert, damit die Darstellung unabhängig vom Präfix ist. Nach der Migration ist `cmnd/` für Sensorwerte falsch.
+
 ### Komponenten erklärt
 
 | Ebene | Beschreibung | Beispiele | Regex-Validierung |
