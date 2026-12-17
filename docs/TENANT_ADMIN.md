@@ -38,4 +38,4 @@ Der Tenant-Admin kann **nicht**:
 ## Eskalation
 
 Bei Bedarf hilft der Plattform-Admin (`peddy@gmx.net`). Für technische
-Notfälle siehe [12_Notfallzugang.md](12_Notfallzugang.md).
+Notfälle siehe [12_Notfallzugang.md](Projekt-Meta-Doku/12_Notfallzugang.md).

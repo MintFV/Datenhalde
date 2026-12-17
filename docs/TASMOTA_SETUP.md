@@ -131,33 +131,84 @@ Diese Anleitung beschreibt den Wechsel eines Geräts von der alten flachen Ident
 
 ### Schritte
 
-1. **Backup ziehen** und die alten MQTT-Werte notieren (`Topic`, `FullTopic`, `MqttUser`, `MqttHost`).
-2. **Neue Config einspielen**: entweder die `Backlog0`-Zeile aus dem Selfservice per Copy&amp;Paste in die Tasmota-Konsole oder die Felder in der MQTT-Konfigurationsseite setzen.
-3. **Verbindung prüfen** in der Tasmota-Konsole:
+1. **Backup ziehen** und die alten MQTT-Werte sicher notieren: `MqttHost`, `MqttPort`,
+   `MqttUser`, `MqttPassword`, `Topic` und `FullTopic`. Passwörter gehören nicht in
+   Tickets, Protokolle oder dieses Repository.
+2. **Historie kopieren**: Vor dem Cutover den Backfill nach
+   [13_Migration_und_Backfill.md](Projekt-Meta-Doku/13_Migration_und_Backfill.md)
+   zunächst als Dry-Run und danach echt ausführen. Start, Ende und verglichene
+   Punktzahlen protokollieren; die Originaldaten bleiben unverändert.
+3. **Neue Config einspielen**: entweder die `Backlog0`-Zeile aus dem Selfservice per
+   Copy&amp;Paste in die Tasmota-Konsole oder die Felder in der
+   MQTT-Konfigurationsseite setzen. Den Umschaltzeitpunkt notieren.
+4. **Verbindung prüfen** in der Tasmota-Konsole:
    ```text
    Status 6
    ```
-   Der Broker-Status muss „Connected“ zeigen.
-4. **Datenfluss prüfen** auf dem Server:
+   Der Broker-Status muss „Connected“ zeigen. Wiederholte `not authorised`-Meldungen
+   sind ein Abbruchkriterium, kein erfolgreicher Verbindungstest.
+5. **Datenfluss prüfen** auf dem Server:
    ```bash
    docker compose exec mosquitto mosquitto_sub -h 127.0.0.1 \
      -t 'umweltbox/{tenant_id}/{device_id}/#' -v -C 5
    ```
-5. **Abnahme**:
+6. **Abnahme**:
    - Daten erscheinen unter dem neuen Topic,
-   - InfluxDB enthält Punkte mit den neuen Tags `tenant_id` und `device_id`,
+   - InfluxDB enthält neue Punkte mit den neuen Tags `tenant_id` und `device_id`,
    - das Tenant-Dashboard in Grafana zeigt den Sensor,
-   - der ACL-Smoketest endet mit `SMOKE_OK`.
-6. **Alte Identität erst danach** aus ACL und Passwortdatei entfernen.
+   - `./tests/mqtt-acl-smoke.sh` endet mit `SMOKE_OK` und das Protokoll weist den
+     gerätespezifischen Canary ausdrücklich als geprüft aus.
+7. **Parallelbetrieb fortsetzen**: Die alte Identität in ACL und Passwortdatei bleibt
+   während des gesamten Rollback-Fensters erhalten. Sie wird frühestens einen Monat
+   nach unauffälligem Betrieb aller migrierten Geräte und nur nach ausdrücklicher
+   Bestätigung durch den Betreiber entfernt.
+
+Der vollständige Betriebsablauf mit Verantwortlichkeiten, Wartungsfenster,
+Abbruchkriterien und Protokollvorlage steht in
+[14_Migration_Betriebsanleitung.md](Projekt-Meta-Doku/14_Migration_Betriebsanleitung.md).
 
 ### Rollback
 
-Alte `Topic`-/`FullTopic`-/`MqttUser`-Werte wiederherstellen (Backup oder Notizen).
-Die alte ACL bleibt bis zum Abschluss des Parallelbetriebs bestehen, daher fließen die
-Daten sofort wieder wie vorher.
+Das Tasmota-Backup beziehungsweise die gesicherten Notizen einspielen und dabei alle
+alten MQTT-Werte wiederherstellen: `MqttHost`, `MqttPort`, `MqttUser`, `MqttPassword`,
+`Topic` und `FullTopic`. Die alte ACL und der alte Passworteintrag bleiben während des
+Parallelbetriebs erhalten, daher kann das Gerät sofort wieder auf dem alten Pfad senden.
 
-> Die Anleitung wird bei der Migration von uwbox01 (Task 7.5) an einem realen Gerät
-> verifiziert.
+Danach altes Topic, alte InfluxDB-Tags und das bisherige Dashboard prüfen und den
+ACL-Smoketest erneut ausführen. Neue historische Punkte werden nicht gelöscht. Nach
+einem Rollback bleibt die Migration weiterer Geräte pausiert, bis Ursache und
+Gegenmaßnahme dokumentiert sind. Ein Backfill-Abbruch oder InfluxDB-Recovery ist kein
+Geräte-Rollback und ersetzt dessen einmaligen Praxisnachweis nicht.
+
+### Ansprechweg und Eskalation
+
+Der Tenant-Admin führt Backup, Geräteumstellung und erste Sichtprüfung durch. Für
+Backfill, ACL-/Passwd-Prüfung, InfluxDB-Nachweise, Grafana-Freigaben und den
+ACL-Smoketest wird der Plattform-Admin hinzugezogen. Kontakt und Eskalation stehen in
+[TENANT_ADMIN.md](TENANT_ADMIN.md#eskalation), der technische Notfallweg in
+[12_Notfallzugang.md](Projekt-Meta-Doku/12_Notfallzugang.md).
+
+### Durchspiel- und Abnahmeprotokoll uwbox01
+
+Die Erstmigration von uwbox01 erfolgte am 13.12.2026. Die folgende nachträgliche
+Kontrolle vom 17.12.2026 prüft die Schritte dieser Anleitung gegen den realen Stand;
+ein erneuter Cutover wurde dabei nicht durchgeführt.
+
+- [x] Neuer privater Tenant `de-hh-privat-peddy`, Gerät `uwbox01` und Sensor-Account
+  `de-hh-privat-peddy.uwbox01` sind in der Selfservice-Datenbank verknüpft.
+- [x] Die neue ACL beschränkt das Gerät auf
+  `umweltbox/de-hh-privat-peddy/uwbox01/#`; die alte Identität bleibt für das
+  Rollback-Fenster erhalten.
+- [x] Der Mosquitto-Verbindungslog weist erfolgreiche Verbindungen mit der neuen
+  Identität seit dem 13.12.2026 nach.
+- [x] Der Backfill umfasst nachweislich 235.980 gelesene, geschriebene und verifizierte
+  historische Punkte bis zum Umschaltzeitpunkt `2026-12-13T18:44:02`.
+- [x] InfluxDB enthält aktuelle Punkte mit den neuen Tags: am 17.12.2026 waren es 864
+  Punkte im zurückliegenden 24-Stunden-Fenster, letzter Punkt `2026-12-17T15:44:50.130`.
+- [x] `grafana/dashboards/uwbox01-dashboard.json` filtert auf
+  `tenant_id = 'de-hh-privat-peddy'` und `device_id = 'uwbox01'`.
+- [x] ACL-Smoketest am 17.12.2026 mit `PASS: ACL uwbox01 (neu)`,
+  `PASS: InfluxDB uwbox01 (18 Punkte)` und abschließendem `SMOKE_OK`.
 
 ## 📚 Weitere Informationen
 

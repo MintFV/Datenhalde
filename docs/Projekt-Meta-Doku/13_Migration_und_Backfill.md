@@ -1,5 +1,10 @@
 # Migration von Tenant-Messdaten (InfluxDB 3 Core)
 
+Diese Datei ist die technische Referenz für den InfluxDB-Backfill. Der verbindliche
+Gesamtablauf einschließlich Wartungsfenster, Abbruch und Geräte-Rollback steht in
+[14_Migration_Betriebsanleitung.md](14_Migration_Betriebsanleitung.md), die
+geräteseitigen Schritte in [docs/TASMOTA_SETUP.md](../TASMOTA_SETUP.md).
+
 ## Ziel
 
 Messpunkte eines Geräts von der alten flachen MQTT-Identität auf die neuen Tags
@@ -7,8 +12,10 @@ Messpunkte eines Geräts von der alten flachen MQTT-Identität auf die neuen Tag
 
 ## Voraussetzungen
 
-- Neue Geräte-Identität ist im Selfservice angelegt und das Gerät liefert bereits
-  unter dem neuen Topic (Umschaltzeitpunkt notieren, z. B. `2026-12-13T18:44:02`).
+- Neue Geräte-Identität ist im Selfservice angelegt. Für den bevorzugten Backfill vor
+  dem Cutover wird der geplante Cutoff notiert. Bei einem bereits erfolgten Cutover wie
+  uwbox01 wird stattdessen der tatsächliche Umschaltzeitpunkt verwendet (hier
+  `2026-12-13T18:44:02`).
 - InfluxDB 3 Core: Tags sind unveränderlich, `INSERT INTO ... SELECT` wird nicht
   unterstützt. Es wird daher gelesen und als Line Protocol neu geschrieben.
 - `tools/tenant_data_migration.py` im Checkout.
@@ -65,8 +72,9 @@ Token-Datei `600 2005:mintfvdc` gehört.
 ## Verifikation
 
 - Das Skript vergleicht nach jedem 7-Tage-Fenster die geschriebenen Zeilen mit
-  `count(*)` unter den neuen Tags im selben Zeitfenster und bricht bei
-  Abweichung ab.
+  `count(*)` unter den neuen Tags im selben Zeitfenster und bricht ab, wenn das Ziel
+  weniger Punkte enthält. Zusätzliche Zielpunkte sind zulässig, etwa durch parallel
+  eingehende Live-Daten oder einen wiederholten Lauf.
 - Stichprobe über das InfluxDB-CLI im Container, z. B. für ein Fenster
   `2026-04-27..05-04`: alt `n=30.240`, neu `n=30.240`.
 - Prüfen, dass die alte Tag-Kombination weiterhin existiert (Rollback-Fenster).

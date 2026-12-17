@@ -391,4 +391,81 @@ Stand: `refactorPED`; der Change `influxdb-least-privilege-tokens` ist umgesetzt
 
 ---
 
+## 19. Nachtrag 2026-12-17: Tenant-Migration, Workshop-Test und Betriebsnachweise
+
+Aktiver Change: `tenant-zentriertes-identitaetsmodell`. Task 7.1 ist nach Ergänzung der
+Tenant-Admin-Anleitung, dem datierten uwbox01-Protokoll und einem erneuten
+ACL-/Influx-Canary abgeschlossen. Die neue Betriebsanleitung steht in
+`14_Migration_Betriebsanleitung.md`; ihr für Task 7.2 erforderliches Betreiber-Review
+ist noch offen.
+
+### Live-Ist-Stand auf mintfv
+
+Alle Compose-Dienste sind healthy; `/selfservice/health` liefert `{"status":"ok"}`,
+Root und Node-RED antworten mit HTTP 200, Grafana mit dem erwarteten Redirect 302. Der
+Checkout entspricht `refactorPED`/`ef33bd2`; das untracked Verzeichnis
+`mosquitto/config/backups/` wurde nicht verändert.
+
+| Gerät | Nachgewiesener Stand |
+|---|---|
+| uwbox01 | Selfservice-Tenant `de-hh-privat-peddy`, neuer Sensor-Account und korrekt begrenzte ACL; erfolgreiche Mosquitto-Verbindungen mit der neuen Identität. 864 InfluxDB-Punkte im 24-Stunden-Fenster bis `2026-12-17T15:44:50.130`. Backfill aus Nachtrag/Datei 13: 235.980 Punkte. Dashboard filtert auf den neuen Tenant und `device_id=uwbox01`. |
+| uwboxsebo | Am 15.12. im Workshop auf `de-sh-privat-sebo.uwboxsebo` umgestellt; nach anfänglichen `not authorised`-Meldungen erfolgreiche Verbindungen und 669 Punkte unter dem neuen Tenant zwischen `2026-12-15T15:34:30.537` und `2026-12-15T17:47:54.360`. Das Ende des Datenflusses ist erwartbar, weil das Gerät noch nicht dauerhaft vor Ort installiert ist. Kein Beginn der Monats-Dauerbeobachtung. |
+| uwbox22 / uwbox23 / uwbox02 | Weiterhin aktuelle Punkte in der alten flachen Struktur; keine neuen tenant-zentrierten Geräteidentitäten. Die Tasks 7.4, 7.6 und 7.7 bleiben offen. |
+
+Die reale Reihenfolge weicht damit vom ursprünglichen Plan ab: uwbox01 wurde vor dem
+uwbox22-Aufbau migriert; uwboxsebo kam als Workshop-Test hinzu. Vor weiteren Cutovers
+sind Spec und Tasks mit diesem Ist-Stand abzugleichen; uwboxsebo ersetzt keinen der
+geplanten Tasks.
+
+### Löschung des Testgeräts `test-test`
+
+Auf ausdrücklichen Wunsch wurden das Selfservice-Gerät `test-test` und der Account
+`de-sh-privat-sebo.test-test` über die Selfservice-Modelle und
+`deprovision_mqtt_account()` entfernt. Gerät und Account sind in SQLite nicht mehr
+vorhanden, aktive Passwd-/ACL-Referenzen sind 0, Mosquitto hat um 15:57:12 UTC per
+SIGHUP neu geladen. Es gab keine InfluxDB-Punkte für `de-sh-privat-sebo/test-test` und
+keine textuellen Referenzen in den vorhandenen Mosquitto-Backups. Tenant
+`de-sh-privat-sebo` und `uwboxsebo` bleiben erhalten.
+
+Anschließender Pflicht-Smoketest auf mintfv:
+
+```text
+PASS: ACL uwbox23
+PASS: ACL uwbox01 (neu)
+PASS: statische ACL-Prüfung
+PASS: MQTT-Round-Trip
+PASS: InfluxDB uwbox23 (18 Punkte)
+PASS: InfluxDB uwbox01 (18 Punkte)
+SMOKE_OK
+```
+
+### Verbleibende Konsistenz- und Testthemen
+
+- `de-sh-privat-sebo` hat einen ACL-Block ohne aktiven Passwd-Eintrag;
+  `de-hh-privat-peddy-sensor01` hat einen Passwd-Eintrag ohne ACL-Block. Keine
+  case-insensitive Kollisionen. Bereinigung nur nach gesonderter Prüfung/Freigabe.
+- `grafana/dashboards/uw-temp-humidity-all.json` filtert weiterhin mit
+  `tenant_id ILIKE '%uw%'`; der neue Tenant `de-sh-privat-sebo` fällt dort heraus.
+  Andere Dashboards, etwa `uwbox-temp-tau-feucht-c.json`, verwenden bereits den
+  tenant-unabhängigen Filter `device_id LIKE 'uwbox%'`.
+- Eine 7-Tage-InfluxDB-Aggregation scheiterte am Query-Dateilimit (432 Parquet-Dateien).
+  Die Nachweise wurden mit 24-/72-Stunden-Fenstern geführt; produktive Limits wurden
+  nicht verändert.
+- Lokal grün: `ruff check selfservice`, `mypy` (42 Dateien) und 148 Selfservice-Unit-
+  Tests. Python lokal 3.14.11, CI verwendet weiterhin 3.11.
+- Task 9.2 bleibt offen: Der lokale Stack läuft nicht, `.env` fehlt. Ein alter
+  ignorierter Selfservice-Report (8/8) und ältere Grafana-/nginx-Nachweise ersetzen
+  keinen aktuellen Lauf auf HEAD mit dokumentierter BaseURL und separaten Reports.
+- Task 9.3 bleibt offen: Unit- und Teilnachweise decken keine durchgehende frische
+  private und institutionelle Tenant-Kette inklusive Registrierung, Freigabe,
+  Einladung, Dashboard und Datenfluss ab.
+- Task 9.5 bleibt offen: Ein dediziertes Prüfskript für den Abgleich der
+  Selfservice-/InfluxDB-Tenants fehlt. Es muss bekannte Alt-IDs während des
+  Rollback-Fensters als `LEGACY_ALLOWED` behandeln statt als Fehler.
+- Task 7.8 verlangt weiterhin einen realen Geräte-Rollback; der dokumentierte
+  InfluxDB-OOM-Recovery ist kein Ersatz. Task 7.9 kann frühestens nach der letzten
+  Migration und einem Monat Dauerbetrieb abgeschlossen werden.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

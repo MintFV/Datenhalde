@@ -108,6 +108,8 @@ Beim ersten Start erstellt `certbot-init` ein selbstsigniertes Zertifikat. Sobal
 - [influxdb/README.md](influxdb/README.md) – InfluxDB 3 Core
 - [nodered/README.md](nodered/README.md) – Node-RED Flows
 - [selfservice/README.md](selfservice/README.md) – Selfservice-Portal
+- [docs/TASMOTA_SETUP.md](docs/TASMOTA_SETUP.md) – Tasmota-Einrichtung und geräteseitige Migration
+- [docs/Projekt-Meta-Doku/14_Migration_Betriebsanleitung.md](docs/Projekt-Meta-Doku/14_Migration_Betriebsanleitung.md) – Betriebsablauf, Abnahme und Rollback der Tenant-Migration
 - [BACKUP.md](BACKUP.md) – Backup-Strategie (InfluxDB 3 Core: Dateisystem-Snapshot von `influxdb/data/`; kein `influx backup`, kein `influxdb3 backup`; logische Exporte via `influxdb3 query`/`write`)
 
 ## Lizenz
