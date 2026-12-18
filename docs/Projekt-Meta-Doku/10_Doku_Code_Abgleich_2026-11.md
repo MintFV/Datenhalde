@@ -565,4 +565,45 @@ und Daten wurden nicht verändert. OpenSpec-Fortschritt: **44/52 Tasks**.
 
 ---
 
+## 23. Nachtrag 2026-12-18: Playwright-Suiten gegen lokalen Stack
+
+Task 9.2 ist abgeschlossen. Ausgeführt wurden die drei Suiten bei HEAD `71ca9d8`
+(Codebasis `8ddfbc8` plus abgeschlossener Task 9.5) in einem Wegwerf-Stack mit
+`COMPOSE_PROJECT_NAME=mintfv`, `docker-compose.yaml` und einem temporären Overlay.
+Das Overlay nutzte benannte Volumes für Mosquitto, InfluxDB, Grafana, Node-RED,
+Selfservice und Certbot; die eingecheckten Konfigurationsdateien blieben unverändert.
+
+| Suite | BaseURL | Ergebnis |
+|---|---|---|
+| `selfservice` | `http://selfservice:5000` | 8/8 bestanden |
+| `grafana` | `http://grafana:3000/grafana` | 7/7 bestanden |
+| `nginx` | `https://nginx:8443` | 20/20 bestanden |
+
+Damit wurden **35 Tests in 3 Suiten** erfolgreich ausgeführt.
+
+Die HTML-Reports wurden pro Suite separat gesichert:
+
+- `/private/var/folders/54/wv03k4b956s_vlc3zlmg5_0w0000gn/T/opencode/playwright-reports/selfservice/index.html`
+- `/private/var/folders/54/wv03k4b956s_vlc3zlmg5_0w0000gn/T/opencode/playwright-reports/grafana/index.html`
+- `/private/var/folders/54/wv03k4b956s_vlc3zlmg5_0w0000gn/T/opencode/playwright-reports/nginx/index.html`
+
+Lokale, nur im Wegwerf-Overlay gesetzte Anpassungen:
+
+- `SESSION_COOKIE_SECURE=false` für die direkte HTTP-BaseURL; ohne diese Einstellung
+  verwirft der Browser das Session-Cookie und der CSRF-Test schlägt mit HTTP 400 fehl.
+- Höheres `nproc`-Limit für `decap-cms`.
+- Node-RED-Healthcheck auf `/` statt `/nodered/`.
+- `chmod 640` für das erzeugte Dummy-Private-Key im Certbot-Volume.
+- Gültige Mosquitto-2-Dateien aus den `.example`-Vorlagen und ein Dummy-Influx-Token.
+
+Der erste Selfservice-Lauf ohne `SESSION_COOKIE_SECURE=false` endete mit 7/8; der
+anschließende Lauf mit der lokalen Override-Einstellung war vollständig grün. Die
+bekannte Referer-Limitation bei `https://nginx:8443` trat hier nicht auf, weil die
+Selfservice-Suite direkt gegen Port 5000 lief.
+
+Produktive Systeme wurden durch diese Prüfung nicht verändert. OpenSpec-Fortschritt:
+**45/52 Tasks**.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

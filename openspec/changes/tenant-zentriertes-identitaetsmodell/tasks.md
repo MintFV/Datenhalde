@@ -74,7 +74,7 @@
 ## 9. Integration und Abnahme
 
 - [x] 9.1 `ruff`, `mypy` und alle Selfservice-Unit-Tests ausführen; CI-äquivalenten Lauf grün nachweisen.
-- [ ] 9.2 Playwright-Suiten `selfservice`, `grafana` und `nginx` gegen den lokalen Stack ausführen; Ergebnisse dokumentieren.
+- [x] 9.2 Playwright-Suiten `selfservice`, `grafana` und `nginx` gegen den lokalen Stack ausführen; Ergebnisse dokumentieren.
 - [ ] 9.3 End-to-End-Abnahme mit einem frischen privaten und einem institutionellen Tenant durchführen; Nachweise für Registrierung, Freigabe, Einladung, Dashboard und Datenfluss festhalten.
 - [x] 9.4 `./tests/mqtt-acl-smoke.sh` nach allen Änderungen ausführen und `SMOKE_OK` nachweisen.
 - [x] 9.5 Abgleich InfluxDB-Tenants gegen Selfservice-Tenants als Prüfskript umsetzen und einmal laufen lassen.
