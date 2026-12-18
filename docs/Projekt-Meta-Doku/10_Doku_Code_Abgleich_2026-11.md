@@ -540,4 +540,29 @@ wurden nicht verändert.
 
 ---
 
+## 22. Nachtrag 2026-12-18: Tenant-Abgleich umgesetzt
+
+Task 9.5 ist abgeschlossen. `tests/check-tenant-consistency.sh` liest die Selfservice-
+Tenants inklusive Status und die im InfluxDB-Zeitfenster aktiven `tenant_id`-Werte,
+vergleicht beide Richtungen und unterscheidet `SELF_ONLY`, `LEGACY_ALLOWED` und
+`UNKNOWN_INFLUX_ONLY`. Bekannte Alt-IDs der flachen Struktur bleiben während des
+Rollback-Fensters erlaubt; unbekannte Influx-Tenants lassen das Skript fehlschlagen.
+
+Der Lauf auf mintfv mit einem 24-Stunden-Fenster ergab:
+
+```text
+SELF_ONLY|active|de-sh-privat-sebo
+LEGACY_ALLOWED|de-hh-mintfv-uwbox02
+LEGACY_ALLOWED|de-hh-mintfv-uwbox22
+LEGACY_ALLOWED|de-hh-mintfv-uwbox23
+ZUSAMMENFASSUNG|selfservice=2|influx=4|self_only=1|legacy_allowed=3|unknown=0
+OK: Keine unbekannten InfluxDB-Tenants.
+```
+
+`bash -n` und `shellcheck -x` sind grün. Für den Produktionslauf wurde das Skript
+temporär in den Checkout gelegt und danach wieder entfernt; produktive Konfiguration
+und Daten wurden nicht verändert. OpenSpec-Fortschritt: **44/52 Tasks**.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*
