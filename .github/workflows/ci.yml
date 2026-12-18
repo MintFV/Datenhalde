@@ -30,6 +30,8 @@ jobs:
         run: |
           # Use the selfservice pyproject.toml so mypy picks up ignore_missing_imports
           mypy --config-file selfservice/pyproject.toml selfservice
+      - name: Pyright
+        run: pyright
       - name: Check Node-RED lodash pin
         run: |
           python - <<'PY'

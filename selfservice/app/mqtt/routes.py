@@ -31,6 +31,7 @@ class TenantProtocol(Protocol):
     id: int
     tenant_id: str
     status: str
+    devices: Any
 
 
 class CurrentUserProtocol(Protocol):

@@ -95,7 +95,7 @@ def _device(device_id: int) -> Device:
 def _device_connection(device: Device) -> ConnectionDetails:
     account = device.mqtt_account
     return connection_details(
-        device.tenant,
+        cast(Any, device).tenant,
         account=account,
         device=device,
         change_password_url=(
@@ -117,7 +117,7 @@ def request_tenant():
             existing,
             city=(form.city.data or "").strip(),
         )
-        tenant = Tenant(
+        tenant = cast(Any, Tenant)(
             tenant_id=tenant_id,
             name=form.name.data.strip(),
             school_type=form.school_type.data,
@@ -215,7 +215,7 @@ def request_private_tenant():
                     "warning",
                 )
             else:
-                tenant = Tenant(
+                tenant = cast(Any, Tenant)(
                     tenant_id=preview_id,
                     name=((form.name.data or "").strip() or identifier),
                     school_type="privat",
@@ -331,7 +331,7 @@ def members(tenant_id: int):
         elif outcome == "already_member":
             flash("Diese Person ist bereits Mitglied des Tenants.", "info")
         elif membership is not None:
-            invited_user = membership.user
+            invited_user = cast(Any, membership.user)
             send_tenant_invitation_email(
                 invited_user,
                 tenant.name,
@@ -382,7 +382,7 @@ def device_create(tenant_id: int):
                     role="sensor",
                     device_id=device_id,
                 )
-                account = MqttAccount(
+                account = cast(Any, MqttAccount)(
                     tenant_id=tenant.id,
                     username=username,
                     username_normalized=mqtt_service.normalize_identifier(username),
@@ -390,7 +390,7 @@ def device_create(tenant_id: int):
                 )
                 db.session.add(account)
                 db.session.flush()
-                device = Device(
+                device = cast(Any, Device)(
                     tenant_id=tenant.id,
                     device_id=device_id,
                     device_type=form.device_type.data,
@@ -549,7 +549,11 @@ def admin_query(tenant_id: int):
         flash("Bitte eine Nachricht eingeben.", "warning")
         return redirect(url_for("tenant.admin_tenants"))
     admin_membership = next(
-        (membership for membership in tenant.memberships if membership.role == "tenant-admin"),
+        (
+            membership
+            for membership in cast(Any, tenant).memberships
+            if membership.role == "tenant-admin"
+        ),
         None,
     )
     recipient = tenant.contact_email or (admin_membership.user.email if admin_membership else None)

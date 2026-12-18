@@ -6,5 +6,6 @@
     "**/__pycache__",
     "**/.*"
   ],
-  "stubPath": "./selfservice/typings"
+  "stubPath": "./selfservice/typings",
+  "pythonVersion": "3.12"
 }

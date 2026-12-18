@@ -1,5 +1,6 @@
 import re
 from collections.abc import Iterable
+from typing import Any, cast
 
 from ..extensions import db
 from ..models import Tenant, TenantMembership, User
@@ -71,7 +72,7 @@ def request_membership(tenant: Tenant, user: User) -> str:
     ).first()
     if membership is None:
         db.session.add(
-            TenantMembership(
+            cast(Any, TenantMembership)(
                 user_id=user.id,
                 tenant_id=tenant.id,
                 role="viewer",
@@ -112,7 +113,7 @@ def invite_member(
     if existing is not None:
         return None, "already_member"
 
-    membership = TenantMembership(
+    membership = cast(Any, TenantMembership)(
         user_id=user.id,
         tenant_id=tenant.id,
         role=role,
@@ -132,7 +133,7 @@ def ensure_membership(
         tenant_id=tenant.id,
     ).first()
     if membership is None:
-        membership = TenantMembership(
+        membership = cast(Any, TenantMembership)(
             user_id=user.id,
             tenant_id=tenant.id,
             role=role,

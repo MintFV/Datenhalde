@@ -4,6 +4,7 @@ from typing import Any
 
 class Field:
     data: Any
+    errors: list[str]
 
 class StringField(Field):
     def __init__(self, *_args: object, **_kwargs: object) -> None: ...

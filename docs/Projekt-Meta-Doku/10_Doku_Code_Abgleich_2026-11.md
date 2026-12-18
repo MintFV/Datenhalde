@@ -502,13 +502,15 @@ Tests sowie `git diff --check`.
 
 Zwischenaufgabe: Prüfung des gesamten versionierten Codes mit minimalen Korrekturen.
 Neben Ruff und mypy sind im Projekt Flake8 (mit `flake8-bugbear`), Pylint, Bandit,
-`ruff format`, ShellCheck und Hadolint vorhanden. Eine `pyrightconfig.json` existiert,
-Pyright ist aber weder Abhängigkeit noch CI-Schritt; ESLint, yamllint und actionlint
-sind nicht konfiguriert. Die GitHub-CI nutzt unverändert Ruff, mypy und pytest; die
-Docker-Lint-Stage nutzt zusätzlich Ruff-Format, Flake8, Pylint und Bandit.
+`ruff format`, ShellCheck, Hadolint und Pyright vorhanden. Pyright ist mit Version
+1.1.414 in `requirements-dev.txt` deklariert, in `pyrightconfig.json` auf Python 3.12
+festgelegt und als CI-Schritt eingebunden. ESLint, yamllint und actionlint sind nicht
+konfiguriert. Die GitHub-CI nutzt Ruff, mypy, Pyright und pytest; die Docker-Lint-Stage
+nutzt zusätzlich Ruff-Format, Flake8, Pylint und Bandit.
 
 Ergebnisse: alle 62 Python-Dateien sind mit Ruff, Flake8 und Pylint (10,00/10) grün;
-mypy bleibt auf dem bestehenden Selfservice-Umfang grün; Bandit meldet für App,
+mypy bleibt auf dem bestehenden Selfservice-Umfang grün; Pyright meldet 0 Fehler;
+Bandit meldet für App,
 Migrationstool und das Grafana-Prüfskript keine Funde. ShellCheck (16 Skripte),
 Hadolint (3 Dockerfiles), JSON/YAML-Parsing und Compose-Konfiguration sind grün.
 `ruff format --check` meldet 28 formatierte Dateien, 149 Unit-Tests sind grün und
@@ -527,6 +529,8 @@ Minimale Codeanpassungen:
   ohne eigenen `__init__`.
 - Pylint-Konfiguration ergänzt bewusst gewählte Grenzwerte, Alembic-Ausnahmen und
   erlaubte migrierungsübliche Namen, statt diese Dateien auszuschließen.
+- WTForms-Stub um `errors` ergänzt; dynamische SQLAlchemy-Konstruktoren und
+ Rückreferenzen werden an den Aufrufstellen über `cast(Any, ...)` behandelt.
 - Dockerfile: Healthcheck in JSON-Exec-Form und `.flake8` in der Lint-Stage kopiert.
 
 Docker-Lint- und Runtime-Build sind erfolgreich. Ein Wegwerf-Container antwortet auf
