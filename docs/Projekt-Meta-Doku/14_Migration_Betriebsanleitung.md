@@ -219,9 +219,9 @@ Review und Datum des Betreibers:
 
 ## Review dieser Betriebsanleitung
 
-- Status: **Review durch den Betreiber steht aus**
-- Reviewer:
-- Datum:
-- Ergebnis / gewünschte Änderungen:
+- Status: **Review abgeschlossen und freigegeben**
+- Reviewer: Betreiber
+- Datum: 18.12.2026
+- Ergebnis / gewünschte Änderungen: Freigabe ohne weitere Änderungsauflagen
 
-Task 7.2 kann erst nach dem dokumentierten Review als abgeschlossen gelten.
+Mit diesem dokumentierten Review ist Task 7.2 abgeschlossen.

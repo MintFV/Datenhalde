@@ -396,8 +396,8 @@ Stand: `refactorPED`; der Change `influxdb-least-privilege-tokens` ist umgesetzt
 Aktiver Change: `tenant-zentriertes-identitaetsmodell`. Task 7.1 ist nach Ergänzung der
 Tenant-Admin-Anleitung, dem datierten uwbox01-Protokoll und einem erneuten
 ACL-/Influx-Canary abgeschlossen. Die neue Betriebsanleitung steht in
-`14_Migration_Betriebsanleitung.md`; ihr für Task 7.2 erforderliches Betreiber-Review
-ist noch offen.
+`14_Migration_Betriebsanleitung.md`; das Betreiber-Review wurde am 18.12.2026
+freigegeben und Task 7.2 damit abgeschlossen.
 
 ### Live-Ist-Stand auf mintfv
 
