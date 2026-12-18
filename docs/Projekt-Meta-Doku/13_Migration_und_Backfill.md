@@ -102,3 +102,34 @@ Gleiches Verfahren, nur `--old-tenant`, `--new-tenant`, `--new-device`, `--start
 und den jeweiligen Umschaltzeitpunkt anpassen. uwbox01 wechselte zusätzlich den
 Tenant; bei den anderen Boxen bleibt der Tenant `de-hh-mintfv` und es ändert sich
 nur die Gerätezuordnung.
+
+## Ergebnis uwbox22
+
+- Neue Identität: Tenant `de-hh-mintfv`, Gerät `uwbox22`, Account
+  `de-hh-mintfv.uwbox22`; das Gerät selbst blieb unverändert konfiguriert.
+- Backfill: 129.207 Punkte von `2026-03-15T12:19:57.325` bis festem Cutoff
+  `2026-12-18T18:20:00Z`, gelesen, geschrieben und je Fenster verifiziert.
+- Paralleler Datenpfad: Ein Node-RED-Function-Node dupliziert alte uwbox22-
+  Line-Protocol-Nachrichten mit den neuen Tags `tenant_id=de-hh-mintfv` und
+  `device_id=uwbox22`.
+- Zielbestand: 129.208 Punkte in 30-Tage-Fenstern; alte Tags weiterhin lesbar.
+- `./tests/mqtt-acl-smoke.sh`: `PASS: ACL uwbox22 (neu)` und `SMOKE_OK`.
+
+## Ergebnis uwbox23
+
+- Neue Identität: Gerät `uwbox23`, Account `de-hh-mintfv.uwbox23`.
+- Backfill: 226.140 Punkte bis `2026-12-18T18:28:00Z` in zwei Läufen; der zweite
+  Lauf setzte nach einem InfluxDB-OOM beim letzten erfolgreichen 7-Tage-Fenster fort.
+- Delta-Backfill: 13 Punkte für die Lücke bis zum Cutover `2026-12-18T18:44:50Z`.
+- Geräteumstellung per MQTT-Backlog um `2026-12-18T18:44:46Z`; das Gerät verband
+  sich als `de-hh-mintfv.uwbox23`, erste neue Punkte ab `18:45:07Z`.
+- Dashboard-SQL liefert den Sensor `uwbox23`; `SMOKE_OK` mit `uwbox23 (neu)`.
+- Alte Tags bleiben während des Rollback-Fensters vorhanden.
+
+## Temporäre InfluxDB-Parameter
+
+Für die Historienkopie lag ein Override unter `/tmp/mintfv-migration/influx-override.yaml`
+mit `INFLUXDB3_QUERY_FILE_LIMIT=10000` und 6 GiB Memory aktiv. 4 GiB und 5 GiB
+reichten für das WAL-Replay nach den Schreibläufen nicht aus. Der Override bleibt
+bis zum Abschluss der verbleibenden Gerätemigration (uwbox02) aktiv und wird danach
+entfernt und InfluxDB mit der Basis-Konfiguration neu erstellt.

@@ -78,7 +78,8 @@
         "wires": [
             [
                 "586cbe6890132369",
-                "a5d81b895e4ced73"
+                "a5d81b895e4ced73",
+                "migration_uwbox22_new_tags"
             ]
         ]
     },
@@ -171,6 +172,25 @@
         "libs": [],
         "x": 410,
         "y": 320,
+        "wires": [
+            [
+                "586cbe6890132369"
+            ]
+        ]
+    },
+    {
+        "id": "migration_uwbox22_new_tags",
+        "type": "function",
+        "z": "8d81abb85d745a43",
+        "name": "uwbox22 neue Tags",
+        "func": "const lp = msg.payload; if (typeof lp !== 'string') return null; if (!lp.includes('tenant_id=de-hh-mintfv-uwbox22')) return null; const out = Object.assign({}, msg); out.payload = lp.replace(/tenant_id=de-hh-mintfv-uwbox22(?:,device_id=[^,]*)?/, 'tenant_id=de-hh-mintfv,device_id=uwbox22'); return out;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 220,
         "wires": [
             [
                 "586cbe6890132369"

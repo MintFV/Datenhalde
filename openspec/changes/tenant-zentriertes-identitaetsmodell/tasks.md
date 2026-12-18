@@ -55,9 +55,9 @@
 - [x] 7.1 Migrationsanleitung für Tenant-Admins (Tasmota umkonfigurieren, Abnahme, Rollback) in `docs/` schreiben; Ablauf einmal gegen uwbox01 durchspielen.
 - [x] 7.2 Betriebsanleitung inklusive Zeitfenster, Rollback und Abnahmekriterien schreiben; Review durch den Betreiber.
 - [x] 7.3 InfluxDB-Backfill für ein Gerät umsetzen (Zeitfenster lesen, mit neuen Tags schreiben, Anzahl/Zeitraum vergleichen); Testlauf ohne Löschung der Originaldaten.
-- [ ] 7.4 Neue Struktur mit uwbox22 aufbauen und Datenfluss verifizieren, ohne das Gerät umzukonfigurieren.
+- [x] 7.4 Neue Struktur mit uwbox22 aufbauen und Datenfluss verifizieren, ohne das Gerät umzukonfigurieren.
 - [x] 7.5 uwbox01 in den privaten Tenant migrieren: Backfill, Geräteumkonfiguration, Abnahme (neues Topic, Influx-Punkte, Dashboard, ACL-Smoke).
-- [ ] 7.6 uwbox23 migrieren, dokumentierte Reihenfolge einhalten und Abnahme durchführen.
+- [x] 7.6 uwbox23 migrieren, dokumentierte Reihenfolge einhalten und Abnahme durchführen.
 - [ ] 7.7 uwbox02 migrieren und Abnahme durchführen.
 - [ ] 7.8 Rollback für ein Gerät einmal real durchspielen und dokumentieren.
 - [ ] 7.9 Einmonatige Beobachtung einplanen und nach Ablauf die Altstruktur nach Bestätigung zurückbauen und Altdaten archivieren.

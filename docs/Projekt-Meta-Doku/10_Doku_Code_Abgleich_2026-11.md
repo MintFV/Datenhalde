@@ -606,4 +606,32 @@ Produktive Systeme wurden durch diese Prüfung nicht verändert. OpenSpec-Fortsc
 
 ---
 
+## 24. Nachtrag 2026-12-18: uwbox22 und uwbox23 migriert
+
+Die Tasks 7.4 und 7.6 sind abgeschlossen.
+
+**uwbox22** wurde ohne Geräteumkonfiguration in die neue Struktur eingebunden:
+Selfservice-Tenant `de-hh-mintfv`, Gerät `uwbox22`, Account `de-hh-mintfv.uwbox22`
+und eine Node-RED-Duplizierung alter Nachrichten mit den neuen Tags. Der Backfill
+kopierte 129.207 Punkte bis `18:20 UTC`; der Zielbestand beträgt 129.208 Punkte.
+Der Smoke-Test bestätigt `uwbox22 (neu)` und `SMOKE_OK`.
+
+**uwbox23** wurde nach dem uwbox22-Aufbau migriert. Der Backfill umfasste 226.140
+Punkte bis `18:28 UTC` plus 13 Punkte Delta bis zum Cutover `18:44:50 UTC`. Nach
+einem InfluxDB-OOM wurde der Rest ab dem letzten erfolgreichen Fenster fortgesetzt.
+Das Gerät wurde per MQTT-Backlog auf `de-hh-mintfv.uwbox23`, `Topic uwbox23` und
+`FullTopic umweltbox/de-hh-mintfv/%topic%/%prefix%/` umgestellt. Es verband sich
+um `18:45 UTC`, neue Punkte und das Dashboard-Symbol `uwbox23` sind nachgewiesen;
+`SMOKE_OK` mit `uwbox23 (neu)`.
+
+Die ACL des Smoke-Users wurde vom alten auf das neue uwbox23-Topic umgestellt.
+Der temporäre Cutover-Account wurde entfernt. InfluxDB läuft weiterhin mit dem
+temporären Override (10.000 Dateien, 6 GiB), bis uwbox02 migriert ist; danach ist
+der Override zu entfernen und InfluxDB mit der Basis-Konfiguration neu zu erstellen.
+
+OpenSpec-Fortschritt: **47/52 Tasks**. Offen bleiben uwbox02, der reale Rollback,
+die Monatsbeobachtung, uwboxsebo nach Installation und Task 9.3.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*
