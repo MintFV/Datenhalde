@@ -1,9 +1,3 @@
-import os
-import sys
-
-# Ensure the `selfservice` package is importable when tests run from repo root
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 import app.config as appcfg
 from app import create_app
 
@@ -14,6 +8,6 @@ def test_health_endpoint():
 
     app = create_app()
     with app.test_client() as client:
-        resp = client.get('/selfservice/health')
+        resp = client.get("/selfservice/health")
         assert resp.status_code == 200
-        assert resp.get_json() == {'status': 'ok'}
+        assert resp.get_json() == {"status": "ok"}

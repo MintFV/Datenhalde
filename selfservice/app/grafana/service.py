@@ -3,11 +3,10 @@ from __future__ import annotations
 import base64
 import json
 import secrets
-import urllib.error
 import urllib.parse
-import urllib.request
 from typing import Any
 
+import requests
 from flask import current_app
 
 DEFAULT_DATASOURCE = "InfluxDB-MintFV"
@@ -15,9 +14,12 @@ SYSTEM_FOLDER_UID = "system"
 
 
 class GrafanaError(RuntimeError):
-    def __init__(self, message: str, status: int | None = None) -> None:
-        super().__init__(message)
-        self.status = status
+    @property
+    def status(self) -> int | None:
+        return self.args[1] if len(self.args) > 1 else None
+
+    def __str__(self) -> str:
+        return str(self.args[0])
 
 
 def _config(key: str) -> str:
@@ -44,29 +46,30 @@ def _request(
     authorization: str,
 ) -> Any:
     base = _config("GRAFANA_URL").rstrip("/")
+    if urllib.parse.urlsplit(base).scheme not in {"http", "https"}:
+        raise ValueError("GRAFANA_URL muss HTTP oder HTTPS verwenden")
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    request = urllib.request.Request(
-        f"{base}{path}",
-        data=data,
-        method=method,
-        headers={
-            "Authorization": authorization,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-    )
+    headers = {
+        "Authorization": authorization,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
-            body = response.read().decode("utf-8")
-    except urllib.error.HTTPError as error:
-        error_body = error.read().decode("utf-8")
+        response = requests.request(
+            method,
+            f"{base}{path}",
+            data=data,
+            headers=headers,
+            timeout=10,
+        )
+    except requests.RequestException as error:
+        raise GrafanaError(f"{method} {path}: {error}") from error
+    if response.status_code >= 400:
         raise GrafanaError(
-            f"{method} {path}: HTTP {error.code} {error_body}",
-            error.code,
-        ) from error
-    except urllib.error.URLError as error:
-        raise GrafanaError(f"{method} {path}: {error.reason}") from error
-    return json.loads(body) if body else None
+            f"{method} {path}: HTTP {response.status_code} {response.text}",
+            response.status_code,
+        )
+    return response.json() if response.content else None
 
 
 def _api(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:

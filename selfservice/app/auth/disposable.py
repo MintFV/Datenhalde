@@ -31,6 +31,6 @@ def is_disposable_email(email: str) -> bool:
     return False
 
 
-def disposable_email_check(form: object, field: Any) -> None:
+def disposable_email_check(_form: object, field: Any) -> None:
     if is_disposable_email(str(field.data or "")):
         raise ValidationError("Wegwerf-E-Mail-Adressen sind nicht erlaubt.")

@@ -29,7 +29,7 @@ def test_registration_requires_opendata_consent(test_app, client):
         assert User.query.count() == 0
 
 
-def test_duplicate_registration_shows_form_error(test_app, client):
+def test_duplicate_registration_shows_form_error(client):
     data = _payload("doppel@example.com", "sicheres-passwort")
     first = client.post("/selfservice/registrieren", data=data, follow_redirects=True)
     assert first.status_code == 200

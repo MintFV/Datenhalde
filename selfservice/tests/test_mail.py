@@ -1,8 +1,4 @@
 """Tests für Flask-Mailman Integration."""
-import os
-import sys
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import app.config as appcfg
 from app import create_app

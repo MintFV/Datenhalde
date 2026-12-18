@@ -1,10 +1,5 @@
 """Tests für Flask-Migrate Integration."""
 
-import os
-import sys
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
 import app.config as appcfg
 from app import create_app
 from app.extensions import db
@@ -30,7 +25,7 @@ def test_migrate_extension_initialized(tmp_path):
 
 def test_migrations_upgrade_creates_tables(tmp_path):
     """flask db upgrade erstellt alle Tabellen aus der Migration."""
-    application, db_path = _make_app(tmp_path)
+    application, _ = _make_app(tmp_path)
 
     with application.app_context():
         from flask_migrate import upgrade

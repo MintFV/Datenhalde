@@ -64,7 +64,7 @@ def _prepare_tenant(test_app, device_type="tasmota"):
 def _capture_backlog(test_app, client, login, user_id, data, url):
     contexts = []
 
-    def record(sender, template, context, **extra):
+    def record(_sender, template, context, **_extra):
         if template.name == "mqtt/credentials.html":
             contexts.append(dict(context))
 

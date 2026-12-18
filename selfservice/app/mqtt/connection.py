@@ -9,7 +9,6 @@ from . import service
 from .tasmota import full_topic
 
 MQTT_PORT = 8883
-MASKED_PASSWORD = "••••••••"
 
 
 @dataclass(frozen=True)

@@ -489,7 +489,7 @@ def device_edit(device_id: int):
                     connection=_device_connection(device),
                     opendata_text=OPENDATA_CONSENT_TEXT,
                 )
-        device.device_id = form.device_id.data.strip()
+        device.device_id = (form.device_id.data or "").strip()
         device.device_type = form.device_type.data
         device.description = (form.description.data or "").strip() or None
         device.mqtt_account_id = account.id if account else None

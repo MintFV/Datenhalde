@@ -199,3 +199,10 @@ def test_errors_other_than_404_are_propagated(test_app, monkeypatch, status):
 
     with test_app.app_context(), pytest.raises(service.GrafanaError):
         service.ensure_folder("tenant-x", "Tenant x")
+
+
+def test_request_rejects_non_http_scheme(test_app):
+    test_app.config.update(GRAFANA_URL="file:///tmp/grafana", GRAFANA_TOKEN="test")
+
+    with test_app.app_context(), pytest.raises(ValueError, match="HTTP oder HTTPS"):
+        service.datasource_uid()

@@ -192,7 +192,7 @@ def test_overview_shows_icon_actions(test_app, client, make_user, login):
     assert f"/selfservice/tenant/geraete/{device_pk}" in html
 
 
-def test_private_tenant_form_prefills_display_name_when_valid(test_app, client, make_user, login):
+def test_private_tenant_form_prefills_display_name_when_valid(client, make_user, login):
     user_id = make_user("prefill@example.com")
     login(user_id)
 
@@ -303,7 +303,7 @@ def test_private_tenant_preview_does_not_create(test_app, client, make_user, log
         assert Tenant.query.count() == 0
 
 
-def test_private_tenant_email_preview(test_app, client, make_user, login):
+def test_private_tenant_email_preview(client, make_user, login):
     user_id = make_user("peddy@gmx.net")
     login(user_id)
 
@@ -478,7 +478,7 @@ def test_tenant_query_requires_message(test_app, client, make_user, login, monke
         follow_redirects=True,
     )
 
-    assert sent == []
+    assert not sent
 
 
 def test_dashboard_shows_stats_without_connection_details(test_app, client, make_user, login):
@@ -622,7 +622,7 @@ def test_invite_unknown_email_is_rejected(test_app, client, make_user, login, mo
     )
 
     assert "existiert kein Konto" in response.data.decode()
-    assert sent == []
+    assert not sent
     with test_app.app_context():
         assert TenantMembership.query.filter_by(tenant_id=tenant_id).count() == 1
 

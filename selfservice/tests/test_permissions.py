@@ -10,8 +10,8 @@ from app.permissions import (
 )
 
 
-@pytest.fixture()
-def tenant(test_app):
+@pytest.fixture(name="tenant")
+def tenant_record(test_app):
     with test_app.app_context():
         tenant = Tenant(tenant_id="de-hh-gs-test", name="Testschule")
         db.session.add(tenant)
@@ -36,17 +36,15 @@ def test_roles_have_expected_permissions(test_app, tenant):
     viewer = _user_with_role(test_app, "viewer@example.test", tenant, "viewer")
 
     with test_app.app_context():
-        from app.extensions import db as session_db
-
-        target = session_db.session.get(Tenant, tenant)
+        target = db.session.get(Tenant, tenant)
         stranger = User(email="stranger@example.test", display_name="Stranger")
         stranger.set_password("password123")
-        session_db.session.add(stranger)
-        session_db.session.commit()
+        db.session.add(stranger)
+        db.session.commit()
 
-        admin_user = session_db.session.get(User, admin)
-        member_user = session_db.session.get(User, member)
-        viewer_user = session_db.session.get(User, viewer)
+        admin_user = db.session.get(User, admin)
+        member_user = db.session.get(User, member)
+        viewer_user = db.session.get(User, viewer)
         stranger_user = stranger
 
         assert can_manage_tenant(admin_user, target)
@@ -67,31 +65,27 @@ def test_member_device_permission_follows_tenant_setting(test_app, tenant):
     member = _user_with_role(test_app, "member@example.test", tenant, "member")
 
     with test_app.app_context():
-        from app.extensions import db as session_db
-
-        target = session_db.session.get(Tenant, tenant)
-        member_user = session_db.session.get(User, member)
+        target = db.session.get(Tenant, tenant)
+        member_user = db.session.get(User, member)
 
         target.members_can_manage_devices = False
-        session_db.session.commit()
+        db.session.commit()
         assert not can_manage_devices(member_user, target)
 
         target.members_can_manage_devices = True
-        session_db.session.commit()
+        db.session.commit()
         assert can_manage_devices(member_user, target)
 
 
 def test_platform_admin_can_manage_every_tenant(test_app, tenant):
     with test_app.app_context():
-        from app.extensions import db as session_db
-
         admin = User(email="platform@example.test", display_name="Platform")
         admin.set_password("password123")
         admin.is_platform_admin = True
-        session_db.session.add(admin)
-        session_db.session.commit()
+        db.session.add(admin)
+        db.session.commit()
 
-        target = session_db.session.get(Tenant, tenant)
+        target = db.session.get(Tenant, tenant)
         assert can_view_tenant(admin, target)
         assert can_manage_tenant(admin, target)
         assert can_manage_devices(admin, target)

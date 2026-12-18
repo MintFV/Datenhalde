@@ -12,14 +12,15 @@ import argparse
 import csv
 import io
 import json
+import math
 import re
 import sys
-import urllib.error
-import urllib.request
+import urllib.parse
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Any
+from datetime import UTC, datetime, timedelta
+
+import requests
 
 MEASUREMENT = "sensors"
 TIME_RE = re.compile(
@@ -55,7 +56,7 @@ def to_nanoseconds(value: str) -> int:
     match = TIME_RE.match(value.strip())
     if match is None:
         raise ValueError(f"Unbekanntes Zeitformat: {value!r}")
-    base = datetime.fromisoformat(match.group(1)).replace(tzinfo=timezone.utc)
+    base = datetime.fromisoformat(match.group(1)).replace(tzinfo=UTC)
     fraction = (match.group(2) or "").ljust(9, "0")[:9]
     return int(base.timestamp()) * 1_000_000_000 + int(fraction)
 
@@ -65,7 +66,7 @@ def format_field(value: str) -> str | None:
         number = float(value)
     except (TypeError, ValueError):
         return None
-    if number != number or number in (float("inf"), float("-inf")):
+    if not math.isfinite(number):
         return None
     return repr(number)
 
@@ -101,27 +102,35 @@ def _http(
     body: bytes,
     content_type: str,
 ) -> bytes:
-    request = urllib.request.Request(
-        f"{config.base_url.rstrip('/')}{path}",
-        data=body,
-        method="POST",
-        headers={
-            "Authorization": f"Bearer {config.token}",
-            "Content-Type": content_type,
-        },
-    )
+    base = config.base_url.rstrip("/")
+    if urllib.parse.urlsplit(base).scheme not in {"http", "https"}:
+        raise ValueError("base_url muss HTTP oder HTTPS verwenden")
     try:
-        with urllib.request.urlopen(request, timeout=120) as response:
-            return response.read()
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", "replace")
-        raise RuntimeError(f"HTTP {error.code}: {detail}") from error
+        response = requests.post(
+            f"{base}{path}",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {config.token}",
+                "Content-Type": content_type,
+            },
+            timeout=120,
+        )
+    except requests.RequestException as error:
+        raise RuntimeError(str(error)) from error
+    if response.status_code >= 400:
+        raise RuntimeError(f"HTTP {response.status_code}: {response.text}")
+    return response.content
 
 
-def query_csv(config: MigrationConfig, sql: str) -> list[dict[str, str]]:
-    body = json.dumps({"db": config.database, "q": sql, "format": "csv"}).encode(
-        "utf-8"
-    )
+def query_csv(
+    config: MigrationConfig,
+    sql: str,
+    params: dict[str, str] | None = None,
+) -> list[dict[str, str]]:
+    request: dict[str, object] = {"db": config.database, "q": sql, "format": "csv"}
+    if params is not None:
+        request["params"] = params
+    body = json.dumps(request).encode("utf-8")
     raw = _http(config, "/api/v3/query_sql", body, "application/json")
     return list(csv.DictReader(io.StringIO(raw.decode("utf-8"))))
 
@@ -137,7 +146,7 @@ def write_lines(config: MigrationConfig, lines: Sequence[str]) -> None:
 
 
 def iso(value: datetime) -> str:
-    return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def source_rows(
@@ -147,11 +156,13 @@ def source_rows(
 ) -> list[dict[str, str]]:
     sql = (
         "SELECT time, category, sensor_type, value FROM sensors "
-        f"WHERE tenant_id = '{config.old_tenant}' "
-        f"AND time >= '{iso(start)}' AND time < '{iso(end)}' "
-        "ORDER BY time"
+        "WHERE tenant_id = $tenant AND time >= $start AND time < $end ORDER BY time"
     )
-    return query_csv(config, sql)
+    return query_csv(
+        config,
+        sql,
+        {"tenant": config.old_tenant, "start": iso(start), "end": iso(end)},
+    )
 
 
 def migrated_count(
@@ -161,11 +172,19 @@ def migrated_count(
 ) -> int:
     sql = (
         "SELECT count(*) AS n FROM sensors "
-        f"WHERE tenant_id = '{config.new_tenant}' "
-        f"AND device_id = '{config.new_device}' "
-        f"AND time >= '{iso(start)}' AND time < '{iso(end)}'"
+        "WHERE tenant_id = $tenant AND device_id = $device "
+        "AND time >= $start AND time < $end"
     )
-    rows = query_csv(config, sql)
+    rows = query_csv(
+        config,
+        sql,
+        {
+            "tenant": config.new_tenant,
+            "device": config.new_device,
+            "start": iso(start),
+            "end": iso(end),
+        },
+    )
     return int(rows[0]["n"]) if rows else 0
 
 
@@ -225,8 +244,8 @@ def parse_args(argv: Sequence[str] | None = None) -> MigrationConfig:
         old_tenant=args.old_tenant,
         new_tenant=args.new_tenant,
         new_device=args.new_device,
-        start=datetime.fromisoformat(args.start).replace(tzinfo=timezone.utc),
-        end=datetime.fromisoformat(args.end).replace(tzinfo=timezone.utc),
+        start=datetime.fromisoformat(args.start).replace(tzinfo=UTC),
+        end=datetime.fromisoformat(args.end).replace(tzinfo=UTC),
         window=timedelta(days=args.days),
         batch_size=args.batch_size,
         dry_run=args.dry_run,

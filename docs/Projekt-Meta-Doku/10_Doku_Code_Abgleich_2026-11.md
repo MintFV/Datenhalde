@@ -498,4 +498,41 @@ Tests sowie `git diff --check`.
 
 ---
 
+## 21. Nachtrag 2026-12-18: Vollständiger Linter-Abgleich
+
+Zwischenaufgabe: Prüfung des gesamten versionierten Codes mit minimalen Korrekturen.
+Neben Ruff und mypy sind im Projekt Flake8 (mit `flake8-bugbear`), Pylint, Bandit,
+`ruff format`, ShellCheck und Hadolint vorhanden. Eine `pyrightconfig.json` existiert,
+Pyright ist aber weder Abhängigkeit noch CI-Schritt; ESLint, yamllint und actionlint
+sind nicht konfiguriert. Die GitHub-CI nutzt unverändert Ruff, mypy und pytest; die
+Docker-Lint-Stage nutzt zusätzlich Ruff-Format, Flake8, Pylint und Bandit.
+
+Ergebnisse: alle 62 Python-Dateien sind mit Ruff, Flake8 und Pylint (10,00/10) grün;
+mypy bleibt auf dem bestehenden Selfservice-Umfang grün; Bandit meldet für App,
+Migrationstool und das Grafana-Prüfskript keine Funde. ShellCheck (16 Skripte),
+Hadolint (3 Dockerfiles), JSON/YAML-Parsing und Compose-Konfiguration sind grün.
+`ruff format --check` meldet 28 formatierte Dateien, 149 Unit-Tests sind grün und
+Playwright findet 53 Tests in 8 Suiten. Die 34 provisionierten Grafana-Queries bleiben
+ausschließlich lesend.
+
+Minimale Codeanpassungen:
+
+- Importpfad und First-Party-Klassifikation für pytest/Ruff explizit konfiguriert;
+  pytest-Fixture-Namen und ungenutzte Argumente/Variablen bereinigt.
+- `requests` als ausdrückliche Abhängigkeit ergänzt. Grafana-Service und
+  InfluxDB-Migrationstool nutzen es mit Timeouts, HTTP/HTTPS-Prüfung und Statuscode-
+  Auswertung. Die InfluxDB-SQL-Abfragen sind jetzt über `params` parametrisiert.
+- `math.isfinite`, `datetime.UTC` und ein optionaler Geräte-ID-Wert ersetzen
+  problematische Konstrukte; die Grafana-Fehlerklasse bewahrt Nachricht und Status
+  ohne eigenen `__init__`.
+- Pylint-Konfiguration ergänzt bewusst gewählte Grenzwerte, Alembic-Ausnahmen und
+  erlaubte migrierungsübliche Namen, statt diese Dateien auszuschließen.
+- Dockerfile: Healthcheck in JSON-Exec-Form und `.flake8` in der Lint-Stage kopiert.
+
+Docker-Lint- und Runtime-Build sind erfolgreich. Ein Wegwerf-Container antwortet auf
+`/selfservice/health` mit `{"status":"ok"}` und läuft als UID 2007. Produktive Systeme
+wurden nicht verändert.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

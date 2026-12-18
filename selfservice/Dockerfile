@@ -3,7 +3,7 @@ FROM python:3.12-alpine AS lint
 
 WORKDIR /app
 
-COPY requirements.txt requirements-dev.txt pyproject.toml ./
+COPY requirements.txt requirements-dev.txt pyproject.toml .flake8 ./
 RUN pip install --no-cache-dir -r requirements-dev.txt
 
 COPY app/ app/
@@ -49,6 +49,6 @@ USER 2007:2100
 EXPOSE 5000
 
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=10s \
-    CMD curl -fsS4 --max-time 5 http://localhost:5000/selfservice/health || exit 1
+    CMD ["curl", "-fsS4", "--max-time", "5", "http://localhost:5000/selfservice/health"]
 
 ENTRYPOINT ["./entrypoint.sh"]

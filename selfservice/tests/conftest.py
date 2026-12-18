@@ -1,9 +1,4 @@
-import os
-import sys
-
 import pytest
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import app.config as appcfg
 from app import create_app
@@ -11,8 +6,8 @@ from app.extensions import db as _db
 from app.models import TenantMembership, User
 
 
-@pytest.fixture()
-def test_app(tmp_path, monkeypatch):
+@pytest.fixture(name="test_app")
+def app_instance(tmp_path, monkeypatch):
     monkeypatch.setattr(appcfg.Config, "SQLALCHEMY_DATABASE_URI", "sqlite:///:memory:")
     app = create_app()
     app.config.update(
@@ -40,8 +35,8 @@ def test_app(tmp_path, monkeypatch):
         _db.drop_all()
 
 
-@pytest.fixture()
-def client(test_app):
+@pytest.fixture(name="client")
+def test_client(test_app):
     return test_app.test_client()
 
 

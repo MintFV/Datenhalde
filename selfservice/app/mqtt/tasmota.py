@@ -4,7 +4,7 @@ from typing import Any
 
 from flask import current_app, flash
 
-INVALID_PASSWORD_MESSAGE = (
+INVALID_INPUT_MESSAGE = (
     "Das Passwort enthält Zeichen, die die Tasmota-Backlog-Syntax nicht erlaubt "
     "(Semikolon, Anführungszeichen, Backslash oder Steuerzeichen)."
 )
@@ -26,7 +26,7 @@ def build_tasmota_backlog(
     password: str,
 ) -> str:
     if not is_tasmota_password_safe(password):
-        raise ValueError(INVALID_PASSWORD_MESSAGE)
+        raise ValueError(INVALID_INPUT_MESSAGE)
     return (
         f"Backlog0 MqttHost {domain}; MqttPort 8883; MqttUser {username}; "
         f"MqttPassword {password}; MqttClient {device_id}; Topic {device_id}; "
@@ -43,7 +43,7 @@ def backlog_for(
     if device is None or device.device_type != "tasmota":
         return None
     if not is_tasmota_password_safe(password):
-        flash(INVALID_PASSWORD_MESSAGE, "warning")
+        flash(INVALID_INPUT_MESSAGE, "warning")
         return None
     return build_tasmota_backlog(
         domain=str(current_app.config["DOMAIN"]),

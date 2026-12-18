@@ -28,9 +28,9 @@ def looks_like_sql(value: str) -> bool:
 def iter_queries(node: object) -> Iterator[str]:
     if isinstance(node, dict):
         for key, value in node.items():
-            if key == "rawSql" and isinstance(value, str):
-                yield value
-            elif key == "query" and isinstance(value, str) and looks_like_sql(value):
+            if (key == "rawSql" and isinstance(value, str)) or (
+                key == "query" and isinstance(value, str) and looks_like_sql(value)
+            ):
                 yield value
             else:
                 yield from iter_queries(value)
