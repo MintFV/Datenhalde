@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   lint:
-    name: Python lint & type-check
+    name: Lint & type-check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -26,12 +26,27 @@ jobs:
       - name: Ruff check
         run: |
           ruff check selfservice
+      - name: Ruff format check
+        run: ruff format --check selfservice
       - name: Mypy
         run: |
           # Use the selfservice pyproject.toml so mypy picks up ignore_missing_imports
           mypy --config-file selfservice/pyproject.toml selfservice
       - name: Pyright
         run: pyright
+      - name: Flake8
+        run: git ls-files -z '*.py' | xargs -0 flake8 --config=selfservice/.flake8
+      - name: Pylint
+        run: git ls-files -z '*.py' | xargs -0 pylint --rcfile=selfservice/pyproject.toml
+      - name: Bandit
+        run: python -m bandit -r selfservice/app tools tests/check-grafana-readonly.py -q
+      - name: ShellCheck
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck -x
+      - name: Hadolint
+        run: |
+          git ls-files -z '*Dockerfile*' | while IFS= read -r -d '' file; do
+            docker run --rm -i hadolint/hadolint:v2.16.1 hadolint - < "$file"
+          done
       - name: Check Node-RED lodash pin
         run: |
           python - <<'PY'

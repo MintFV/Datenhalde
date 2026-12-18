@@ -505,8 +505,9 @@ Neben Ruff und mypy sind im Projekt Flake8 (mit `flake8-bugbear`), Pylint, Bandi
 `ruff format`, ShellCheck, Hadolint und Pyright vorhanden. Pyright ist mit Version
 1.1.414 in `requirements-dev.txt` deklariert, in `pyrightconfig.json` auf Python 3.12
 festgelegt und als CI-Schritt eingebunden. ESLint, yamllint und actionlint sind nicht
-konfiguriert. Die GitHub-CI nutzt Ruff, mypy, Pyright und pytest; die Docker-Lint-Stage
-nutzt zusätzlich Ruff-Format, Flake8, Pylint und Bandit.
+konfiguriert. Die GitHub-CI nutzt Ruff, Format-Check, mypy, Pyright, Flake8, Pylint,
+Bandit, ShellCheck, Hadolint und pytest; die Docker-Lint-Stage nutzt zusätzlich
+Ruff-Format, Flake8, Pylint und Bandit.
 
 Ergebnisse: alle 62 Python-Dateien sind mit Ruff, Flake8 und Pylint (10,00/10) grün;
 mypy bleibt auf dem bestehenden Selfservice-Umfang grün; Pyright meldet 0 Fehler;
