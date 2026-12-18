@@ -17,17 +17,26 @@ Während der Migration SHALL die alte Struktur unverändert weiterlaufen, bis ei
 
 ### Requirement: Geräte werden einzeln migriert
 
-Jedes Gerät SHALL einzeln migriert werden. Die Reihenfolge SHALL dokumentiert sein: uwbox22 zum Aufbau und Test der neuen Struktur, danach uwbox01 als erstes umkonfiguriertes Gerät, anschließend uwbox23 und uwbox02. Ein Gerät SHALL erst zur nächsten Stufe zählen, wenn es abgenommen ist.
+Jedes Gerät SHALL einzeln migriert werden. Der tatsächliche Verlauf und die verbleibende Reihenfolge SHALL dokumentiert sein. uwbox01 ist vorgezogen und abgenommen. Vor weiteren produktiven Cutovers SHALL uwbox22 ohne Geräteumkonfiguration aufgebaut und verifiziert werden; danach folgen uwbox23 und uwbox02. Ein Gerät SHALL erst nach Abnahme zur nächsten Stufe zählen.
 
-#### Scenario: Nächstes Gerät
+#### Scenario: Nächstes produktives Gerät
 
 - **WHEN** uwbox01 die Abnahme bestanden hat
-- **THEN** wird mit dem nächsten Gerät der dokumentierten Reihenfolge begonnen
+- **THEN** wird vor den produktiven Cutovers von uwbox23 und uwbox02 zunächst der offene Parallelaufbau mit uwbox22 abgeschlossen
 
 #### Scenario: Fehlgeschlagene Abnahme
 
 - **WHEN** die Abnahme für ein Gerät fehlschlägt
 - **THEN** wird dieses Gerät zurückgerollt und die nächste Migration pausiert
+
+### Requirement: Workshop-Tests ersetzen keine vollständige Migration
+
+Ein zeitweiser Workshop-Test SHALL NOT als Ersatz für den uwbox22-Aufbau, als vollständige Migration oder als Beginn der Dauerbeobachtung gelten. Die dauerhafte Migration von uwboxsebo SHALL Backfill und erneute vollständige Abnahme nach der Installation vor Ort umfassen.
+
+#### Scenario: Workshop-Gerät noch nicht dauerhaft installiert
+
+- **WHEN** uwboxsebo nur im Workshop mit neuer Identität und InfluxDB-Datenfluss getestet wurde
+- **THEN** bleibt die vollständige Migration einschließlich Backfill, erneuter Abnahme und Dauerbeobachtung offen
 
 ### Requirement: Geräte werden auf die neue Struktur umkonfiguriert
 
@@ -83,6 +92,11 @@ Nach einem Monat unauffälligen Betriebs SHALL die alte Struktur zurückgebaut u
 
 - **WHEN** der Rückbau vor Ablauf der Frist versucht wird
 - **THEN** wird er ohne Bestätigung nicht ausgeführt
+
+#### Scenario: Workshop ohne Dauerbetrieb
+
+- **WHEN** ein Gerät nur zeitweise im Workshop getestet wurde
+- **THEN** beginnt seine Monatsfrist erst nach vollständiger Abnahme und tatsächlichem Dauerbetrieb
 
 ### Requirement: Anleitungen richten sich an beide Zielgruppen
 

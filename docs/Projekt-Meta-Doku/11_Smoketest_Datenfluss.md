@@ -12,9 +12,9 @@ flowchart TB
     end
 
     subgraph B["Prüfungen – beide Pfade"]
-        ACL["1. Statische ACL<br/>mintfv-smoketest und uwbox23"]
+        ACL["1. Statische ACL<br/>mintfv-smoketest und Geräte-Canaries"]
         MQTT["2. MQTT-Round-Trip<br/>smoketest/mintfv-smoketest/ping"]
-        CAN["3. InfluxDB-Canary<br/>sensors · uwbox23 · 30 min"]
+        CAN["3. InfluxDB-Canary<br/>sensors · verfügbare Geräte · 30 min"]
         ACL --> MQTT --> CAN
     end
 
@@ -55,7 +55,7 @@ flowchart TB
 ## Legende
 
 - **Auslöser:** Die GitHub-Action läuft bei jedem Push gegen einen isolierten Wegwerf-Stack auf dem Runner. Der manuelle Lauf läuft direkt auf `mintfv` gegen den Produktionsbroker.
-- **Prüfungen:** beide Pfade prüfen die statischen ACL-Regeln, einen MQTT-Round-Trip im Test-Namespace und aktuelle InfluxDB-Punkte des Referenzgeräts `de-hh-mintfv-uwbox23`.
+- **Prüfungen:** beide Pfade prüfen die statischen ACL-Regeln, einen MQTT-Round-Trip im Test-Namespace und aktuelle InfluxDB-Punkte des Referenzgeräts `de-hh-mintfv-uwbox23`. Sobald die neue ACL-Identität vorhanden ist, wird uwbox23 automatisch auf `de-hh-mintfv.uwbox23` umgestellt. Zusätzlich werden `uwbox01 (neu)` und `uwbox22 (neu)` geprüft, sobald ihre ACL-Blöcke `de-hh-privat-peddy.uwbox01` beziehungsweise `de-hh-mintfv.uwbox22` gefunden werden.
 - **Herkunft:** `source=prod` bedeutet manueller Lauf auf `mintfv`; `source=ci` bedeutet isolierter Runner der GitHub-Action. **CI-Ergebnisse beschreiben nicht den Produktionszustand.**
 - **Topic-Schema:** `smoketest/mintfv-smoketest/results/prod` bzw. `.../results/ci`. Die Identität `mintfv-smoketest` darf nur unter `smoketest/mintfv-smoketest/#` schreiben; `nodered-writer` darf das Ergebnis-Topic lesen und besitzt keine MQTT-Schreibrechte.
 - **Datenhaltung:** Node-RED schreibt in die bestehende Datenbank `mintfv`, Measurement `smoketest_results`, mit den Feldern `ok` und `canary_count` sowie den Tags `check`, `source` und bei CI zusätzlich `run_id`, `sha`, `ref`.

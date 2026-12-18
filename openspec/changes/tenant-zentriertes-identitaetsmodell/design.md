@@ -106,14 +106,17 @@ Tags sind unveränderlich; bei einem Tenant-Wechsel werden Punkte mit neuen Tags
 
 ### 12. Migrationsphasen
 
-| Phase | Inhalt | Rollback |
+| Phase | Inhalt und Ist-Stand | Rollback |
 |---|---|---|
-| 0 | Neue Tabellen/Spalten und Grafana-Bereiche parallel anlegen, alte Pfade unverändert | Alte Tabellen bleiben führend |
-| 1 | uwbox22 für Aufbau und Test der neuen Struktur | keine Geräteänderung |
-| 2 | uwbox01 in peddys privaten Tenant, inkl. Historienkopie und Geräteumkonfiguration | Gerät auf alte Config, alte Daten bleiben |
-| 3 | uwbox23, uwbox02 | pro Gerät |
-| 4 | Ein Monat Parallelbetrieb, Abnahmeüberwachung | pro Gerät |
-| 5 | Altstruktur zurückbauen, Altdaten archivieren | nur mit Bestätigung |
+| 0 | Neue Tabellen/Spalten und Grafana-Bereiche parallel anlegen, alte Pfade unverändert; abgeschlossen | Alte Tabellen bleiben führend |
+| 1 | uwbox22 für Aufbau und Test der neuen Struktur ohne Geräteumkonfiguration; weiterhin offen und vor weiteren produktiven Cutovers nachzuholen | keine Geräteänderung |
+| 2 | uwbox01 in peddys privaten Tenant, inkl. Historienkopie und Geräteumkonfiguration; vor Phase 1 vorgezogen und inzwischen abgenommen | Gerät auf alte Config, alte Daten bleiben |
+| 2a | uwboxsebo im Workshop mit neuer Identität und InfluxDB-Datenfluss getestet; keine vollständige Migration oder Dauerbeobachtung. Backfill, erneute Abnahme und dauerhafte Installation bleiben offen | alter Datenbestand bleibt erhalten; Workshop nicht als produktiver Cutover werten |
+| 3 | uwbox23, uwbox02 nach Abschluss von Phase 1 | pro Gerät |
+| 4 | Ein Monat Parallelbetrieb und Abnahmeüberwachung pro Gerät ab bestandener Abnahme und tatsächlichem Dauerbetrieb; Workshop-Zeit zählt nicht | pro Gerät |
+| 5 | Altstruktur zurückbauen, Altdaten archivieren, nach dem spätesten Monatsabschluss aller Geräte | nur mit Bestätigung |
+
+Die Abweichung von der ursprünglich geplanten Reihenfolge wird nachträglich dokumentiert. Sie verkürzt weder die Abnahme- noch die Beobachtungsanforderungen.
 
 ## Risks / Trade-offs
 

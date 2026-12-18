@@ -37,26 +37,74 @@ nicht in Protokolle, Tickets oder dieses Repository kopiert.
 
 ## Verbindliche Reihenfolge und aktueller Planabgleich
 
-Die derzeitige OpenSpec-Spezifikation schreibt diese Reihenfolge fest:
+Die OpenSpec-Spezifikation bildet seit dem Planabgleich vom 18.12.2026 den realen
+Verlauf ab:
 
-1. uwbox22: neue Struktur und Datenfluss aufbauen, **ohne** Geräteumkonfiguration;
-2. uwbox01: erstes umkonfiguriertes Gerät;
-3. uwbox23;
-4. uwbox02.
+1. uwbox01 ist als erstes umkonfiguriertes Gerät vorgezogen und abgenommen;
+2. vor weiteren produktiven Cutovers ist uwbox22 **ohne** Geräteumkonfiguration
+   aufzubauen und zu verifizieren;
+3. danach folgen uwbox23;
+4. anschließend uwbox02.
 
-Der reale Stand weicht davon ab:
-
-| Gerät | Stand 17.12.2026 | Bewertung |
+| Gerät | Stand Live-Prüfung 17.12.2026 | Bewertung |
 |---|---|---|
-| uwbox22 | Datenfluss weiterhin in der alten Struktur | Task 7.4 bleibt offen |
+| uwbox22 | Datenfluss weiterhin in der alten Struktur; Canary und Ausführungsplan am 18.12. vorbereitet | Task 7.4 bleibt bis zum echten Datenflussnachweis offen |
 | uwbox01 | neuer Tenant und neuer Account, Backfill, Dashboard, aktueller InfluxDB-Datenfluss und ACL-/Influx-Canary nachgewiesen | migriert und abgenommen |
-| uwboxsebo | am 15.12.2026 im Workshop mit neuer Identität und 669 InfluxDB-Punkten getestet; noch nicht dauerhaft vor Ort installiert | zusätzlicher Workshop-Test, kein Ersatz für einen geplanten Task und noch kein Beginn der Dauerbeobachtung |
+| uwboxsebo | am 15.12.2026 im Workshop mit neuer Identität und 669 InfluxDB-Punkten getestet; noch nicht dauerhaft vor Ort installiert | Task 7.10 dokumentiert den Workshop; Task 7.11 bleibt für Backfill, erneute Abnahme und Dauerbetrieb offen |
 | uwbox23 | Datenfluss weiterhin in der alten Struktur | Task 7.6 bleibt offen |
 | uwbox02 | Datenfluss weiterhin in der alten Struktur | Task 7.7 bleibt offen |
 
-Die zusätzliche Workshop-Inbetriebnahme von uwboxsebo und die vorgezogene Migration von
-uwbox01 sind vor weiteren produktiven Cutovers in den OpenSpec-Artefakten abzubilden.
-Diese Betriebsanleitung ändert die Spezifikation nicht selbst.
+Der Planabgleich ist in `proposal.md`, `design.md`, `specs/tenant-migration/spec.md`
+und `tasks.md` des aktiven OpenSpec-Changes dokumentiert und validiert.
+
+### Offline-Vorbereitung für uwbox22 (18.12.2026)
+
+Ohne Geräte- oder Produktivzugriff wurden die Zielidentitäten und der spätere
+Abnahme-Canary vorbereitet:
+
+| Element | Alt | Neu |
+|---|---|---|
+| MQTT-Identität | `de-hh-mintfv-uwbox22` | `de-hh-mintfv.uwbox22` |
+| Topic-Bereich | `umweltbox/de-hh-mintfv-uwbox22/#` | `umweltbox/de-hh-mintfv/uwbox22/#` |
+| InfluxDB `tenant_id` | `de-hh-mintfv-uwbox22` | `de-hh-mintfv` |
+| InfluxDB `device_id` | bisher überwiegend `de-hh-mintfv-uwbox22` | `uwbox22` |
+
+`tests/mqtt-acl-smoke.sh` erkennt den neuen ACL-Block künftig automatisch und prüft
+zusätzlich `uwbox22 (neu)` einschließlich aktueller InfluxDB-Punkte. Die generischen
+uwbox-Dashboards filtern bereits auf `device_id LIKE 'uwbox%'`; dafür ist keine
+gerätespezifische Dashboard-Kopie erforderlich.
+
+Vor der Ausführung sind weiterhin erforderlich:
+
+1. Tenant `de-hh-mintfv`, Gerät `uwbox22` und den verknüpften Sensor-Account im
+   Selfservice anlegen beziehungsweise ihre vorhandene Zuordnung prüfen.
+2. Den parallelen Erzeugungsmechanismus vom alten auf den neuen Datenpfad konkret
+   einrichten und freigeben. Der generische Node-RED-Parser versteht das Zielschema
+   bereits; eine gerätespezifische Parser-Änderung ist nicht nötig. Nicht vorbereitet
+   ist dagegen die eigentliche Parallelbefüllung. Ein Cross-Tenant-Topic-Alias wird
+   von den normalen Selfservice-Rollen-ACLs nicht automatisch abgedeckt und darf nicht
+   ohne geprüfte technische Identität und ACL aktiviert werden.
+3. Den alten Datenfluss als Baseline festhalten und während des neuen Datenflusses
+   unverändert weiterlaufen lassen. Tasmota bleibt in diesem Task vollständig
+   unverändert.
+4. Nach den ersten neuen Punkten alten und neuen Pfad getrennt prüfen und anschließend
+   `tests/mqtt-acl-smoke.sh` ausführen. Erwartet werden `PASS: ACL uwbox22 (neu)`,
+   `PASS: InfluxDB uwbox22 (...)` und `SMOKE_OK`.
+
+Die InfluxDB-Abnahme kann mit einem kleinen Zeitfenster erfolgen:
+
+```sql
+SELECT tenant_id, device_id, COUNT(*) AS points,
+       MIN(time) AS first_point, MAX(time) AS last_point
+FROM sensors
+WHERE tenant_id = 'de-hh-mintfv'
+  AND device_id = 'uwbox22'
+  AND time >= now() - interval '30 minutes'
+GROUP BY tenant_id, device_id;
+```
+
+Diese Vorbereitung ersetzt keinen produktiven Nachweis. Task 7.4 bleibt offen, bis
+die neue Struktur tatsächlich aufgebaut und der parallele Datenfluss verifiziert ist.
 
 ## Zeitfenster und Vorbereitung
 

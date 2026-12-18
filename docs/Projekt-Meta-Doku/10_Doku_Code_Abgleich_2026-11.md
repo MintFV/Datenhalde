@@ -468,4 +468,34 @@ SMOKE_OK
 
 ---
 
+## 20. Nachtrag 2026-12-18: Planabgleich und Offline-Vorbereitung uwbox22
+
+Proposal, Design, Migration-Spec und Tasks des aktiven Changes bilden nun den realen
+Verlauf ab: uwbox01 wurde vorgezogen und ist abgenommen; uwbox22 ist vor den weiteren
+produktiven Cutovers nachzuholen. Die Workshop-Inbetriebnahme von uwboxsebo ist als
+Task 7.10 dokumentiert; die dauerhafte Migration mit Backfill, erneuter Abnahme und
+Beginn der Dauerbeobachtung steht als Task 7.11 aus. Neuer Stand: **43/52 Tasks**.
+`openspec validate --changes tenant-zentriertes-identitaetsmodell` läuft ohne Befund.
+
+Für Task 7.4 wurde ausschließlich offline vorbereitet:
+
+- `tests/mqtt-acl-smoke.sh` erkennt künftig `de-hh-mintfv.uwbox22` automatisch und
+  ergänzt `uwbox22 (neu)` mit ACL- und InfluxDB-Prüfung. Ohne diesen ACL-Block bleibt
+  das bisherige Laufverhalten unverändert.
+- `11_Smoketest_Datenfluss.md` beschreibt die optionalen Canaries uwbox01/uwbox22.
+- `14_Migration_Betriebsanleitung.md` enthält Zielidentitäten, Ausführungsvoraussetzungen
+  und eine kleine Abnahmequery für uwbox22. Tasmota und produktive Konfiguration wurden
+  nicht verändert.
+
+Offene technische Voraussetzung bleibt die eigentliche Parallelbefüllung vom alten auf
+den neuen Datenpfad. Der generische Node-RED-Parser versteht das Zielschema bereits;
+ein Cross-Tenant-Topic-Alias benötigt dagegen eine geprüfte technische Identität und
+ACL und wird nicht durch die normalen Selfservice-Rollen-ACLs automatisch abgedeckt.
+Task 7.4 bleibt bis zum echten Aufbau und Datenflussnachweis offen.
+
+Lokal grün: `bash -n` und `shellcheck -x` für den Smoketest, `ruff`, `mypy`, 148 Unit-
+Tests sowie `git diff --check`.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

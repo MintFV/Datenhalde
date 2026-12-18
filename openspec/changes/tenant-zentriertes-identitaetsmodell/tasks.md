@@ -61,6 +61,8 @@
 - [ ] 7.7 uwbox02 migrieren und Abnahme durchführen.
 - [ ] 7.8 Rollback für ein Gerät einmal real durchspielen und dokumentieren.
 - [ ] 7.9 Einmonatige Beobachtung einplanen und nach Ablauf die Altstruktur nach Bestätigung zurückbauen und Altdaten archivieren.
+- [x] 7.10 Workshop-Inbetriebnahme von uwboxsebo am 15.12.2026 dokumentieren (neue Identität und 669 Influx-Punkte; keine vollständige Migrationsabnahme und kein Beginn der Dauerbeobachtung).
+- [ ] 7.11 uwboxsebo nach dauerhafter Installation vor Ort einschließlich Backfill der Althistorie migrieren und erneut abnehmen (Topic, Influx-Punkte, Dashboard, ACL-Smoke), danach die einmonatige Dauerbeobachtung starten.
 
 ## 8. Dokumentation
 
