@@ -163,6 +163,36 @@ Diese Anleitung beschreibt den Wechsel eines Geräts von der alten flachen Ident
    nach unauffälligem Betrieb aller migrierten Geräte und nur nach ausdrücklicher
    Bestätigung durch den Betreiber entfernt.
 
+### Bewährter Weg über die WebUI
+
+Bei uwbox22 kamen MQTT-Backlogs nicht an, weil das Gerät offline war; danach
+antwortete der Tasmota-Webserver auf keine Seite mehr. Folgender Ablauf hat
+funktioniert:
+
+1. Zuerst das Passwort für `{tenant_id}.{device_id}` auf dem Server setzen und den
+   Mosquitto-Reload auslösen. Das Passwort wird nicht in Doku, Tickets oder Logs
+   geschrieben.
+2. Wenn die WebUI hängt, über das alte MQTT-Command-Topic `Restart 1` senden. Danach
+   ist die WebUI wieder erreichbar.
+3. Status mit dem kleinen HTTP-Kommando-Endpunkt abfragen; dieser antwortet auch,
+   wenn große HTML-Seiten hängen:
+   ```bash
+   curl -sS 'http://{geraet}.local/cm?cmnd=Status%206'
+   curl -sS 'http://{geraet}.local/cm?cmnd=Topic'
+   curl -sS 'http://{geraet}.local/cm?cmnd=FullTopic'
+   ```
+4. Alle Werte in einem Schritt setzen und mit `SaveData` dauerhaft speichern:
+   ```text
+   Backlog MqttHost mintfv.peddy.net; MqttPort 8883; MqttUser {tenant_id}.{device_id}; MqttPassword {passwort}; MqttClient {device_id}; Topic {device_id}; FullTopic umweltbox/{tenant_id}/%topic%/%prefix%/; MqttTLS 1; TelePeriod 300; SaveData
+   ```
+   Der Aufruf erfolgt URL-kodiert über `--data-urlencode`, damit `%topic%` und
+   `%prefix%` nicht vom Browser oder der Shell verändert werden.
+5. Gerät neu starten und `Status 6`, `Topic` und `FullTopic` erneut abfragen. Alle
+   Werte müssen erhalten sein und `MqttCount` muss größer als 0 sein. Erst danach
+   den Datenfluss in InfluxDB prüfen.
+6. Ein per MQTT retainiert gesendeter Backlog mit Passwort muss nach dem Versuch
+   sofort wieder gelöscht werden, falls das Gerät ihn nicht empfangen hat.
+
 Der vollständige Betriebsablauf mit Verantwortlichkeiten, Wartungsfenster,
 Abbruchkriterien und Protokollvorlage steht in
 [14_Migration_Betriebsanleitung.md](Projekt-Meta-Doku/14_Migration_Betriebsanleitung.md).
