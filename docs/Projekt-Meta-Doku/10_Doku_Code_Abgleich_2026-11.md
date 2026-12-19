@@ -634,4 +634,34 @@ die Monatsbeobachtung, uwboxsebo nach Installation und Task 9.3.
 
 ---
 
+## 25. Nachtrag 2026-12-19: uwbox22 dauerhaft am Gerät umgestellt
+
+Die Geräteumkonfiguration von uwbox22 ist jetzt ebenfalls abgeschlossen; der
+Nachtrag 24 ist damit überholt, soweit er „Gerät unverändert" beschreibt.
+
+Die MQTT-Backlogs vom 18.12. und vom frühen 19.12. kamen nicht an, weil das Gerät
+offline war und der Tasmota-Webserver danach keine Antworten lieferte. Ein
+MQTT-Neustart machte die WebUI wieder erreichbar. Über
+`http://uwbox22.local/cm` wurde ein Backlog gesetzt mit `Topic uwbox22`,
+`FullTopic umweltbox/de-hh-mintfv/%topic%/%prefix%/`, `MqttClient uwbox22`,
+`MqttUser de-hh-mintfv.uwbox22`, neuem MQTT-Passwort, `MqttTLS 1`,
+`TelePeriod 300` und `SaveData`. Das Passwort wurde zuvor auf mintfv für den
+Account `de-hh-mintfv.uwbox22` gesetzt.
+
+Nach einem Geräteneustart sind alle Werte erhalten (Status 6: `MqttClient uwbox22`,
+`MqttUser de-hh-mintfv.uwbox22`, `MqttCount 1`), die dauerhafte Speicherung ist
+damit bewiesen. Das Gerät verbindet sich unter der neuen Identität; neue InfluxDB-
+Punkte liegen unter `tenant_id=de-hh-mintfv`, `device_id=uwbox22`, alte Tags
+erhalten keine neuen Punkte. uwbox23 bleibt unverändert korrekt.
+
+`./tests/mqtt-acl-smoke.sh`: `SMOKE_OK` mit uwbox01, uwbox22 (neu) und uwbox23
+(neu). `./tests/check-tenant-consistency.sh` ist mit `LEGACY_TENANTS=cmnd` grün;
+zwei Testpunkte aus der Fehlersuche können in InfluxDB 3 Core nicht gelöscht
+werden und sind in `13_Migration_und_Backfill.md` dokumentiert.
+
+Der Node-RED-Duplikationspfad für uwbox22 ist jetzt inaktiv und wird in der
+Beobachtungsphase entfernt. Der OpenSpec-Stand bleibt bei **47/52 Tasks**.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

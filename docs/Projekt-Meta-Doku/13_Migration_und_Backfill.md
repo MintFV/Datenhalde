@@ -106,13 +106,22 @@ nur die Gerätezuordnung.
 ## Ergebnis uwbox22
 
 - Neue Identität: Tenant `de-hh-mintfv`, Gerät `uwbox22`, Account
-  `de-hh-mintfv.uwbox22`; das Gerät selbst blieb unverändert konfiguriert.
+  `de-hh-mintfv.uwbox22`.
 - Backfill: 129.207 Punkte von `2026-03-15T12:19:57.325` bis festem Cutoff
   `2026-12-18T18:20:00Z`, gelesen, geschrieben und je Fenster verifiziert.
-- Paralleler Datenpfad: Ein Node-RED-Function-Node dupliziert alte uwbox22-
-  Line-Protocol-Nachrichten mit den neuen Tags `tenant_id=de-hh-mintfv` und
-  `device_id=uwbox22`.
 - Zielbestand: 129.208 Punkte in 30-Tage-Fenstern; alte Tags weiterhin lesbar.
+- Dauerhafte Geräteumstellung am 2026-12-19 über die Tasmota-WebUI
+  (`http://uwbox22.local/cm`): `Topic uwbox22`,
+  `FullTopic umweltbox/de-hh-mintfv/%topic%/%prefix%/`, `MqttClient uwbox22`,
+  `MqttUser de-hh-mintfv.uwbox22`, neues MQTT-Passwort, `MqttTLS 1`,
+  `TelePeriod 300` und `SaveData`.
+- Die vorherigen MQTT-Backlogs kamen nicht an: das Gerät war zur Sendung offline
+  und der Webserver hing. Nach einem MQTT-Neustart war die WebUI wieder erreichbar.
+- Verifikation nach Geräteneustart: Status 6 zeigt `MqttClient uwbox22`,
+  `MqttUser de-hh-mintfv.uwbox22` und `MqttCount 1`. Neue Punkte liegen unter
+  `tenant_id=de-hh-mintfv`, `device_id=uwbox22`, keine neuen unter alten Tags.
+- Der Node-RED-Duplikationspfad ist seit der Geräteumstellung inaktiv und kann in
+  der Beobachtungsphase entfernt werden.
 - `./tests/mqtt-acl-smoke.sh`: `PASS: ACL uwbox22 (neu)` und `SMOKE_OK`.
 
 ## Ergebnis uwbox23
@@ -133,3 +142,11 @@ mit `INFLUXDB3_QUERY_FILE_LIMIT=10000` und 6 GiB Memory aktiv. 4 GiB und 5 GiB
 reichten für das WAL-Replay nach den Schreibläufen nicht aus. Der Override bleibt
 bis zum Abschluss der verbleibenden Gerätemigration (uwbox02) aktiv und wird danach
 entfernt und InfluxDB mit der Basis-Konfiguration neu erstellt.
+
+## Diagnose-Artefakte
+
+Bei der Fehlersuche an uwbox22 wurden am 2026-12-19 zwei Testpunkte mit
+`tenant_id=cmnd` geschrieben (08:19:42 und 08:20:09 UTC). InfluxDB 3 Core bietet
+kein zeilenweises `DELETE`; die Punkte bleiben bis zum Ablauf des Aufbewahrungs-
+fensters, sind aber für die Dashboards irrelevant. Der Konsistenzcheck läuft in
+dieser Zeit mit `LEGACY_TENANTS=cmnd` und meldet `unknown=0`.
