@@ -23,7 +23,7 @@
 
 - [x] 4.1 Die zwölf `byRegexp`-Farb-Overrides in `grafana/dashboards/uwbox-temp-tau-feucht-c.json` auf die neuen Seriennamen anpassen (`^°C …$` beziehungsweise `^% …$`) und die neuen Identitäten `uwbox22`/`uwbox23` verwenden; Verifikation: JSON gültig und kein Override enthält mehr `^value`.
 - [x] 4.2 Die vier `byName`-Overrides der Tabelle „Aktuelle Werte" um Einträge für `uwbox22` und `uwbox23` ergänzen; Verifikation: neue Identitäten erscheinen mit denselben Farben wie ihre alten Gegenstücke und die alten Einträge bleiben erhalten (6 Overrides, `#37872d`/`#f2cc0c`).
-- [ ] 4.3 Nach dem Provisioning-Reload die Farben im Public Dashboard prüfen; Verifikation: jede Identität hat in allen drei Zeitreihen und in der Tabelle dieselbe Farbe.
+- [x] 4.3 Nach dem Provisioning-Reload die Farben im Public Dashboard prüfen; Verifikation: 15 sichtbare Legenden, alle Farben korrekt, 0 Fehler (Playwright), alte und neue uwbox22/23 identisch eingefärbt.
 
 ## Workflow follow-up
 
