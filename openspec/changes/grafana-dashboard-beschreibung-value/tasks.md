@@ -25,6 +25,12 @@
 - [x] 4.2 Die vier `byName`-Overrides der Tabelle „Aktuelle Werte" um Einträge für `uwbox22` und `uwbox23` ergänzen; Verifikation: neue Identitäten erscheinen mit denselben Farben wie ihre alten Gegenstücke und die alten Einträge bleiben erhalten (6 Overrides, `#37872d`/`#f2cc0c`).
 - [x] 4.3 Nach dem Provisioning-Reload die Farben im Public Dashboard prüfen; Verifikation: 15 sichtbare Legenden, alle Farben korrekt, 0 Fehler (Playwright), alte und neue uwbox22/23 identisch eingefärbt.
 
+## 5. Regressionstests
+
+- [x] 5.1 Statische Prüfung in `tests/check-grafana-legends.py` ergänzen: alle Zeitreihen-Abfragen verwenden einen Alias für `value`, behalten `FROM sensors` und `$__timeFilter(time)`, und keine Farb-Overrides matchen mehr auf `value`; Verifikation: `python3 tests/check-grafana-legends.py` → OK (14 Alias-Abfragen, 24 Farb-Overrides).
+- [x] 5.2 Playwright-Test für Legendre in `tests/specs/grafana-legends.spec.ts` ergänzen; Verifikation: 2/2 Tests gegen die produktive URL grün, keine Legendre mit `value`-Präfix, `°C`- und `%`-Serien vorhanden.
+- [x] 5.3 Playwright-Test für Farben im selben Spec ergänzen; Verifikation: jede Identität hat die erwartete Farbe und alte sowie neue uwbox22/23 sind identisch eingefärbt.
+
 ## Workflow follow-up
 
 - Nach Review und Abnahme den Change mit `openspec-archive-change` archivieren.
