@@ -29,7 +29,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  tenant_id AS metric\nFROM sensors\nWHERE sensor_type = 'temperature'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND $__timeFilter(time)\nORDER BY time ASC;"
+          "rawSql": "SELECT\n  time,\n  value AS \"°C\",\n  tenant_id AS metric\nFROM sensors\nWHERE sensor_type = 'temperature'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND $__timeFilter(time)\nORDER BY time ASC;"
         }
       ]
     },
@@ -46,7 +46,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  tenant_id AS metric\nFROM sensors\nWHERE sensor_type = 'humidity'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND $__timeFilter(time)\nORDER BY time ASC;"
+          "rawSql": "SELECT\n  time,\n  value AS \"%\",\n  tenant_id AS metric\nFROM sensors\nWHERE sensor_type = 'humidity'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND $__timeFilter(time)\nORDER BY time ASC;"
         }
       ]
     },
@@ -63,7 +63,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  tenant_id AS metric\nFROM sensors\nWHERE sensor_type = 'dewpoint'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND $__timeFilter(time)\nORDER BY time ASC;"
+          "rawSql": "SELECT\n  time,\n  value AS \"°C\",\n  tenant_id AS metric\nFROM sensors\nWHERE sensor_type = 'dewpoint'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND $__timeFilter(time)\nORDER BY time ASC;"
         }
       ]
     },

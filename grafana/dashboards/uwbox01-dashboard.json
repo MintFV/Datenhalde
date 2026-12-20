@@ -95,7 +95,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, value, sensor_type AS displayoverride FROM sensors WHERE tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' AND value < 900 AND $__timeFilter(time) ORDER BY time ASC;",
+          "rawSql": "SELECT time, value AS \" \", sensor_type AS displayoverride FROM sensors WHERE tenant_id = 'de-hh-privat-peddy' AND device_id = 'uwbox01' AND value < 900 AND $__timeFilter(time) ORDER BY time ASC;",
           "refId": "A"
         }
       ],

@@ -664,4 +664,26 @@ Beobachtungsphase entfernt. Der OpenSpec-Stand bleibt bei **47/52 Tasks**.
 
 ---
 
+## 26. Nachtrag 2026-12-20: Grafana-Legenden ohne `value`
+
+Im eingebetteten Dashboard „mintfv - Umweltbox Übersicht" zeigten die drei
+Zeitreihen-Panels Legendeneinträge wie „value uwbox22". Ursache war die
+SQL-Spalte `value`, die Grafana als Teil des Seriennamens verwendet hat.
+
+Betroffen waren sechs Dateien unter `grafana/dashboards/`. Die Messspalte ist
+jetzt je Panel als `value AS "°C"` beziehungsweise `value AS "%"` aliast; bei
+Panels mit gemischten Sensorarten wurde das im Repo bereits bewährte Muster
+`value AS " "` übernommen. Titel, UID, Filter, Messwerte und Tenant-Auswahl
+blieben unverändert.
+
+Prüfergebnis: alle acht Dashboard-Dateien sind JSON-gültig, eine Suche findet
+keine Zeitreihen-Abfrage mehr mit nacktem `value`. Der Alias `value AS "°C"`
+wurde gegen die produktive InfluxDB 3 ausgeführt und liefert dieselben
+Messpunkte. Sichtprüfung im iframe und Playwright-Suite `grafana` stehen noch
+aus.
+
+OpenSpec: neuer Change `grafana-dashboard-beschreibung-value` mit 10 Tasks.
+
+---
+
 *Erstellt: 2026-11-19. Nachfolgende Änderungen an Doku/Code bitte hier gegenlesen.*

@@ -59,7 +59,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  tenant_id AS metric\nFROM sensors\nWHERE tenant_id ILIKE '%uw%'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;"
+          "rawSql": "SELECT\n  time,\n  value AS \"°C\",\n  tenant_id AS metric\nFROM sensors\nWHERE tenant_id ILIKE '%uw%'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND sensor_type = 'temperature'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;"
         }
       ]
     },
@@ -103,7 +103,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  tenant_id AS metric\nFROM sensors\nWHERE tenant_id ILIKE '%uw%'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;"
+          "rawSql": "SELECT\n  time,\n  value AS \"%\",\n  tenant_id AS metric\nFROM sensors\nWHERE tenant_id ILIKE '%uw%'\n  AND tenant_id IN (${tenant:sqlstring})\n  AND sensor_type = 'humidity'\n  AND value < 900\n  AND $__timeFilter(time)\nORDER BY time ASC;"
         }
       ]
     },

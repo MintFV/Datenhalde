@@ -110,7 +110,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  time,\n  value,\n  device_id AS displayoverride\nFROM sensors\nWHERE\n  tenant_id = 'de-hh-privat-peddy'\n  AND sensor_type = 'cpu_temp'\n  AND $__timeFilter(time)\nORDER BY time ASC;",
+          "rawSql": "SELECT\n  time,\n  value AS \"°C\",\n  device_id AS displayoverride\nFROM sensors\nWHERE\n  tenant_id = 'de-hh-privat-peddy'\n  AND sensor_type = 'cpu_temp'\n  AND $__timeFilter(time)\nORDER BY time ASC;",
           "refId": "A"
         }
       ],
