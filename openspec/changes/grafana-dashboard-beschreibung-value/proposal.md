@@ -18,6 +18,9 @@ sind korrekt; nur die Beschriftung ist unpassend.
 - Die übrigen provisionierten Dashboards SHALL auf dasselbe Muster geprüft
   werden; wo `value` ebenfalls in der Legende erscheint, SHALL die Beschriftung
   entsprechend korrigiert werden.
+- Feste Farb-Overrides SHALL auf die neuen Seriennamen und die neuen Identitäten
+  angepasst werden, damit eine Box über alle Panels und die Wertetabelle hinweg
+  dieselbe Farbe behält.
 - Die Anzahl der Messpunkte, die Filter und die Template-Variable für Tenants
   SHALL unverändert bleiben. Es gibt keine Änderung an InfluxDB-Daten,
   Abfrageergebnissen oder Grafana-Berechtigungen.
@@ -32,11 +35,13 @@ Keine.
 
 - `grafana-dashboards`: Die Capability SHALL zusätzlich regeln, dass Legendre
   von Zeitreihen-Panels lesbar sind und keine technischen Feldnamen wie
-  `value` enthalten.
+  `value` enthalten, und dass feste Farben einer Identität über alle Panels
+  hinweg zugeordnet bleiben.
 
 ## Impact
 
-- `grafana/dashboards/mintfv-dashboard.json` und gegebenenfalls weitere
-  Dashboard-Dateien unter `grafana/dashboards/`.
+- `grafana/dashboards/mintfv-dashboard.json`, `uwbox-temp-tau-feucht-c.json`
+  (Farb-Overrides) und gegebenenfalls weitere Dashboard-Dateien unter
+  `grafana/dashboards/`.
 - Grafana-Provisioning und das iframe auf `mintfv.peddy.net`.
 - Keine Auswirkung auf InfluxDB, MQTT, Selfservice oder bestehende Daten.

@@ -19,6 +19,12 @@
 - [x] 3.3 Das Dashboard im Selfservice-iframe öffnen und die drei Zeitreihen prüfen; Verifikation: Legendre zeigen Geräte- oder Tenant-Bezeichnung und Einheit ohne `value`, Messwerte sind vorhanden und die Tenant-Auswahl ist gefüllt (Playwright gegen das Public Dashboard: 10 `°C`-, 5 `%`-, 0 `value`-Legenden).
 - [x] 3.4 Playwright-Suite `grafana` ausführen; Verifikation: `./tests/run-tests.sh grafana` endet ohne Fehler (7/7 Tests gegen die produktive URL).
 
+## 4. Farbzuordnung
+
+- [ ] 4.1 Die zwölf `byRegexp`-Farb-Overrides in `grafana/dashboards/uwbox-temp-tau-feucht-c.json` auf die neuen Seriennamen anpassen (`^°C …$` beziehungsweise `^% …$`) und die neuen Identitäten `uwbox22`/`uwbox23` verwenden; Verifikation: JSON gültig und kein Override enthält mehr `^value`.
+- [ ] 4.2 Die vier `byName`-Overrides der Tabelle „Aktuelle Werte" um Einträge für `uwbox22` und `uwbox23` ergänzen; Verifikation: neue Identitäten erscheinen mit denselben Farben wie ihre alten Gegenstücke und die alten Einträge bleiben erhalten.
+- [ ] 4.3 Nach dem Provisioning-Reload die Farben im Public Dashboard prüfen; Verifikation: jede Identität hat in allen drei Zeitreihen und in der Tabelle dieselbe Farbe.
+
 ## Workflow follow-up
 
 - Nach Review und Abnahme den Change mit `openspec-archive-change` archivieren.

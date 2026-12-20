@@ -18,6 +18,7 @@ Beschriftung ist das einzige Problem. Details und Motivation siehe
 
 - Legendre der Temperatur-, Feuchte- und Taupunkt-Zeitreihen ohne das Präfix `value`
 - Einheit der Messgröße in der Beschriftung erkennbar
+- Farbzuordnung bleibt pro Identität über alle Panels stabil
 - Gleiche Prüfung für alle provisionierten Dashboard-Dateien
 
 **Non-Goals:**
@@ -42,6 +43,15 @@ Beschriftung ist das einzige Problem. Details und Motivation siehe
   (`°C` beziehungsweise `%`), damit die Legende auch ohne Panel-Titel
   verständlich ist. Alternativ könnte die Einheit nur über das Feld `unit`
   der Grafana-Field-Config gesetzt werden; das ändert die Legende aber nicht.
+- **Farb-Overrides auf neue Seriennamen umstellen.** In
+  `uwbox-temp-tau-feucht-c.json` matchen die zwölf `byRegexp`-Overrides auf
+  `^value <Identität>$`; nach dem Alias heißen die Serien `°C <Identität>`
+  beziehungsweise `% <Identität>`. Die Muster werden entsprechend angepasst,
+  `de-hh-mintfv-uwbox22` und `de-hh-mintfv-uwbox23` durch `uwbox22` und
+  `uwbox23` ersetzt und die vier `byName`-Overrides der Tabelle um die neuen
+  Identitäten ergänzt. Die alten Einträge bleiben, solange sie im
+  Beobachtungsfenster sichtbar sind. Grafanas automatische Palette wurde
+  verworfen, weil sie Farben bei Daten- oder Reihenfolgeänderungen wechselt.
 - **Repo ist die Quelle.** Änderungen gehen ausschließlich in die
   Dashboard-JSON-Dateien, nie direkt in die Grafana-Oberfläche, weil der
   File-Provider die Oberflächenänderungen beim nächsten Reload überschreibt.
@@ -57,6 +67,8 @@ Beschriftung ist das einzige Problem. Details und Motivation siehe
 - **Ein leerer oder Einheiten-Alias wird von der SQL-Datasource nicht
   akzeptiert** → Abfrage mit `python -m json.tool` und einer InfluxDB-3-Abfrage
   gegen `sensors` validieren, bevor das Dashboard provisioniert wird.
+- **Farbmuster passt nicht zur Einheit des Panels** → `°C` für Temperatur und
+  Taupunkt, `%` für Feuchte verwenden und alle drei Panels plus Tabelle prüfen.
 - **Provisioning-Reload überschreibt manuelle Korrekturen** → nur die
   eingecheckte Datei ändern und nach dem Pull den Reload abwarten.
 - **UID oder Titel ändern sich versehentlich** → beide Werte vor und nach der
@@ -71,7 +83,9 @@ Beschriftung ist das einzige Problem. Details und Motivation siehe
    ausführen; Punktzahlen und Zeitfenster unverändert.
 3. Auf mintfv `git pull`; der File-Provider übernimmt die Dateien innerhalb
    von zehn Sekunden. Falls Grafana nicht neu lädt, Grafana neu erzeugen.
-4. Im iframe und in der Dashboard-Liste prüfen: Legendre ohne `value`,
-   Messwerte vorhanden, Tenant-Auswahl gefüllt.
-5. Rollback: Dashboard-Datei zurücksetzen und erneut provisionieren lassen;
+4. Farb-Overrides im selben Dashboard anpassen und nach dem Reload in allen
+   drei Zeitreihen und der Wertetabelle prüfen.
+5. Im iframe und in der Dashboard-Liste prüfen: Legendre ohne `value`,
+   Messwerte vorhanden, Tenant-Auswahl gefüllt, Farben stabil.
+6. Rollback: Dashboard-Datei zurücksetzen und erneut provisionieren lassen;
    Daten sind nicht betroffen.

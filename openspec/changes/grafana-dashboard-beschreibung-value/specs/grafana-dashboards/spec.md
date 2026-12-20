@@ -24,3 +24,21 @@ dadurch unverändert bleiben.
 
 - **WHEN** die Legendenbeschriftung korrigiert ist
 - **THEN** liefern die Zeitreihen-Abfragen weiterhin dieselben Messpunkte aus `sensors` und die Template-Variable für Tenants bleibt gefüllt
+
+### Requirement: Farben bleiben den Identitäten zugeordnet
+
+Feste Farb-Overrides in provisionierten Dashboards SHALL auf die neuen
+Seriennamen passen. Eine Geräte- oder Tenant-Identität SHALL über alle
+Zeitreihen-Panels und die Wertetabelle hinweg dieselbe Farbe behalten. Alte
+Identitäten SHALL ihre Farbe behalten, solange sie im Beobachtungsfenster
+angezeigt werden.
+
+#### Scenario: Farbe nach Legendenumstellung
+
+- **WHEN** ein Zeitreihen-Panel Serien mit dem Präfix `°C` oder `%` anzeigt
+- **THEN** trifft der Farb-Override auf die neue Identität zu und die Farbe entspricht der Identität in der Wertetabelle
+
+#### Scenario: Alte und neue Identität gleichzeitig
+
+- **WHEN** dieselbe Box im Beobachtungsfenster unter alter und neuer Identität angezeigt wird
+- **THEN** verwenden beide Einträge dieselbe Farbe
