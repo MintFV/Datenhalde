@@ -307,7 +307,15 @@
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
           },
           {
+            "matcher": { "id": "byRegexp", "options": "^°C de-hh-mintfv-uwbox22$" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
+          },
+          {
             "matcher": { "id": "byRegexp", "options": "^°C uwbox23$" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^°C de-hh-mintfv-uwbox23$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
           },
           {
@@ -424,7 +432,15 @@
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
           },
           {
+            "matcher": { "id": "byRegexp", "options": "^°C de-hh-mintfv-uwbox22$" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
+          },
+          {
             "matcher": { "id": "byRegexp", "options": "^°C uwbox23$" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^°C de-hh-mintfv-uwbox23$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
           },
           {
@@ -541,7 +557,15 @@
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
           },
           {
+            "matcher": { "id": "byRegexp", "options": "^% de-hh-mintfv-uwbox22$" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#37872d" } }]
+          },
+          {
             "matcher": { "id": "byRegexp", "options": "^% uwbox23$" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^% de-hh-mintfv-uwbox23$" },
             "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f2cc0c" } }]
           },
           {
