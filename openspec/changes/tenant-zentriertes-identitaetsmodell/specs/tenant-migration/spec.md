@@ -17,12 +17,12 @@ Während der Migration SHALL die alte Struktur unverändert weiterlaufen, bis ei
 
 ### Requirement: Geräte werden einzeln migriert
 
-Jedes Gerät SHALL einzeln migriert werden. Der tatsächliche Verlauf und die verbleibende Reihenfolge SHALL dokumentiert sein. uwbox01 ist vorgezogen und abgenommen. Vor weiteren produktiven Cutovers SHALL uwbox22 ohne Geräteumkonfiguration aufgebaut und verifiziert werden; danach folgen uwbox23 und uwbox02. Ein Gerät SHALL erst nach Abnahme zur nächsten Stufe zählen.
+Jedes Gerät SHALL einzeln migriert werden. Der tatsächliche Verlauf und die verbleibende Reihenfolge SHALL dokumentiert sein. uwbox01, uwbox22 und uwbox23 sind migriert und abgenommen; uwbox22 wurde nach dem parallelen Aufbau zusätzlich dauerhaft am Gerät umkonfiguriert. uwbox02 SHALL wegen fehlenden Gerätezugriffs nicht migriert werden. Ein Gerät SHALL erst nach Abnahme zur nächsten Stufe zählen.
 
 #### Scenario: Nächstes produktives Gerät
 
 - **WHEN** uwbox01 die Abnahme bestanden hat
-- **THEN** wird vor den produktiven Cutovers von uwbox23 und uwbox02 zunächst der offene Parallelaufbau mit uwbox22 abgeschlossen
+- **THEN** folgen uwbox22 (zuerst parallel, dann dauerhaft am Gerät) und uwbox23, jeweils mit eigener Abnahme; uwbox02 bleibt ohne Gerätezugriff aus
 
 #### Scenario: Fehlgeschlagene Abnahme
 
